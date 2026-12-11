@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Android may have killed the server in the background: start it again unless it was stopped by hand.
         val s = Graph.runtime.state.value
-        if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
+        if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped.value && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
         else if (!Graph.devices.isRemote) Graph.runtime.checkNow()
     }
 }

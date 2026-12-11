@@ -10,3 +10,5 @@ sealed interface RuntimeState {
     data class Running(val version: String) : RuntimeState
     data class Crashed(val message: String) : RuntimeState
 }
+
+enum class ExitReason { UserStop, ProcessExit, WatchdogUnresponsive, ResumeHealthFailed, ProotStartFailed }
