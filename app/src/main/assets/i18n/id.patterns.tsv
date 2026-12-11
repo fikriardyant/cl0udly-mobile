@@ -168,7 +168,7 @@ Live · reloaded (\d+)×	Langsung · dimuat ulang $1×
 (\d+) days ago	$1 hari lalu
 Your team · (\d+) helpers	Tim Anda · asisten: $1
 Automatic · up to (\d+) helpers	Otomatis · hingga $1 asisten
-(\d+) skills · type / in a chat	Skill: $1 · ketik / dalam obrolan
+(\d+) skills · type / in a chat	Skill: $1 · ketik / dalam chat
 The last (\d+)	$1 terakhir
 Added (.+)	Ditambahkan: $1
 Saved /(.+)	Disimpan: /$1

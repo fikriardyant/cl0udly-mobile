@@ -28,7 +28,7 @@ Allow background work so long tasks don't stop	Izinkan pekerjaan latar belakang 
 All sub-agent settings	Semua pengaturan sub-agen
 Always	Selalu
 A name, a role and a model	Nama, peran, dan model
-Anonymous chat	Obrolan anonim
+Anonymous chat	Chat anonim
 App data	Data aplikasi
 Appearance	Tampilan
 App icon	Ikon aplikasi
@@ -49,7 +49,7 @@ Automatic	Otomatis
 Auto (titles & summaries)	Auto (judul & ringkasan)
 Available	Tersedia
 Back	Kembali
-Back to chat	Kembali ke obrolan
+Back to chat	Kembali ke chat
 Back up everything	Cadangkan semuanya
 Backup & move	Cadangan & pindahkan
 Backups cover the server on this phone. Switch to it first.	Cadangan mencakup server di ponsel ini. Beralihlah ke server tersebut terlebih dahulu.
@@ -77,8 +77,8 @@ Catch the rain	Tangkap hujan
 Changes	Perubahan
 Charging	Mengisi daya
 Charging and low battery	Mengisi daya dan baterai lemah
-Chat	Obrolan
-Chats	Obrolan
+Chat	Chat
+Chats	Chat
 Checking for updates…	Memeriksa pembaruan…
 Classic	Klasik
 Clear all memory	Hapus semua memori
@@ -87,7 +87,7 @@ Closing the window hides it; the agent keeps working. Quit from the cloud in the
 Cloud wins!	Awan menang!
 Cloudy with a chance of code.	Berawan dengan kemungkinan kode.
 Code	Kode
-Code and chat, right on your phone	Kode dan obrolan, langsung di ponsel Anda
+Code and chat, right on your phone	Kode dan chat, langsung di ponsel Anda
 Code copied	Kode disalin
 Color mode	Mode warna
 Colors, fonts and corners switch right away. Light and dark mode work in every interface.	Warna, font, dan sudut langsung berubah. Mode terang dan gelap berfungsi di semua antarmuka.
@@ -108,7 +108,7 @@ Could not add	Tidak dapat menambahkan
 Could not continue	Tidak dapat melanjutkan
 Could not open the page	Tidak dapat membuka halaman
 Could not save the key	Tidak dapat menyimpan kunci
-Could not start the chat	Tidak dapat memulai obrolan
+Could not start the chat	Tidak dapat memulai chat
 Cream	Krim
 Cumulus. Nimbus.	Kumulus. Nimbus.
 Cups	Cangkir
@@ -147,7 +147,7 @@ Fast open models · free tier	Model terbuka cepat · tingkat gratis
 Feeling fluffy today.	Merasa sangat lembut hari ini.
 File	File
 Files	File
-Files the agent makes show as cards you can open or save to Downloads	File yang dibuat agen ditampilkan sebagai kartu yang dapat Anda buka atau simpan ke Downloads
+Files the agent makes show as cards you can open or save to Downloads	File yang dibuat agen ditampilkan sebagai kartu yang dapat Anda buka atau simpan ke Unduhan
 First launch of the day	Peluncuran pertama hari ini
 Five more minutes…	Lima menit lagi…
 Fix	Perbaiki
@@ -202,8 +202,8 @@ I'm all ears. Well, all eyes.	Saya sangat memperhatikan. Yah, dengan semua mata 
 I'm a storm cloud now.	Sekarang saya awan badai.
 Import…	Impor…
 I'm up! I'm up!	Saya sudah bangun! Saya sudah bangun!
-In chats	Di obrolan
-Incognito chats stay out of your recents and are deleted when you leave them.	Obrolan penyamaran tidak muncul dalam daftar terakhir Anda dan dihapus saat Anda meninggalkannya.
+In chats	Di chat
+Incognito chats stay out of your recents and are deleted when you leave them.	Chat penyamaran tidak muncul dalam daftar terakhir Anda dan dihapus saat Anda meninggalkannya.
 Insert coin	Masukkan koin
 Interface	Antarmuka
 Interface language	Bahasa antarmuka
@@ -254,8 +254,8 @@ Mains	Daya listrik
 Manage models…	Kelola model…
 Match system	Ikuti sistem
 Memory	Memori
-Memory is off in this chat: nothing is read or saved	Memori nonaktif dalam obrolan ini: tidak ada yang dibaca atau disimpan
-Memory is on in this chat	Memori aktif dalam obrolan ini
+Memory is off in this chat: nothing is read or saved	Memori nonaktif dalam chat ini: tidak ada yang dibaca atau disimpan
+Memory is on in this chat	Memori aktif dalam chat ini
 Memory off	Memori nonaktif
 Memory on	Memori aktif
 Memory settings	Pengaturan memori
@@ -283,7 +283,7 @@ Names, roles and settings…	Nama, peran, dan pengaturan…
 Narrow	Sempit
 Neutral grey, like the desktop app on this PC	Abu-abu netral, seperti aplikasi desktop di PC ini
 New	Baru
-New chat	Obrolan baru
+New chat	Chat baru
 New games with the cloud in Settings → cl0udly	Game baru dengan cloud di Pengaturan → cl0udly
 New line	Baris baru
 New task	Tugas baru
@@ -307,7 +307,7 @@ Not all who wander are lost.	Tidak semua yang mengembara tersesat.
 Notebook	Buku catatan
 Nothing connected yet	Belum ada yang terhubung
 Nothing found	Tidak ditemukan
-Nothing here yet. Say "remember that…" in a chat, or add a fact below.	Belum ada di sini. Ucapkan "ingat bahwa…" dalam obrolan, atau tambahkan fakta di bawah.
+Nothing here yet. Say "remember that…" in a chat, or add a fact below.	Belum ada di sini. Ucapkan "ingat bahwa…" dalam chat, atau tambahkan fakta di bawah.
 Nothing is kept: it stays out of your history and memory, and it's deleted as soon as you leave.	Tidak ada yang disimpan: tidak masuk riwayat dan memori Anda, dan dihapus segera setelah Anda keluar.
 Nothing saved yet	Belum ada yang disimpan
 Nothing used in this window	Tidak ada yang digunakan di jendela ini
@@ -375,7 +375,7 @@ Remote Control	Kontrol Jarak Jauh
 Remote devices	Perangkat jarak jauh
 Remote URL	URL Jarak Jauh
 Rename	Ganti nama
-Rename chat	Ganti nama obrolan
+Rename chat	Ganti nama chat
 Rename session	Ganti nama sesi
 Replaces what is here now	Mengganti isi saat ini
 Reply	Balas
@@ -405,7 +405,7 @@ Scheduled tasks	Tugas terjadwal
 Scroll down	Gulir ke bawah
 Search	Cari
 Search artifacts	Cari artefak
-Search chats and sessions	Cari obrolan dan sesi
+Search chats and sessions	Cari chat dan sesi
 Searching	Mencari
 Search models	Cari model
 Search settings	Cari pengaturan
@@ -469,7 +469,7 @@ System	Sistem
 Take me with you.	Bawa saya bersama Anda.
 Tap, hold, pet or shake the phone	Ketuk, tahan, elus, atau goyangkan ponsel
 Tap, hold, pet or shake: try it here.	Ketuk, tahan, elus, atau goyangkan: coba di sini.
-Tap the ghost for a chat that leaves no trace.	Ketuk hantu untuk obrolan yang tidak meninggalkan jejak.
+Tap the ghost for a chat that leaves no trace.	Ketuk hantu untuk chat yang tidak meninggalkan jejak.
 TASK INTERRUPTED	TUGAS TERGANGGU
 Tasks run while the app and the server are alive. The app keeps its server running in the background.	Tugas berjalan saat aplikasi dan server aktif. Aplikasi menjaga servernya tetap berjalan di latar belakang.
 Teal	Teal
@@ -1301,8 +1301,8 @@ Somewhere over the rainbow,	Di suatu tempat di atas pelangi,
 Source on GitHub	Sumber di GitHub
 Speech language	Bahasa suara
 Start a session and it will show up here.	Mulai sesi dan sesi akan muncul di sini.
-Start chatting	Mulai obrolan
-Start chatting right away	Mulai obrolan sekarang
+Start chatting	Mulai chat
+Start chatting right away	Mulai chat sekarang
 Start free	Mulai gratis
 Start search	Mulai pencarian
 Start the server on this phone first	Mulai server di ponsel ini terlebih dahulu
@@ -1336,11 +1336,11 @@ The app speaks Russian and English: pick it in Settings → Language	Aplikasi me
 The archive is too big	Arsipnya terlalu besar
 The built-in free models are capped by OpenCode's server. The reset is not always applied, so waiting may not help. Switch to another free model below.	Model gratis bawaan dibatasi oleh server OpenCode. Reset tidak selalu diterapkan, jadi menunggu mungkin tidak membantu. Beralih ke model gratis lain di bawah ini.
 The cake is not a lie.	Kuenya bukan bohong.
-The chat froze after…	Obrolan membeku setelah…
+The chat froze after…	Chat membeku setelah…
 The code expired. Try again.	Kode telah kedaluwarsa. Coba lagi.
 The docs might be.	Dokumentasinya mungkin begitu.
 The download was cut short, try again	Unduhan terputus, coba lagi
-The file goes back to how it was before the agent changed it in this chat. The agent won't know unless you tell it.	File kembali seperti sebelum agent mengubahnya di obrolan ini. Agent tidak akan tahu kecuali Anda memberi tahunya.
+The file goes back to how it was before the agent changed it in this chat. The agent won't know unless you tell it.	File kembali seperti sebelum agent mengubahnya di chat ini. Agent tidak akan tahu kecuali Anda memberi tahunya.
 The file is empty	File kosong
 The model opens websites on its own, without asking about each one.	Model membuka situs web sendiri, tanpa menanyakan setiap situs.
 The model sent a broken step	Model mengirim langkah yang rusak
@@ -1358,9 +1358,9 @@ The task is done	Tugas selesai
 There's no place	Tidak ada tempat
 Thinks longer, answers slower	Berpikir lebih lama, menjawab lebih lambat
 This GitHub account can't use Copilot. Turn on Copilot Free at github.com/settings/copilot, then try again.	Akun GitHub ini tidak dapat menggunakan Copilot. Aktifkan Copilot Free di github.com/settings/copilot, lalu coba lagi.
-This chat	Obrolan ini
-This chat got too long for the model	Obrolan ini terlalu panjang untuk model
-This chat won't read or save memory	Obrolan ini tidak akan membaca atau menyimpan memori
+This chat	Chat ini
+This chat got too long for the model	Chat ini terlalu panjang untuk model
+This chat won't read or save memory	Chat ini tidak akan membaca atau menyimpan memori
 This helper is gone.	Pembantu ini sudah hilang.
 This is a test build: the release app installs next to it.	Ini build pengujian: aplikasi rilis terinstal berdampingan.
 This model doesn't report its window size.	Model ini tidak melaporkan ukuran jendelanya.
@@ -1375,7 +1375,7 @@ Tokens out	Token keluar
 Too many requests to the free model. Wait a minute and try again.	Terlalu banyak permintaan ke model gratis. Tunggu sebentar dan coba lagi.
 Try again in a moment, or pick another model.	Coba lagi sebentar, atau pilih model lain.
 Try again, or pick another model.	Coba lagi, atau pilih model lain.
-Try in chat	Coba di obrolan
+Try in chat	Coba di chat
 Turn my notes into a clear plan	Ubah catatan saya menjadi rencana yang jelas
 Turn on Developer options first: tap Build number 7 times in About phone	Aktifkan Opsi pengembang terlebih dahulu: ketuk Nomor build 7 kali di Tentang ponsel
 Turn on notifications for answers and Allow / Deny	Aktifkan notifikasi untuk jawaban dan Allow / Deny
@@ -1386,7 +1386,7 @@ Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0
 Up, up and away,	Naik, naik, dan terbang,
 Update failed	Pembaruan gagal
 Update profile	Perbarui profil
-Usage limits for Go show up in the circle at the top of a chat.	Batas penggunaan Go muncul dalam lingkaran di bagian atas obrolan.
+Usage limits for Go show up in the circle at the top of a chat.	Batas penggunaan Go muncul dalam lingkaran di bagian atas chat.
 Usage so far	Penggunaan sejauh ini
 Use letters, digits, space, - _ .	Gunakan huruf, angka, spasi, - _ .
 Using an API key	Menggunakan kunci API
@@ -1457,7 +1457,7 @@ bit.ly, t.co and the like wait for your yes	bit.ly, t.co dan sejenisnya menunggu
 browsing the web	menjelajahi web
 by almost	hampir
 can make mistakes. Check important changes.	dapat membuat kesalahan. Periksa perubahan penting.
-chat model	model obrolan
+chat model	model chat
 cl0udly classic	cl0udly classic
 code omitted.	kode dihilangkan.
 d MMM	d MMM
@@ -1522,7 +1522,7 @@ with a pull request.	dengan pull request.
 worries not found.	kekhawatiran tidak ditemukan.
 you always talk about your task.	Anda selalu membicarakan tugas Anda.
 Only when you say "remember…"	Hanya saat Anda mengatakan "remember…"
-Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to "make a Telegram bot integration" and it appears here.	Bot dan bridge: bot Telegram atau Discord yang menjawab dengan agent Anda, webhook, apa pun. Obrolan mereka muncul di daftar obrolan beserta riwayatnya. Minta cl0udly untuk "buat integrasi bot Telegram" dan itu akan muncul di sini.
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to "make a Telegram bot integration" and it appears here.	Bot dan bridge: bot Telegram atau Discord yang menjawab dengan agent Anda, webhook, apa pun. Chat mereka muncul di daftar chat beserta riwayatnya. Minta cl0udly untuk "buat integrasi bot Telegram" dan itu akan muncul di sini.
 friend	teman
 Hi, {name}.	Hai, {name}.
 Hey, {name}.	Hei, {name}.
@@ -1959,16 +1959,16 @@ Dictation needs the internet right now	Dikte memerlukan internet saat ini
 Dictation in this language isn't available on this phone	Dikte dalam bahasa ini tidak tersedia di ponsel ini
 Dictation stopped. Try again	Dikte berhenti. Coba lagi
 No integrations yet	Belum ada integrasi
-Ask cl0udly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Minta cl0udly dalam obrolan untuk membuat satu. Integrasi berada di ~/.config/opencode/integrations di dalam lingkungan.
-Ask cl0udly in a chat to make one.	Minta cl0udly dalam obrolan untuk membuat satu.
+Ask cl0udly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Minta cl0udly dalam chat untuk membuat satu. Integrasi berada di ~/.config/opencode/integrations di dalam lingkungan.
+Ask cl0udly in a chat to make one.	Minta cl0udly dalam chat untuk membuat satu.
 Where they live	Di mana mereka berada
 Connectors give the agent extra tools: databases, browsers, docs.	Konektor memberikan alat tambahan kepada agen: basis data, browser, dokumen.
-No chat, project or memory has these words.	Tidak ada obrolan, proyek, atau memori yang mengandung kata-kata ini.
+No chat, project or memory has these words.	Tidak ada chat, proyek, atau memori yang mengandung kata-kata ini.
 Sections and what the list shows	Bagian dan hal yang ditampilkan daftar
 Compacted conversation	Percakapan yang dipadatkan
 Compacting the conversation…	Memadatkan percakapan…
 What the model kept	Hal yang dipertahankan model
-OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links and show the sites it builds.	OpenCode berjalan di ponsel ini, jadi OpenCode juga dapat bertindak di ponsel ini: membaca atau mengisi papan klip, mengambil foto untuk obrolan, meletakkan file ke Unduhan, membuka tautan, dan menampilkan situs yang dibuatnya.
+OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links and show the sites it builds.	OpenCode berjalan di ponsel ini, jadi OpenCode juga dapat bertindak di ponsel ini: membaca atau mengisi papan klip, mengambil foto untuk chat, meletakkan file ke Unduhan, membuka tautan, dan menampilkan situs yang dibuatnya.
 Try: “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Coba: “ambil foto papan dan ubah menjadi catatan”, “simpan laporan ke Unduhan”.\n\nKamera, papan klip, dan tautan berfungsi saat aplikasi terbuka: Android tidak mengizinkan aplikasi melakukannya dari latar belakang.
 Your year	Tahun Anda
 Limits and billing	Batas dan penagihan
@@ -1978,7 +1978,7 @@ Interface, fonts, side menu, winter, the cloud	Antarmuka, font, menu samping, mu
 What the agent is doing, with Allow and Deny buttons	Tindakan agen, dengan tombol Izinkan dan Tolak
 System settings	Pengaturan sistem
 Side menu and layout	Menu samping dan tata letak
-Sections, tabs, chat groups, the + menu	Bagian, tab, grup obrolan, menu +
+Sections, tabs, chat groups, the + menu	Bagian, tab, grup chat, menu +
 Snow, frost and the New Year, 1 December to 15 January	Salju, embun beku, dan Tahun Baru, 1 Desember hingga 15 Januari
 How the cloud reacts, outfits	Reaksi awan, pakaian
 Your year with cl0udly	Tahun Anda bersama cl0udly
@@ -1987,7 +1987,7 @@ Winter icons in the app	Ikon musim dingin dalam aplikasi
 Snowflakes, fir trees and a jingle bell in place of the usual icons inside the app	Kepingan salju, pohon cemara, dan lonceng kecil sebagai pengganti ikon biasa di dalam aplikasi
 Fonts, sizes, the sidebar and winter are under Appearance.	Font, ukuran, bilah sisi, dan musim dingin ada di bawah Tampilan.
 Snow, frost and the New Year countdown, 1 December to 15 January	Salju, embun beku, dan hitung mundur Tahun Baru, 1 Desember hingga 15 Januari
-Tabs, the chat list, the message field, code	Tab, daftar obrolan, bidang pesan, kode
+Tabs, the chat list, the message field, code	Tab, daftar chat, bidang pesan, kode
 How the cloud reacts, outfits, the mini game	Reaksi awan, pakaian, permainan mini
 Bots in messengers	Bot dalam aplikasi pesan
 Hard	Sulit
@@ -2024,7 +2024,7 @@ Erases everything and starts over, as after installing	Menghapus semuanya dan me
 Erase everything?	Hapus semuanya?
 Erase	Hapus
 Couldn't erase	Tidak dapat menghapus
-Settings, chats kept on this phone, memory, keys and the OpenCode environment are deleted. The app closes and opens like the first time. This can't be undone.	Pengaturan, obrolan yang disimpan di ponsel ini, memori, kunci, dan lingkungan OpenCode dihapus. Aplikasi ditutup dan dibuka seperti pertama kali. Ini tidak dapat dibatalkan.
+Settings, chats kept on this phone, memory, keys and the OpenCode environment are deleted. The app closes and opens like the first time. This can't be undone.	Pengaturan, chat yang disimpan di ponsel ini, memori, kunci, dan lingkungan OpenCode dihapus. Aplikasi ditutup dan dibuka seperti pertama kali. Ini tidak dapat dibatalkan.
 Download Ubuntu	Unduh Ubuntu
 Unpack it	Ekstrak
 Install OpenCode	Instal OpenCode
@@ -2039,13 +2039,13 @@ Taps, sending, the mascot	Ketukan, pengiriman, maskot
 Ask to start it	Minta untuk memulai
 Start the dev server for this project again and keep it running, then send me the address.	Mulai server pengembangan untuk proyek ini lagi dan biarkan tetap berjalan, lalu kirimkan alamatnya kepada saya.
 Custom instructions	Instruksi khusus
-Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.	Dikirim ke model pada setiap pesan, di setiap obrolan. Jelaskan cara menjawab dan hal yang perlu diingat.
+Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.	Dikirim ke model pada setiap pesan, di setiap chat. Jelaskan cara menjawab dan hal yang perlu diingat.
 For example: answer briefly, in Russian, explain code step by step	Misalnya: jawab singkat, dalam bahasa Rusia, jelaskan kode langkah demi langkah
 Reinstall OpenCode	Instal ulang OpenCode
-Downloads the program again. Chats, projects and sign-ins stay	Mengunduh program lagi. Obrolan, proyek, dan sesi masuk tetap ada
+Downloads the program again. Chats, projects and sign-ins stay	Mengunduh program lagi. Chat, proyek, dan sesi masuk tetap ada
 Undo history (snapshots)	Riwayat urung (snapshot)
 Reinstall OpenCode?	Instal ulang OpenCode?
 Reinstall	Instal ulang
-OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode diunduh lagi dan menggantikan yang rusak. Ubuntu, obrolan Anda, proyek, dan sesi masuk Anda tidak disentuh.
+OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode diunduh lagi dan menggantikan yang rusak. Ubuntu, chat Anda, proyek, dan sesi masuk Anda tidak disentuh.
 Indonesian	Bahasa Indonesia
 Bahasa Indonesia	Bahasa Indonesia
