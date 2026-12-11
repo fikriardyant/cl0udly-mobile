@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 class ExpandedWidthTest {
     @Test fun belowThresholdIsCompact() = assertFalse(isExpandedWidth(599))
@@ -30,4 +32,7 @@ class ExpandedWidthTest {
         assertEquals(0f, drawerUiProgress(expanded = false, isOpen = false, offset = Float.NaN, sheetW = 940f), 0.001f)
     @Test fun compactOpenNaNOffsetIsOne() =
         assertEquals(1f, drawerUiProgress(expanded = false, isOpen = true, offset = Float.NaN, sheetW = 940f), 0.001f)
+
+    @Test fun frameCapsAt720WhenPaneShown() = assertEquals(720.dp, screenFrameMaxWidth(showPane = true))
+    @Test fun frameUncappedWhenPaneHidden() = assertEquals(Dp.Unspecified, screenFrameMaxWidth(showPane = false))
 }

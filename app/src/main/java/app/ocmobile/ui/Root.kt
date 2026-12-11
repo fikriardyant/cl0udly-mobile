@@ -68,6 +68,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -131,6 +132,8 @@ internal fun drawerUiProgress(expanded: Boolean, isOpen: Boolean, offset: Float,
     if (sheetW <= 0f || offset.isNaN()) return if (isOpen) 1f else 0f
     return (1f + offset / sheetW).coerceIn(0f, 1f)
 }
+
+internal fun screenFrameMaxWidth(showPane: Boolean): Dp = if (showPane) 720.dp else Dp.Unspecified
 
 @Composable
 fun OcRoot() {
@@ -336,7 +339,7 @@ private fun Shell(rt: RuntimeState) {
                       Modifier.fillMaxSize()
                           .graphicsLayer { translationX = -screenW * 0.25f * (1f - k) }
                           .drawWithContent { drawContent(); drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f * (1f - k))) },
-                  ) { ScreenFrame { RouteContent(prev, nav, open) } }
+                  ) { ScreenFrame(showPane) { RouteContent(prev, nav, open) } }
               }
               val almost = app.ocmobile.ui.theme.Oc.almost
               val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
@@ -374,7 +377,7 @@ private fun Shell(rt: RuntimeState) {
                       }
                   }
                   Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (almost) dim * 0.4f else dim)) }) {
-                      ScreenFrame { RouteContent(r, nav, open) }
+                      ScreenFrame(showPane) { RouteContent(r, nav, open) }
                   }
               }
               if (swipeable) Box(
@@ -428,10 +431,11 @@ private fun Shell(rt: RuntimeState) {
 /** Screens where a swipe from the left pulls out the side menu. */
 private fun drawerSwipe(r: Route) = r == Route.Home || r == Route.NewCode || r is Route.Chat
 
+/** Capped at 720dp in the right pane; full width when the pane is hidden. */
 @Composable
-private fun ScreenFrame(content: @Composable () -> Unit) {
+private fun ScreenFrame(showPane: Boolean, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Oc.c.bg), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { content() }
+        Box(Modifier.widthIn(max = screenFrameMaxWidth(showPane)).fillMaxSize()) { content() }
     }
 }
 
