@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// Personal release key for this fork: keystore.properties in the project root (gitignored, never commit it).
+// Without that file, release builds fall back to the debug key, as in upstream.
+val keystoreProps = Properties()
+val keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { keystoreProps.load(it) }
+val hasReleaseKey = keystoreProps.getProperty("storeFile") != null
 
 android {
     namespace = "app.ocmobile"
@@ -24,6 +33,17 @@ android {
     // targetSdk 28: see above; not an error for an APK outside Play
     lint { disable += "ExpiredTargetSdkVersion" }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -32,8 +52,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // No own key yet: sign with the debug key so the APK installs on the phone.
-            signingConfig = signingConfigs.getByName("debug")
+            // Own release key when keystore.properties exists; debug key otherwise (upstream behaviour).
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 
