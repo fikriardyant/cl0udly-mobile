@@ -2052,3 +2052,7 @@ Wake lock held now	Bloqueio de CPU ativo agora
 Wake lock not held	Bloqueio de CPU inativo
 Exempt from battery optimization	Isento da otimização de bateria
 Not exempt — tap to allow background work	Não isento — toque para permitir trabalho em segundo plano
+Local server is not answering. Tap to restart	O servidor local não está respondendo. Toque para reiniciar
+Server connection dropped. Tap for server details	A conexão com o servidor caiu. Toque para ver detalhes do servidor
+Server stopped. Tap to allow background work	O servidor parou. Toque para permitir trabalho em segundo plano
+Server stopped. Tap for server details	O servidor parou. Toque para ver detalhes do servidor

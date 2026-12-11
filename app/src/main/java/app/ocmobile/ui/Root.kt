@@ -69,6 +69,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import app.ocmobile.Graph
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.components.Spinner
@@ -104,6 +108,12 @@ import app.ocmobile.ui.screens.SetupScreen
 import app.ocmobile.ui.screens.SkillsScreen
 import app.ocmobile.ui.screens.UsageScreen
 import app.ocmobile.ui.theme.Oc
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -364,7 +374,7 @@ private fun Shell(rt: RuntimeState) {
                   },
               )
               val cur = nav.current
-              if (cur == Route.Home || cur == Route.NewCode || cur == Route.Code || cur is Route.Chat) ServerBanner(rt)
+              if (cur == Route.Home || cur == Route.NewCode || cur == Route.Code || cur is Route.Chat) ServerBanner(rt, nav)
           }
               androidx.compose.animation.AnimatedVisibility(
                   floatTabs, Modifier.align(Alignment.BottomCenter),
@@ -481,16 +491,42 @@ private fun ConnectPrompt(nav: Nav) {
 }
 
 @Composable
-private fun ServerBanner(rt: RuntimeState) {
+private fun ServerBanner(rt: RuntimeState, nav: Nav) {
     val c = Oc.c
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     val remoteId by Graph.devices.activeId.collectAsState()
     val connected by Graph.events.connected.collectAsState()
+    val lastHealthOk by Graph.runtime.lastHealthOk.collectAsState()
+    val userStopped by Graph.runtime.userStopped.collectAsState()
+    var batteryRev by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) batteryRev++ }
+        lifecycleOwner.lifecycle.addObserver(o); onDispose { lifecycleOwner.lifecycle.removeObserver(o) }
+    }
+    @Suppress("UNUSED_EXPRESSION") batteryRev
+    val batteryExempt = remember(batteryRev) { ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
     val online = rememberOnline()
     // the event stream dropped while the server runs: say so only if it doesn't come back at once
     var lost by remember { mutableStateOf(false) }
     LaunchedEffect(connected, rt) { lost = false; if (!connected && rt is RuntimeState.Running) { delay(2500); lost = true } }
     // For a remote device the local server's state doesn't matter; what matters is whether we can reach it.
-    val show = !online || (if (remoteId.isNotEmpty()) !connected else rt is RuntimeState.Starting || rt is RuntimeState.Crashed || rt is RuntimeState.Stopped || lost)
+    val isRemote = remoteId.isNotEmpty()
+    val ui = classifyServerBanner(
+        ServerBannerInput(
+            online = online,
+            isRemote = isRemote,
+            localSupported = Graph.paths.localSupported,
+            runtime = rt,
+            sseConnected = connected,
+            sseLostConfirmed = lost,
+            lastHealthOk = lastHealthOk,
+            userStopped = userStopped,
+            batteryExempt = batteryExempt,
+        )
+    )
+    val show = ui.kind != ServerBannerKind.Hidden
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 60.dp), contentAlignment = Alignment.TopCenter) {
         // drops in from under the top bar and goes back up there
         AnimatedVisibility(
@@ -501,19 +537,28 @@ private fun ServerBanner(rt: RuntimeState) {
             val cloud = Oc.look.id == "cloud" || Oc.almost
             Row(
                 Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
-                    .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
-                        if (Graph.paths.localSupported) Graph.runtime.startServer() else Graph.chats.openRequest.value = "route:code"
+                    .clickable(enabled = ui.action != ServerBannerAction.None && rt !is RuntimeState.Starting) {
+                        when (ui.action) {
+                            ServerBannerAction.StartServer -> Graph.runtime.startServer()
+                            ServerBannerAction.RestartServer -> { Graph.runtime.stopServer(); scope.launch { delay(1200); Graph.runtime.startServer() } }
+                            ServerBannerAction.OpenServerScreen -> nav.push(Route.Server)
+                            ServerBannerAction.OpenBatterySettings -> ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            ServerBannerAction.OpenConnect -> Graph.chats.openRequest.value = "route:code"
+                            ServerBannerAction.None -> Unit
+                        }
                     }.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!online) { if (cloud) app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain) else Ico(app.ocmobile.ui.theme.Ic.Globe, tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
-                else if (remoteId.isNotEmpty()) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting to ${Graph.devices.active()?.name ?: "the computer"}…", size = 14.sp, color = c.textDim) }
-                else if (lost && rt is RuntimeState.Running) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting…", size = 14.sp, color = c.textDim) }
-                else when (rt) {
-                    is RuntimeState.Starting -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Starting local server…", size = 14.sp) }
-                    is RuntimeState.Crashed -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
-                    else -> if (!Graph.paths.localSupported) Txt("This phone can't run OpenCode. Tap to connect a computer", size = 14.sp, color = c.textDim)
-                        else { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Sleep); Spacer(Modifier.width(10.dp)) }; Txt("Server stopped. Tap to start", size = 14.sp, color = c.textDim) }
+                when (ui.kind) {
+                    ServerBannerKind.NoInternet -> { if (cloud) app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain) else Ico(app.ocmobile.ui.theme.Ic.Globe, tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
+                    ServerBannerKind.RemoteUnreachable -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting to ${Graph.devices.active()?.name ?: "the computer"}…", size = 14.sp, color = c.textDim) }
+                    ServerBannerKind.LocalUnreachable -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Local server is not answering. Tap to restart", size = 14.sp, color = c.danger) }
+                    ServerBannerKind.SseDroppedHealthy -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Server connection dropped. Tap for server details", size = 14.sp, color = c.textDim) }
+                    ServerBannerKind.Starting -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Starting local server…", size = 14.sp) }
+                    ServerBannerKind.Crashed -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
+                    ServerBannerKind.Stopped -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Sleep); Spacer(Modifier.width(10.dp)) }; Txt(when (ui.action) { ServerBannerAction.StartServer -> "Server stopped. Tap to start"; ServerBannerAction.OpenBatterySettings -> "Server stopped. Tap to allow background work"; ServerBannerAction.OpenServerScreen -> "Server stopped. Tap for server details"; else -> "Server stopped. Tap to start" }, size = 14.sp, color = c.textDim) }
+                    ServerBannerKind.LocalUnsupported -> Txt("This phone can't run OpenCode. Tap to connect a computer", size = 14.sp, color = c.textDim)
+                    ServerBannerKind.Hidden -> {}
                 }
             }
         }

@@ -2052,3 +2052,7 @@ Wake lock held now	Блокировка CPU удерживается сейча�
 Wake lock not held	Блокировка CPU не удерживается
 Exempt from battery optimization	Исключён из оптимизации батареи
 Not exempt — tap to allow background work	Не исключён — нажмите, чтобы разрешить фоновую работу
+Local server is not answering. Tap to restart	Локальный сервер не отвечает. Нажмите, чтобы перезапустить
+Server connection dropped. Tap for server details	Связь с сервером потеряна. Нажмите для подробностей
+Server stopped. Tap to allow background work	Сервер остановлен. Нажмите, чтобы разрешить фоновую работу
+Server stopped. Tap for server details	Сервер остановлен. Нажмите для подробностей
