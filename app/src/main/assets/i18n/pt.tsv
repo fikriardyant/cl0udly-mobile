@@ -2056,3 +2056,12 @@ Local server is not answering. Tap to restart	O servidor local não está respon
 Server connection dropped. Tap for server details	A conexão com o servidor caiu. Toque para ver detalhes do servidor
 Server stopped. Tap to allow background work	O servidor parou. Toque para permitir trabalho em segundo plano
 Server stopped. Tap for server details	O servidor parou. Toque para ver detalhes do servidor
+Last health check	Última verificação de saúde
+Not checked yet	Ainda não verificado
+Last exit	Última saída
+No exit recorded	Nenhuma saída registrada
+User stop	Parado pelo usuário
+Server exited	O servidor encerrou
+Server unresponsive	O servidor parou de responder
+Health check failed	A verificação de saúde falhou
+Server start failed	Falha ao iniciar o servidor

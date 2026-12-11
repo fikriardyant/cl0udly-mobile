@@ -49,6 +49,7 @@ import app.ocmobile.BuildConfig
 import app.ocmobile.Graph
 import app.ocmobile.api.OcJson
 import app.ocmobile.api.str
+import app.ocmobile.runtime.ExitReason
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.runtime.WakeLockPolicy
 import app.ocmobile.ui.Nav
@@ -80,6 +81,9 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // ---------- Connectors (MCP) ----------
 
@@ -158,6 +162,10 @@ fun ServerScreen(nav: Nav) {
     val rt by Graph.runtime.state.collectAsState()
     val log by Graph.runtime.log.collectAsState()
     val wakeHeld by Graph.runtime.wakeHeld.collectAsState()
+    val lastHealthAt by Graph.runtime.lastHealthAt.collectAsState()
+    val lastHealthOk by Graph.runtime.lastHealthOk.collectAsState()
+    val lastExitReason by Graph.runtime.lastExitReason.collectAsState()
+    val lastExitAt by Graph.runtime.lastExitAt.collectAsState()
     var batteryRev by remember { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -204,6 +212,21 @@ fun ServerScreen(nav: Nav) {
                     wakeHeld -> "Wake lock held now"
                     else -> "Wake lock not held"
                 }, icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { Graph.runtime.setKeepAwake(it) } })
+                SettingsRow("Last health check", subtitle = when {
+                    lastHealthAt == 0L || lastHealthOk == null -> "Not checked yet"
+                    lastHealthOk == true -> "OK · ${SimpleDateFormat("HH:mm", Locale.US).format(Date(lastHealthAt))}"
+                    else -> "Failed · ${SimpleDateFormat("HH:mm", Locale.US).format(Date(lastHealthAt))}"
+                }, icon = Ic.Shield)
+                SettingsRow("Last exit", subtitle = lastExitReason?.let { reason ->
+                    val label = when (reason) {
+                        ExitReason.UserStop -> "User stop"
+                        ExitReason.ProcessExit -> "Server exited"
+                        ExitReason.WatchdogUnresponsive -> "Server unresponsive"
+                        ExitReason.ResumeHealthFailed -> "Health check failed"
+                        ExitReason.ProotStartFailed -> "Server start failed"
+                    }
+                    if (lastExitAt > 0L) "$label · ${SimpleDateFormat("HH:mm", Locale.US).format(Date(lastExitAt))}" else label
+                } ?: "No exit recorded", icon = Ic.Stop)
                 SettingsRow("Continue cut-off tasks", subtitle = "When the server comes back, a task it stopped in the middle goes on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoResume) { prefs.autoResume = it } })
                 SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP: try it if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
                 // Android 12+ kills "extra" child processes of apps (phantom process killer), and proot has many

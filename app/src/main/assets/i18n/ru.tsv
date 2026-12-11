@@ -2056,3 +2056,12 @@ Local server is not answering. Tap to restart	Локальный сервер н
 Server connection dropped. Tap for server details	Связь с сервером потеряна. Нажмите для подробностей
 Server stopped. Tap to allow background work	Сервер остановлен. Нажмите, чтобы разрешить фоновую работу
 Server stopped. Tap for server details	Сервер остановлен. Нажмите для подробностей
+Last health check	Последняя проверка здоровья
+Not checked yet	Ещё не проверялся
+Last exit	Последний выход
+No exit recorded	Выходов не записано
+User stop	Остановлен пользователем
+Server exited	Сервер завершился
+Server unresponsive	Сервер перестал отвечать
+Health check failed	Проверка здоровья не пройдена
+Server start failed	Не удалось запустить сервер
