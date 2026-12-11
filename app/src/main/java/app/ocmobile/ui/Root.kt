@@ -126,6 +126,12 @@ private const val DRAWER_CORNER = 28f
 
 internal fun isExpandedWidth(widthDp: Int): Boolean = widthDp >= 600
 
+internal fun drawerUiProgress(expanded: Boolean, isOpen: Boolean, offset: Float, sheetW: Float): Float {
+    if (expanded) return 0f
+    if (sheetW <= 0f || offset.isNaN()) return if (isOpen) 1f else 0f
+    return (1f + offset / sheetW).coerceIn(0f, 1f)
+}
+
 @Composable
 fun OcRoot() {
     val c = Oc.c
@@ -246,10 +252,7 @@ private fun Shell(rt: RuntimeState) {
     // How far the drawer is out, 0..1: the screen behind follows it to the right and shrinks a little.
     var screenW by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val sheetW = screenW * DRAWER_WIDTH
-    fun drawerProgress(): Float {
-        val off = drawer.currentOffset
-        return if (sheetW <= 0f || off.isNaN()) (if (drawer.isOpen) 1f else 0f) else (1f + off / sheetW).coerceIn(0f, 1f)
-    }
+    fun drawerProgress(): Float = drawerUiProgress(expanded, drawer.isOpen, drawer.currentOffset, sheetW)
     // the keyboard goes away as soon as the drawer starts to come out, not after it's open
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
