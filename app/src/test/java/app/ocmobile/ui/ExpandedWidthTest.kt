@@ -1,12 +1,11 @@
 package app.ocmobile.ui
 
+import androidx.compose.ui.unit.dp
+import app.ocmobile.ui.theme.Mo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import app.ocmobile.ui.theme.Mo
 import org.junit.Test
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 class ExpandedWidthTest {
     @Test fun belowThresholdIsCompact() = assertFalse(isExpandedWidth(599))
@@ -34,7 +33,10 @@ class ExpandedWidthTest {
     @Test fun compactOpenNaNOffsetIsOne() =
         assertEquals(1f, drawerUiProgress(expanded = false, isOpen = true, offset = Float.NaN, sheetW = 940f), 0.001f)
 
-    @Test fun frameCapsAt720WhenPaneShown() = assertEquals(720.dp, screenFrameMaxWidth(showPane = true))
-    @Test fun frameUncappedWhenPaneHidden() = assertEquals(Dp.Unspecified, screenFrameMaxWidth(showPane = false))
+    @Test fun frameFullWidthWhenPaneHidden() = assertEquals(1280.dp, frameContentMaxWidth(1280.dp, 0f))
+    @Test fun frameCapped720WhenPaneShown() = assertEquals(720.dp, frameContentMaxWidth(1280.dp, 1f))
+    @Test fun frameHalfwayDuringPaneAnimation() = assertEquals(1000.dp, frameContentMaxWidth(1280.dp, 0.5f))
+    @Test fun frameCapInertInNarrowPane() = assertEquals(600.dp, frameContentMaxWidth(600.dp, 1f))
+    @Test fun frameFullWidthInNarrowPaneHidden() = assertEquals(600.dp, frameContentMaxWidth(600.dp, 0f))
     @Test fun drawerPaneAnimationIs300ms() = assertEquals(300, Mo.DRAWER)
 }

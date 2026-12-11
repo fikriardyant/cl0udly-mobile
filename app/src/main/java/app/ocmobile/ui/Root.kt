@@ -23,6 +23,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -135,7 +137,10 @@ internal fun drawerUiProgress(expanded: Boolean, isOpen: Boolean, offset: Float,
     return (1f + offset / sheetW).coerceIn(0f, 1f)
 }
 
-internal fun screenFrameMaxWidth(showPane: Boolean): Dp = if (showPane) 720.dp else Dp.Unspecified
+internal fun frameContentMaxWidth(available: Dp, paneFraction: Float): Dp {
+    val f = paneFraction.coerceIn(0f, 1f)
+    return available * (1f - f) + minOf(720.dp, available) * f
+}
 
 @Composable
 fun OcRoot() {
@@ -222,6 +227,7 @@ private fun Shell(rt: RuntimeState) {
     val expanded = isExpandedWidth(LocalConfiguration.current.screenWidthDp)
     var collapsed by rememberSaveable { mutableStateOf(false) }
     val showPane = expanded && !collapsed
+    val paneFraction by animateFloatAsState(if (showPane) 1f else 0f, tween(Mo.DRAWER, easing = Mo.Out), label = "paneFraction")
     fun closeDrawer() { if (!expanded) scope.launch { drawer.close() } }
     LaunchedEffect(expanded) { if (expanded) drawer.snapTo(DrawerValue.Closed) }
     LaunchedEffect(openReq) {
@@ -347,7 +353,7 @@ private fun Shell(rt: RuntimeState) {
                       Modifier.fillMaxSize()
                           .graphicsLayer { translationX = -screenW * 0.25f * (1f - k) }
                           .drawWithContent { drawContent(); drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f * (1f - k))) },
-                  ) { ScreenFrame(showPane) { RouteContent(prev, nav, open) } }
+                  ) { ScreenFrame(paneFraction) { RouteContent(prev, nav, open) } }
               }
               val almost = app.ocmobile.ui.theme.Oc.almost
               val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
@@ -385,7 +391,7 @@ private fun Shell(rt: RuntimeState) {
                       }
                   }
                   Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (almost) dim * 0.4f else dim)) }) {
-                      ScreenFrame(showPane) { RouteContent(r, nav, open) }
+                      ScreenFrame(paneFraction) { RouteContent(r, nav, open) }
                   }
               }
               if (swipeable) Box(
@@ -435,15 +441,16 @@ private fun Shell(rt: RuntimeState) {
     app.ocmobile.ui.components.FileViewerHost()
 }
 
-/** A screen on its background, no wider than 720 dp on tablets and in landscape (phones are unchanged). */
 /** Screens where a swipe from the left pulls out the side menu. */
 private fun drawerSwipe(r: Route) = r == Route.Home || r == Route.NewCode || r is Route.Chat
 
-/** Capped at 720dp in the right pane; full width when the pane is hidden. */
+/** Capped at 720dp in the right pane, full width when hidden; width follows the pane animation. */
 @Composable
-private fun ScreenFrame(showPane: Boolean, content: @Composable () -> Unit) {
+private fun ScreenFrame(paneFraction: Float, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Oc.c.bg), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = screenFrameMaxWidth(showPane)).fillMaxSize()) { content() }
+        BoxWithConstraints {
+            Box(Modifier.widthIn(max = frameContentMaxWidth(maxWidth, paneFraction)).fillMaxSize()) { content() }
+        }
     }
 }
 
