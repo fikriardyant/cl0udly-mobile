@@ -42,7 +42,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.input.ImeAction
+import app.ocmobile.ui.EnterKeyMode
+import app.ocmobile.ui.enterKeyModeFromPref
+import app.ocmobile.ui.enterShouldSend
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -227,6 +240,26 @@ fun ComposerHost(
     val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, delayMillis = if (open && !longDraft) MORPH_DELAY else 0, easing = MORPH_EASE), label = "inputMorph")
     val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
 
+    // Enter sends on a physical keyboard by default (Settings → Enter key). Enter never stops a running task.
+    val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
+    val hasPhysical = LocalConfiguration.current.let { it.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS && it.hardKeyboardHidden == android.content.res.Configuration.HARDKEYBOARDHIDDEN_NO }
+    // The "/" popup's visibility: SlashMenu shows AnimatedVisibility(open) with open = state.slashToken != null.
+    val skillsPopupOpen = state.slashToken != null
+    // Same stopping test the send buttons use (busy with nothing typed); classic adds a voice check that implies not busy.
+    val enterStopping = busy && !state.canSend
+    val enterSend: () -> Unit = { if (!enterStopping && state.canSend) { app.ocmobile.data.Haptics.send(); onSend() } }
+    val enterKeyModifier = Modifier.onPreviewKeyEvent { event ->
+        val repeat = event.nativeKeyEvent.repeatCount
+        if (event.type == KeyEventType.KeyDown &&
+            (event.key == Key.Enter || event.key == Key.NumPadEnter) &&
+            enterShouldSend(enterMode, hasPhysical, event.isShiftPressed)) {
+            if (repeat == 0 && !skillsPopupOpen) enterSend()
+            true
+        } else false
+    }
+    val kbOptions = if (enterMode == EnterKeyMode.Always) KeyboardOptions(imeAction = ImeAction.Send) else KeyboardOptions.Default
+    val kbActions = if (enterMode == EnterKeyMode.Always) KeyboardActions(onSend = { enterSend() }) else KeyboardActions.Default
+
     Column(modifier) {
     SlashMenu(state, nav)
     // skills and commands in the text in the accent color (dim blue in cl0udly)
@@ -293,7 +326,8 @@ fun ComposerHost(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                             textStyle = TextStyle(color = c.text, fontSize = CLOUD_TEXT, fontFamily = Oc.body),
                             cursorBrush = SolidColor(c.text), maxLines = 6,
-                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
+                            keyboardOptions = kbOptions, keyboardActions = kbActions,
+                            modifier = enterKeyModifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
                                 // a tap on a field that kept its focus with the keyboard down brings the keyboard back
                                 .pointerInput(Unit) {
                                     awaitEachGesture {
@@ -315,7 +349,9 @@ fun ComposerHost(
                 BasicTextField(
                     value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                     textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
+                    cursorBrush = SolidColor(c.text), maxLines = 6,
+                    keyboardOptions = kbOptions, keyboardActions = kbActions,
+                    modifier = enterKeyModifier.fillMaxWidth(),
                 )
             }
             HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text)
@@ -342,7 +378,8 @@ fun ComposerHost(
                 value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                 textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
-                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = kbOptions, keyboardActions = kbActions,
+                modifier = enterKeyModifier.fillMaxWidth(),
             )
             }
         }
