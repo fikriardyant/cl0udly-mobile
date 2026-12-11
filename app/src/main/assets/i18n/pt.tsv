@@ -2065,3 +2065,8 @@ Server exited	O servidor encerrou
 Server unresponsive	O servidor parou de responder
 Health check failed	A verificação de saúde falhou
 Server start failed	Falha ao iniciar o servidor
+Enter key	Tecla Enter
+Send on physical keyboard	Enviar no teclado físico
+Always send	Enviar sempre
+Always new line	Nova linha sempre
+Enter sends the message. Shift+Enter adds a new line with a physical keyboard.	Enter envia a mensagem. Shift+Enter adiciona uma nova linha no teclado físico.

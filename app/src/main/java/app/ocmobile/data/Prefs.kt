@@ -147,6 +147,7 @@ class Prefs(ctx: Context) {
     var megaIds by str("mega_ids", "")                 // chats that ran one: id@start,…
     var limitWarned by str("limit_warned", "")       // the window already warned about, "5-hour@<reset>"
     var language by str("language", "system")         // system | en | ru: the app's own words
+    var enterKeyModeValue by str("enter_key_mode", "physical")  // physical | always | never: what Enter does in the chat input
     var accessBannerHidden by bool("access_banner_hidden", false)  // dismissed the hint about background work and notifications
     // the cl0udly mascot: the "cl0udly" tab in settings
     var mascotOn by bool("mascot_on", true)
