@@ -2047,3 +2047,8 @@ Undo history (snapshots)	История для отмены (снимки)
 Reinstall OpenCode?	Переустановить OpenCode?
 Reinstall	Переустановить
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode скачается заново и заменит повреждённый. Ubuntu, твои чаты, проекты и входы не трогаются.
+Applies when the local server starts	Применится при запуске локального сервера
+Wake lock held now	Блокировка CPU удерживается сейчас
+Wake lock not held	Блокировка CPU не удерживается
+Exempt from battery optimization	Исключён из оптимизации батареи
+Not exempt — tap to allow background work	Не исключён — нажмите, чтобы разрешить фоновую работу

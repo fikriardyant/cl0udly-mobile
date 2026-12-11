@@ -42,6 +42,7 @@ class RuntimeController(
         if (!paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
     )
     val log = MutableStateFlow<List<String>>(emptyList())
+    val wakeHeld = MutableStateFlow(false)
 
     private val proot = ProotCommand(paths, prefs)
     @Volatile private var process: Process? = null
@@ -312,6 +313,16 @@ class RuntimeController(
         app.stopService(Intent(app, ServerService::class.java))
         if (state.value !is RuntimeState.NotInstalled) state.value = RuntimeState.Stopped
         Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped && process == null) runCatching { killStray() } }
+    }
+
+    fun setKeepAwake(on: Boolean) {
+        prefs.keepAwake = on
+        if (WakeLockPolicy.shouldSendWakeUpdate(state.value)) {
+            ContextCompat.startForegroundService(
+                app,
+                Intent(app, ServerService::class.java).setAction(ServerService.ACTION_SET_KEEP_AWAKE)
+            )
+        }
     }
 
     /** A long-running process inside Ubuntu (the updater's test server); the caller stops it. */

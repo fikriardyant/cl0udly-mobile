@@ -2047,3 +2047,8 @@ Undo history (snapshots)	Histórico para desfazer (snapshots)
 Reinstall OpenCode?	Reinstalar o OpenCode?
 Reinstall	Reinstalar
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	O OpenCode é baixado de novo e substitui o danificado. O Ubuntu, seus chats, projetos e logins não são tocados.
+Applies when the local server starts	Aplica-se quando o servidor local iniciar
+Wake lock held now	Bloqueio de CPU ativo agora
+Wake lock not held	Bloqueio de CPU inativo
+Exempt from battery optimization	Isento da otimização de bateria
+Not exempt — tap to allow background work	Não isento — toque para permitir trabalho em segundo plano

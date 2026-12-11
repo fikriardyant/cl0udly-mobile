@@ -3,6 +3,7 @@ package app.ocmobile.ui.screens
 import app.ocmobile.ui.theme.screenBackdrop
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -23,9 +24,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,11 +42,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.ocmobile.BuildConfig
 import app.ocmobile.Graph
 import app.ocmobile.api.OcJson
 import app.ocmobile.api.str
 import app.ocmobile.runtime.RuntimeState
+import app.ocmobile.runtime.WakeLockPolicy
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.components.Chip
 import app.ocmobile.ui.components.IconBtn
@@ -150,6 +157,15 @@ fun ServerScreen(nav: Nav) {
     val scope = rememberCoroutineScope()
     val rt by Graph.runtime.state.collectAsState()
     val log by Graph.runtime.log.collectAsState()
+    val wakeHeld by Graph.runtime.wakeHeld.collectAsState()
+    var batteryRev by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) batteryRev++ }
+        lifecycleOwner.lifecycle.addObserver(o); onDispose { lifecycleOwner.lifecycle.removeObserver(o) }
+    }
+    @Suppress("UNUSED_EXPRESSION") batteryRev
+    val batteryExempt = remember(batteryRev) { ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
     val prefs = Graph.prefs
     var showLog by remember { mutableStateOf(false) }
     var tools by remember { mutableStateOf<List<String>?>(null) }
@@ -183,7 +199,11 @@ fun ServerScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
-                SettingsRow("Keep CPU awake while running", icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { prefs.keepAwake = it } })
+                SettingsRow("Keep CPU awake while running", subtitle = when {
+                    !WakeLockPolicy.shouldSendWakeUpdate(rt) -> "Applies when the local server starts"
+                    wakeHeld -> "Wake lock held now"
+                    else -> "Wake lock not held"
+                }, icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { Graph.runtime.setKeepAwake(it) } })
                 SettingsRow("Continue cut-off tasks", subtitle = "When the server comes back, a task it stopped in the middle goes on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoResume) { prefs.autoResume = it } })
                 SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP: try it if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
                 // Android 12+ kills "extra" child processes of apps (phantom process killer), and proot has many
@@ -213,8 +233,8 @@ fun ServerScreen(nav: Nav) {
                 }
                 SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, python3, about 120 MB", icon = Ic.Terminal, onClick = { install(false) })
                 SettingsRow("Install compilers", subtitle = "gcc, g++, make for building code, about 250 MB", icon = Ic.Terminal, onClick = { install(true) })
-                SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
-                    ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                SettingsRow("Don't kill the server in background", subtitle = if (batteryExempt) "Exempt from battery optimization" else "Not exempt — tap to allow background work", icon = Ic.Zap, onClick = {
+                    if (!batteryExempt) ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
                 SettingsRow("Reset environment", subtitle = "Deletes Ubuntu and everything inside it", icon = Ic.Trash, titleColor = c.danger, onClick = { reset = true })
             }

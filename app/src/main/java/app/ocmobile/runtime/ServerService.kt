@@ -25,6 +25,7 @@ class ServerService : Service() {
     companion object {
         const val ACTION_START = "app.ocmobile.START"
         const val ACTION_STOP = "app.ocmobile.STOP"
+        const val ACTION_SET_KEEP_AWAKE = "app.ocmobile.SET_KEEP_AWAKE"
         private const val CHANNEL = "server"
         private const val ID = 1
     }
@@ -37,26 +38,26 @@ class ServerService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
-        startForeground(ID, notification("Starting server…"))
+        startForeground(ID, notification(stateText(Graph.runtime.state.value)))
         if (intent?.action == ACTION_STOP) {
             Graph.runtime.stopServer()
             stopSelf()
             return START_NOT_STICKY
         }
-        if (Graph.prefs.keepAwake && wake == null) {
-            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ocmobile:server").apply { setReferenceCounted(false); acquire() }
+        if (intent?.action == ACTION_SET_KEEP_AWAKE) {
+            applyWakeLock(Graph.prefs.keepAwake, serviceRunning = job != null)
+            if (job == null) {
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            return START_STICKY
         }
+        applyWakeLock(Graph.prefs.keepAwake, serviceRunning = true)
         if (job == null) {
             job = scope.launch {
                 launch {
                     Graph.runtime.state.collect { s ->
-                        val text = when (s) {
-                            is RuntimeState.Running -> "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
-                            is RuntimeState.Crashed -> "Server crashed"
-                            else -> "Starting server…"
-                        }
-                        getSystemService(NotificationManager::class.java).notify(ID, notification(text))
+                        getSystemService(NotificationManager::class.java).notify(ID, notification(stateText(s)))
                     }
                 }
                 Graph.runtime.supervise()
@@ -69,8 +70,34 @@ class ServerService : Service() {
     override fun onDestroy() {
         Graph.runtime.requestStop()
         scope.cancel()
-        wake?.let { if (it.isHeld) it.release() }
+        releaseWakeLock()
         super.onDestroy()
+    }
+
+    private fun stateText(s: RuntimeState): String = when (s) {
+        is RuntimeState.Running -> "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
+        is RuntimeState.Crashed -> "Server crashed"
+        else -> "Starting server…"
+    }
+
+    private fun applyWakeLock(keepAwake: Boolean, serviceRunning: Boolean) {
+        val held = wake?.isHeld == true
+        when (WakeLockPolicy.decide(keepAwake, held, serviceRunning)) {
+            WakeLockDecision.Acquire -> {
+                val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ocmobile:server")
+                    .apply { setReferenceCounted(false); acquire() }
+            }
+            WakeLockDecision.Release -> releaseWakeLock()
+            WakeLockDecision.Keep -> Unit
+        }
+        Graph.runtime.wakeHeld.value = wake?.isHeld == true
+    }
+
+    private fun releaseWakeLock() {
+        wake?.let { if (it.isHeld) it.release() }
+        wake = null
+        Graph.runtime.wakeHeld.value = false
     }
 
     private fun createChannel() {
