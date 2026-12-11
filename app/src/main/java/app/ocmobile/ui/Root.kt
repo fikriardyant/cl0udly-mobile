@@ -46,9 +46,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -110,6 +112,7 @@ import app.ocmobile.ui.screens.UsageScreen
 import app.ocmobile.ui.theme.Oc
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -120,6 +123,8 @@ import kotlinx.coroutines.launch
 private const val DRAWER_WIDTH = 0.94f
 private const val DRAWER_SHRINK = 0.08f
 private const val DRAWER_CORNER = 28f
+
+internal fun isExpandedWidth(widthDp: Int): Boolean = widthDp >= 600
 
 @Composable
 fun OcRoot() {
@@ -203,31 +208,40 @@ private fun Shell(rt: RuntimeState) {
     val openReq by Graph.chats.openRequest.collectAsState()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val expanded = isExpandedWidth(LocalConfiguration.current.screenWidthDp)
+    var collapsed by rememberSaveable { mutableStateOf(false) }
+    val showPane = expanded && !collapsed
+    fun closeDrawer() { if (!expanded) scope.launch { drawer.close() } }
+    LaunchedEffect(expanded) { if (expanded) drawer.snapTo(DrawerValue.Closed) }
     LaunchedEffect(openReq) {
         openReq?.let { r ->
             when (r) {
-                "route:settings" -> { drawer.close(); nav.root(Route.Settings) }
-                "route:home" -> { drawer.close(); nav.root(Route.Home) }
-                "route:code" -> { drawer.close(); nav.root(Route.Code) }
-                "route:about" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.About) }
-                "route:memory" -> { drawer.close(); nav.root(Route.Memory) }
-                "route:drawer" -> drawer.open()
+                "route:settings" -> { closeDrawer(); nav.root(Route.Settings) }
+                "route:home" -> { closeDrawer(); nav.root(Route.Home) }
+                "route:code" -> { closeDrawer(); nav.root(Route.Code) }
+                "route:about" -> { closeDrawer(); nav.root(Route.Settings); nav.push(Route.About) }
+                "route:memory" -> { closeDrawer(); nav.root(Route.Memory) }
+                "route:drawer" -> { if (expanded) collapsed = false else scope.launch { drawer.open() } }
                 "route:onboarding" -> Graph.prefs.onboarded = false
                 "route:onboarded" -> Graph.prefs.onboarded = true
-                "route:github" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.GitHub) }
-                "route:backup" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.Backup) }
-                "route:skills" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.Skills) }
-                "route:phone" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.PhoneTools) }
+                "route:github" -> { closeDrawer(); nav.root(Route.Settings); nav.push(Route.GitHub) }
+                "route:backup" -> { closeDrawer(); nav.root(Route.Settings); nav.push(Route.Backup) }
+                "route:skills" -> { closeDrawer(); nav.root(Route.Settings); nav.push(Route.Skills) }
+                "route:phone" -> { closeDrawer(); nav.root(Route.Settings); nav.push(Route.PhoneTools) }
                 "route:intro" -> app.ocmobile.ui.components.Intro.replay.intValue++
-                else -> if (r.startsWith("route:connect:")) { drawer.close(); nav.push(Route.Connect(r.removePrefix("route:connect:"))) }
-                    else if (r.startsWith("route:console:")) { drawer.close(); nav.push(Route.ConsoleLogin(r.removePrefix("route:console:"))) }
-                    else if (r.startsWith("route:preview:")) { drawer.close(); nav.push(Route.Preview(r.removePrefix("route:preview:"), (nav.current as? Route.Chat)?.id)) }
+                else -> if (r.startsWith("route:connect:")) { closeDrawer(); nav.push(Route.Connect(r.removePrefix("route:connect:"))) }
+                    else if (r.startsWith("route:console:")) { closeDrawer(); nav.push(Route.ConsoleLogin(r.removePrefix("route:console:"))) }
+                    else if (r.startsWith("route:preview:")) { closeDrawer(); nav.push(Route.Preview(r.removePrefix("route:preview:"), (nav.current as? Route.Chat)?.id)) }
                     else if (!r.startsWith("route:")) nav.openChat(r)
             }
             Graph.chats.openRequest.value = null
         }
     }
-    val open = { scope.launch { drawer.open() }; Unit }
+    val open = {
+        if (expanded) collapsed = !collapsed
+        else scope.launch { drawer.open() }
+        Unit
+    }
 
     // How far the drawer is out, 0..1: the screen behind follows it to the right and shrinks a little.
     var screenW by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -260,23 +274,33 @@ private fun Shell(rt: RuntimeState) {
         if (Graph.prefs.onboarded && !Graph.prefs.loginSeen && Graph.prefs.signedIn.isBlank()) { kotlinx.coroutines.delay(500); nav.push(Route.Login) }
     }
 
-    BackHandler(drawer.isOpen || nav.stack.size > 1 || nav.current != Route.Home) {
-        if (drawer.isOpen) scope.launch { drawer.close() } else nav.pop()
+    BackHandler((!expanded && drawer.isOpen) || nav.stack.size > 1 || nav.current != Route.Home) {
+        if (!expanded && drawer.isOpen) closeDrawer() else nav.pop()
     }
 
     ModalNavigationDrawer(
         drawerState = drawer,
         // the swipe opens the drawer only on the home screen and in a chat (elsewhere it would fight with
         // scrolling, pages and back); while a finger is on the mascot it doesn't either: it's being petted and pulled
-        gesturesEnabled = drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held),
+        gesturesEnabled = !expanded && (drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
-                DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.close() } }
+            if (!expanded) {
+                ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
+                    DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { closeDrawer() }
+                }
             }
         },
     ) {
-        Box(
-            Modifier.fillMaxSize().onSizeChanged { screenW = it.width.toFloat() }.graphicsLayer {
+        Row(Modifier.fillMaxSize()) {
+            if (showPane) {
+                Box(Modifier.width(300.dp).fillMaxHeight()) {
+                    DrawerContent(nav, shown = true, close = { closeDrawer() })
+                }
+                Box(Modifier.width(1.dp).fillMaxHeight().background(Oc.c.border))
+            }
+            key("main") {
+                Box(
+                    Modifier.weight(1f).onSizeChanged { screenW = it.width.toFloat() }.graphicsLayer {
                 val p = drawerProgress()
                 if (p > 0f) {
                     // pushed right next to the drawer, shrunk from the left edge, with rounded corners
@@ -388,6 +412,8 @@ private fun Shell(rt: RuntimeState) {
               exit = androidx.compose.animation.shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out)),
           ) { app.ocmobile.ui.components.TabBar(nav) }
           }
+        }
+        }
         }
     }
     ConnectPrompt(nav)

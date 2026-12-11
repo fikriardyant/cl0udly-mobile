@@ -74,7 +74,7 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
     val pinnedIds = prefs.pinnedSet()
     val pinned = if (prefs.drawerPinned) sessions.filter { it.id in pinnedIds } else emptyList()
     // "Show more" adds 20 at a time, for as long as the menu stays open
-    var more by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    var more by androidx.compose.runtime.saveable.rememberSaveable(key = "drawerMore") { mutableStateOf(0) }
     val rest = sessions.count { !prefs.drawerPinned || it.id !in pinnedIds }
     val recent = sessions.filter { !prefs.drawerPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it + more) } ?: l }
     fun go(r: Route) { close(); nav.root(r) }
