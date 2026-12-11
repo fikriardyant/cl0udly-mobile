@@ -3,6 +3,7 @@ package app.ocmobile.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import app.ocmobile.ui.theme.Mo
 import org.junit.Test
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,4 +36,5 @@ class ExpandedWidthTest {
 
     @Test fun frameCapsAt720WhenPaneShown() = assertEquals(720.dp, screenFrameMaxWidth(showPane = true))
     @Test fun frameUncappedWhenPaneHidden() = assertEquals(Dp.Unspecified, screenFrameMaxWidth(showPane = false))
+    @Test fun drawerPaneAnimationIs300ms() = assertEquals(300, Mo.DRAWER)
 }

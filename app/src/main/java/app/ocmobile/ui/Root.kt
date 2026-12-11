@@ -13,8 +13,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -298,11 +300,17 @@ private fun Shell(rt: RuntimeState) {
         },
     ) {
         Row(Modifier.fillMaxSize()) {
-            if (showPane) {
-                Box(Modifier.width(300.dp).fillMaxHeight()) {
-                    DrawerContent(nav, shown = true, close = { closeDrawer() })
+            AnimatedVisibility(
+                showPane,
+                enter = expandHorizontally(tween(Mo.DRAWER, easing = Mo.Out)) + fadeIn(tween(Mo.DRAWER, easing = Mo.Out)),
+                exit = shrinkHorizontally(tween(Mo.DRAWER, easing = Mo.Out)) + fadeOut(tween(Mo.DRAWER, easing = Mo.Out)),
+            ) {
+                Row {
+                    Box(Modifier.width(300.dp).fillMaxHeight()) {
+                        DrawerContent(nav, shown = true, close = { closeDrawer() })
+                    }
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(Oc.c.border))
                 }
-                Box(Modifier.width(1.dp).fillMaxHeight().background(Oc.c.border))
             }
             key("main") {
                 Box(

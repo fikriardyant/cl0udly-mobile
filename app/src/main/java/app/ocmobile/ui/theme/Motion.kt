@@ -74,6 +74,8 @@ object Mo {
     const val MEDIUM = 200
     /** A screen or a tab takes the place of another. */
     const val SCREEN = 240
+    /** The sidebar pane opening or closing. Slower on purpose: the whole pane moves. */
+    const val DRAWER = 300
     val Out = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
 }
 
