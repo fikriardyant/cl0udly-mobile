@@ -53,6 +53,34 @@ fun WhileStarted(vararg keys: Any?, block: suspend CoroutineScope.() -> Unit) {
     LaunchedEffect(lifecycle, *keys) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED, block) }
 }
 
+/**
+ * Seconds since it started, moved [hz] times a second on the screen's own frames. Slow decoration (snow, the
+ * floating cloud) looks the same at 30 steps a second, and a 90 or 120 Hz phone then draws it three or four
+ * times less, so it stays cool and keeps its battery. Stands still with motion off or the app in the background.
+ */
+@Composable
+fun rememberSlowClock(hz: Int = 30): androidx.compose.runtime.State<Float> {
+    val t = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    if (rememberMotionEnabled()) WhileStarted(hz) {
+        val base = t.floatValue
+        var start = -1L
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { now -> if (start < 0) start = now; t.floatValue = (base + (now - start) / 1e9f) % 3600f }
+            awaitSlowTick(hz)
+        }
+    }
+    return t
+}
+
+/**
+ * Waits for the next 1/[hz] step of the uptime: every slow clock wakes at the same moments, so the snow, the cloud and
+ * its flakes land in one frame together instead of three frames in a row.
+ */
+suspend fun awaitSlowTick(hz: Int = 30) {
+    val step = 1000L / hz
+    kotlinx.coroutines.delay(step - android.os.SystemClock.uptimeMillis() % step)
+}
+
 /** True while the app is in front (resumed): sensors and the like stop as soon as it goes to the background. */
 @Composable
 fun rememberResumed(): Boolean {
@@ -74,8 +102,6 @@ object Mo {
     const val MEDIUM = 200
     /** A screen or a tab takes the place of another. */
     const val SCREEN = 240
-    /** The sidebar pane opening or closing. Slower on purpose: the whole pane moves. */
-    const val DRAWER = 300
     val Out = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
 }
 

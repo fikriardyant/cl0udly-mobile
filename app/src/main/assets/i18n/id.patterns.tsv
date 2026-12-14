@@ -30,7 +30,7 @@ Updated to v(.+)	Diperbarui ke v$1
 (\d+) facts on (\d+) shelves	$1 fakta di $2 rak
 (.+), too much for every chat: chats get a map of it, and OpenCode opens the shelves it needs	$1, terlalu banyak untuk setiap chat: chat menerima petanya, dan OpenCode membuka rak yang dibutuhkannya
 (.+), loaded into every chat, so OpenCode answers without opening files	$1, dimuat ke dalam setiap chat, sehingga OpenCode dapat menjawab tanpa membuka file
-level (\d+)  ·  best (\d+)	level $1  ·  rekor $2
+level (\d+), best (\d+)	level $1, rekor $2
 best (\d+)(.*)	rekor $1$2
 rally (\d+)	rally $1
 Working on (\d+) chats?	Sedang bekerja pada $1 chat
@@ -109,23 +109,23 @@ This PDF can't be opened: (.*)	PDF ini tidak dapat dibuka: $1
 Page (\d+)	Halaman $1
 No app can open (.+)	Tidak ada aplikasi yang dapat membuka $1
 Can't play (.+)	Tidak dapat memutar $1
-Video · (.+)	Video · $1
-Image · (.+)	Gambar · $1
-(.+) · on the computer	$1 · di komputer
+Video, (.+)	Video, $1
+Image, (.+)	Gambar, $1
+(.+), on the computer	$1, di komputer
 Ask (.+) for help\?	Minta bantuan kepada $1?
 Hi, (.+)\.	Hai, $1.
-  (\d+)s · stop to interrupt	  $1 dtk · berhenti untuk menyela
+  (\d+)s, stop to interrupt	  $1 dtk, berhenti untuk menyela
 No skill named /(.*)	Tidak ada skill bernama /$1
-Team · (\d+) working of (\d+)	Tim · $1 dari $2 sedang bekerja
-Team · (\d+) done	Tim · selesai: $1
+Team, (\d+) working of (\d+)	Tim, $1 dari $2 sedang bekerja
+Team, (\d+) done	Tim, selesai: $1
 v(\S+) is the newest version on GitHub\.	v$1 adalah versi terbaru di GitHub.
 Downloading… (\d+)%	Mengunduh… $1%
-Downloading… (\d+)%  ·  (\d+) MB	Mengunduh… $1%  ·  $2 MB
-Plan usage limits · (.+)	Batas penggunaan paket · $1
+Downloading… (\d+)%, (\d+) MB	Mengunduh… $1%, $2 MB
+Plan usage limits, (.+)	Batas penggunaan paket, $1
 Resets at (.+)	Direset pada $1
 Resets (.+)	Direset $1
 (\d+) from you, (\d+) from OpenCode	$1 dari Anda, $2 dari OpenCode
-≈ (\S+) · (\S+) of 5h	≈ $1 · $2 dari 5 jam
+≈ (\S+), (\S+) of 5h	≈ $1, $2 dari 5 jam
 Skipped\. It won't open (.+) again in this search\.	Dilewati. $1 tidak akan dibuka kembali dalam pencarian ini.
 Searching: (.+)	Mencari: $1
 Searched: (.+)	Dicari: $1
@@ -147,28 +147,28 @@ You: (.+)	Anda: $1
 (\d+) to push	untuk dikirim: $1
 (\d+) to pull	untuk ditarik: $1
 Continue with (.+)	Lanjutkan dengan $1
-Petted (\d+) times? · best rally (\d+)	Dielus $1 kali? · reli terbaik $2
-Project notes · (\d+)	Catatan proyek · $1
+Petted (\d+) times?, best rally (\d+)	Dielus $1 kali?, reli terbaik $2
+Project notes, (\d+)	Catatan proyek, $1
 Add a fact to (.+)	Tambahkan fakta ke “$1”
-YOU · (.+)	ANDA · $1
+YOU, (.+)	ANDA, $1
 (cl0udly|OpenCode) can make mistakes\. Check important changes\.	$1 dapat membuat kesalahan. Periksa perubahan penting.
-Patch · (\d+) files	Patch · file: $1
+Patch, (\d+) files	Patch, file: $1
 Profile (.+) is on	Profil $1 diaktifkan
-Running · OpenCode (\S+)	Sedang berjalan · OpenCode $1
+Running, OpenCode (\S+)	Sedang berjalan, OpenCode $1
 ✗ Failed \(exit (-?\d+)\)	✗ Gagal (kode keluar $1)
 (.+) is out. Tap to install	$1 telah tersedia. Ketuk untuk memasang
 Downloading (\d+)%	Mengunduh $1%
 From releases of (.+)	Dari rilis $1
-Setting up OpenCode · (.+)	Menyiapkan OpenCode · $1
-(\d+) models · pay as you go	Model: $1 · bayar sesuai pemakaian
-(\d+) models · with the Go plan	Model: $1 · dengan paket Go
+Setting up OpenCode, (.+)	Menyiapkan OpenCode, $1
+(\d+) models, pay as you go	Model: $1, bayar sesuai pemakaian
+(\d+) models, with the Go plan	Model: $1, dengan paket Go
 Status: (.+)	Status: $1
 ([\s\S]+)\n\nIs the dev server still running\? Ask OpenCode to start it again\.	$1\n\nApakah server pengembangan masih berjalan? Minta OpenCode untuk menjalankannya lagi.
-Live · reloaded (\d+)×	Langsung · dimuat ulang $1×
+Live, reloaded (\d+)×	Langsung, dimuat ulang $1×
 (\d+) days ago	$1 hari lalu
-Your team · (\d+) helpers	Tim Anda · asisten: $1
-Automatic · up to (\d+) helpers	Otomatis · hingga $1 asisten
-(\d+) skills · type / in a chat	Skill: $1 · ketik / dalam chat
+Your team, (\d+) helpers	Tim Anda, asisten: $1
+Automatic, up to (\d+) helpers	Otomatis, hingga $1 asisten
+(\d+) skills, type / in a chat	Skill: $1, ketik / dalam chat
 The last (\d+)	$1 terakhir
 Added (.+)	Ditambahkan: $1
 Saved /(.+)	Disimpan: /$1
@@ -176,3 +176,6 @@ Plus (\d+) more files in (.+)	Serta file lain di $2: $1
 Delete /(.+)\?	Hapus /$1?
 Create a skill: (.+)	Buat skill: $1
 at (\d{1,2}:\d{2}(?: [AP]M)?)	pukul $1
+Show hidden models \((\d+)\)	Tampilkan model tersembunyi ($1)
+Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Tampilkan di menu model: centang yang bisa dipakai kunci Anda ($1 dari $2)
+Clear undo history \((.+)\)	Hapus riwayat urung ($1)

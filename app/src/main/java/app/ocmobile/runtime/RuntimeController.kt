@@ -42,7 +42,6 @@ class RuntimeController(
         if (!paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
     )
     val log = MutableStateFlow<List<String>>(emptyList())
-    val wakeHeld = MutableStateFlow(false)
     val lastHealthAt = MutableStateFlow(0L)
     val lastHealthOk = MutableStateFlow<Boolean?>(null)
     val lastExitReason = MutableStateFlow<ExitReason?>(null)
@@ -102,6 +101,16 @@ class RuntimeController(
         logLine("Reinstalling OpenCode, chats and projects stay") // i18n-ignore
         install()
         if (state.value is RuntimeState.Stopped) startServer()
+    }
+
+    /** Stops the server, deletes the undo history (gigabytes after long tasks), starts it again. Chats stay. */
+    suspend fun clearUndoHistory() = withContext(Dispatchers.IO) {
+        val was = serverAlive
+        stopServer()
+        kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
+        Storage.clearSnapshots(paths)
+        logLine("Undo history cleared") // i18n-ignore
+        if (was) startServer()
     }
 
     private fun OC_URL_OR(v: String) = ocUrl(v)
@@ -337,16 +346,6 @@ class RuntimeController(
         Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped.value && process == null) runCatching { killStray() } }
     }
 
-    fun setKeepAwake(on: Boolean) {
-        prefs.keepAwake = on
-        if (WakeLockPolicy.shouldSendWakeUpdate(state.value)) {
-            ContextCompat.startForegroundService(
-                app,
-                Intent(app, ServerService::class.java).setAction(ServerService.ACTION_SET_KEEP_AWAKE)
-            )
-        }
-    }
-
     /** A long-running process inside Ubuntu (the updater's test server); the caller stops it. */
     fun startGuest(argv: List<String>, cwd: String, extraEnv: Map<String, String>, logTo: File): Process {
         val pb = ProcessBuilder(proot.build(argv, cwd, extraEnv)).redirectErrorStream(true).redirectOutput(logTo)
@@ -380,7 +379,10 @@ class RuntimeController(
         Storage.slimApt(paths)
         val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3" // i18n-ignore
         val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
-        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
+        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine).also {
+            Toolbox.forget()
+            if (it == 0) { if (compilers) prefs.compilersUpdated = System.currentTimeMillis() else prefs.devToolsUpdated = System.currentTimeMillis() }
+        }
     }
 
     fun resetRuntime() {
