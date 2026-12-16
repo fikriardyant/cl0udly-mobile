@@ -1,3 +1,7 @@
+Average (.+) tok/s, first token in (.+) s	Média de $1 tok/s, primeiro token em $2 s
+Average (.+) tok/s	Média de $1 tok/s
+about (.+) tok/s	cerca de $1 tok/s
+(.+) tok/s, first token in (.+) s	$1 tok/s, primeiro token em $2 s
 Read (.+)	Leu $1
 Edited (.+)	Editou $1
 Wrote (.+)	Escreveu $1

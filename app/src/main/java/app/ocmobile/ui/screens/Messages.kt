@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -242,6 +243,11 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                     IconBtn(Ic.More, { app.ocmobile.ui.components.MenuAnchor.rect = at; onLong() }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 }
             }
+            // how fast the model answered: for comparing providers, quiet under the buttons
+            if (Graph.prefs.speedShow) remember(info.time.completed, info.tokens) { app.ocmobile.data.Speed.of(m) }?.let { r ->
+                val tps = app.ocmobile.data.Speed.tps(r.tps)
+                Txt(if (r.ttftMs != null) "$tps tok/s, first token in ${app.ocmobile.data.Speed.sec(r.ttftMs.toDouble())} s" else "$tps tok/s", Modifier.padding(start = 10.dp, bottom = 2.dp), size = 12.sp, color = c.textDim)
+            }
             if (Graph.prefs.replyFiles) {
                 val files = remember(m.parts.size, info.time.completed) { changedFiles(m.parts) }
                 if (files.isNotEmpty()) ReplyFilesButton(files, Graph.chats.session(info.sessionID)?.directory)
@@ -290,6 +296,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             }
           } }
         }
+        if (running && Graph.prefs.speedShow) LiveSpeed(m)
         val outFiles = remember(parts.size, parts.lastOrNull()?.text?.length, info.time.completed) {
             app.ocmobile.ui.components.OutFiles.find(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
@@ -307,6 +314,15 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     // in a bubble/card the buttons and label go under the frame, like reactions in a messenger
     if (boxed) Column(Modifier.padding(start = if (look.reply == "bubble") 14.dp else 16.dp, end = 16.dp, top = 2.dp)) { Actions() }
     }
+}
+
+/** The guessed tok/s while a reply is typed, updated twice a second. */
+@Composable
+private fun LiveSpeed(m: ChatMessage) {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(500); now = System.currentTimeMillis() } }
+    val v = app.ocmobile.data.Speed.live(m, now) ?: return
+    Txt("about ${app.ocmobile.data.Speed.tps(v)} tok/s", size = 12.sp, color = Oc.c.textDim)
 }
 
 /** Reads the reply aloud with the system TextToSpeech: tapping again stops reading. */

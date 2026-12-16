@@ -1,3 +1,7 @@
+Average (.+) tok/s, first token in (.+) s	平均 $1 tok/s，首个 token 用时 $2 秒
+Average (.+) tok/s	平均 $1 tok/s
+about (.+) tok/s	约 $1 tok/s
+(.+) tok/s, first token in (.+) s	$1 tok/s，首个 token 用时 $2 秒
 Read (.+)	已读取 $1
 Edited (.+)	已编辑 $1
 Wrote (.+)	已写入 $1

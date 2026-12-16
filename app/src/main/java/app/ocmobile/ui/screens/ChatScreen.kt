@@ -594,6 +594,13 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             // the plan was written after the last message of yours: it is this reply's, done or not
             val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // the model in use, on average: to see which provider answers faster
+            if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
+                app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->
+                    val tps = app.ocmobile.data.Speed.tps(a[1])
+                    Txt(if (a[2] >= 0) "Average $tps tok/s, first token in ${app.ocmobile.data.Speed.sec(a[2])} s" else "Average $tps tok/s",
+                        Modifier.fillMaxWidth().padding(bottom = 4.dp), size = 12.sp, color = Oc.c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
+                }
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
                     (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) { it / 4 }) togetherWith

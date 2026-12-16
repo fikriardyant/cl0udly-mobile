@@ -2218,3 +2218,5 @@ One quiet shape that listens, thinks and talks	一个安静的形状，会听、
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	保存多个文件、菜单透出对话、返回后屏幕闪烁、照片裁剪、大文件
 Nothing here can go without losing what you'd miss.	这里没有可以删除而不丢失有用内容的东西。
 Cleared	已清理
+Reply speed	回复速度
+Tokens a second and time to the first token, with the model's average above the input	每秒 token 数和首个 token 用时，输入框上方显示模型的平均值

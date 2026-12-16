@@ -2220,3 +2220,5 @@ One quiet shape that listens, thinks and talks	Одна спокойная фи�
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Сохранение нескольких файлов, меню, сквозь которые был виден чат, мигание после «назад», обрезка фото, большие файлы
 Nothing here can go without losing what you'd miss.	Здесь нечего удалить, не потеряв нужное.
 Cleared	Очищено
+Reply speed	Скорость ответа
+Tokens a second and time to the first token, with the model's average above the input	Токены в секунду и время до первого токена, а над полем ввода среднее для модели
