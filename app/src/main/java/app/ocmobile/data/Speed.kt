@@ -30,16 +30,31 @@ object Speed {
         val first = m.parts.filter { it.type == "text" || it.type == "reasoning" }
             .mapNotNull { it.raw.obj("time")?.long("start") }.minOrNull() ?: return null
         val tokens = (info.tokens?.output ?: 0) + (info.tokens?.reasoning ?: 0)
-        val ms = done - first
+        // the time tools ran (a command, a search) is not the model writing: it would drag tok/s down
+        val ms = done - first - toolTime(m, first, done)
         if (tokens <= 0 || ms < 150) return null
         val ttft = (first - info.time.created).takeIf { info.time.created > 0 && it in 0..600_000 }
         return Result(tokens * 1000.0 / ms, ttft)
     }
 
-    /** While the reply is typed: tokens a second so far, guessed from the characters. */
+    /** How long tools ran within [from, to], overlaps counted once. */
+    private fun toolTime(m: ChatMessage, from: Long, to: Long): Long {
+        val spans = m.parts.filter { it.type == "tool" }.mapNotNull { p ->
+            val t = p.raw.obj("state")?.obj("time") ?: return@mapNotNull null
+            val a = (t.long("start") ?: return@mapNotNull null).coerceAtLeast(from)
+            val b = (t.long("end") ?: to).coerceAtMost(to)
+            (a to b).takeIf { b > a }
+        }.sortedBy { it.first }
+        var sum = 0L; var end = from
+        for ((a, b) in spans) { val s0 = maxOf(a, end); if (b > s0) { sum += b - s0; end = b } }
+        return sum
+    }
+
+    /** While the reply is typed: tokens a second so far, guessed from the characters, over the time text came. */
     fun live(m: ChatMessage, now: Long): Double? {
-        val start = m.firstDelta.takeIf { it > 0 } ?: return null
-        val sec = (now - start) / 1000.0
+        if (m.firstDelta == 0L) return null
+        // a pause longer than a second is a tool running or the model waiting, not writing
+        val sec = (m.activeMs + (now - m.lastDelta).coerceIn(0, 1000)) / 1000.0
         if (sec < 0.6) return null
         val chars = m.parts.filter { it.type == "text" || it.type == "reasoning" }.sumOf { it.text.length }
         return chars / 4.0 / sec

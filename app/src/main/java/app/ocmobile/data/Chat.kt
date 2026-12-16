@@ -22,6 +22,9 @@ class ChatMessage(val id: String, info: MessageInfo, val key: String = id) {
     val parts = mutableStateListOf<Part>()
     /** When the first piece of this reply's text reached the phone, for the live tok/s (0: not yet). */
     var firstDelta = 0L
+    /** For the live tok/s: the time text was coming in, pauses over a second left out (tools running). */
+    var lastDelta = 0L
+    var activeMs = 0L
 
     fun upsertPart(p: Part) {
         val i = parts.indexOfFirst { it.id == p.id }
@@ -164,7 +167,11 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 val mid = props.str("messageID") ?: return
                 val pid = props.str("partID") ?: return
                 // Tokens arrive dozens per second: buffer them and apply at most once per frame.
-                find(mid)?.let { if (it.firstDelta == 0L) it.firstDelta = System.currentTimeMillis() }
+                find(mid)?.let {
+                    val now = System.currentTimeMillis()
+                    if (it.firstDelta == 0L) it.firstDelta = now else it.activeMs += (now - it.lastDelta).coerceAtMost(1000)
+                    it.lastDelta = now
+                }
                 pending.getOrPut(mid to pid) { StringBuilder() }.append(props.str("delta") ?: "")
                 if (!flushQueued) { flushQueued = true; frameHandler.postDelayed(flusher, 24) }
             }
