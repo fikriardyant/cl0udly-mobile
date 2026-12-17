@@ -243,23 +243,48 @@ fun ComposerHost(
 
     // Enter sends on a physical keyboard by default (Settings → Enter key). Enter never stops a running task.
     val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
-    val hasPhysical = LocalConfiguration.current.let { it.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS && it.hardKeyboardHidden == android.content.res.Configuration.HARDKEYBOARDHIDDEN_NO }
     // The "/" popup's visibility: SlashMenu shows AnimatedVisibility(open) with open = state.slashToken != null.
     val skillsPopupOpen = state.slashToken != null
     // Same stopping test the send buttons use (busy with nothing typed); classic adds a voice check that implies not busy.
     val enterStopping = busy && !state.canSend
-    val enterSend: () -> Unit = { if (!enterStopping && state.canSend) { app.ocmobile.data.Haptics.send(); onSend() } }
+    val imeView = androidx.compose.ui.platform.LocalView.current
+    fun dropStaleComposition() {
+        // Sending while the keyboard still has a word under composition leaves the IME composing text that is
+        // about to be cleared: it then eats the following Enter to "confirm" it and Enter-to-send dies until the
+        // app restarts. Reset the input connection first, then let onSend empty the field.
+        if (state.input.composition != null) runCatching {
+            imeView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).restartInput(imeView)
+        }
+    }
+    val enterSend: () -> Unit = {
+        if (!enterStopping && state.canSend) { dropStaleComposition(); app.ocmobile.data.Haptics.send(); onSend() }
+    }
     val enterKeyModifier = Modifier.onPreviewKeyEvent { event ->
-        val repeat = event.nativeKeyEvent.repeatCount
+        val ne = event.nativeKeyEvent
+        // Ask the event itself whether a real keyboard sent it: the Configuration flags go stale on tablets whose
+        // keyboard is folded and unfolded (or reported as UNDEFINED), which made Enter stop sending until a relaunch.
+        val software = (ne.flags and android.view.KeyEvent.FLAG_SOFT_KEYBOARD) != 0 || ne.deviceId == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD
+        // Read the setting here, not the value captured when this composable last ran: picking a mode in Settings
+        // must change what the very next Enter does, without restarting the app.
+        val mode = enterKeyModeFromPref(Graph.prefs.enterKeyModeValue)
         if (event.type == KeyEventType.KeyDown &&
             (event.key == Key.Enter || event.key == Key.NumPadEnter) &&
-            enterShouldSend(enterMode, hasPhysical, event.isShiftPressed)) {
-            if (repeat == 0 && !skillsPopupOpen) enterSend()
+            enterShouldSend(mode, !software, event.isShiftPressed)) {
+            if (ne.repeatCount == 0 && !skillsPopupOpen) enterSend()
             true
         } else false
     }
     val kbOptions = if (enterMode == EnterKeyMode.Always) KeyboardOptions(imeAction = ImeAction.Send) else KeyboardOptions.Default
-    val kbActions = if (enterMode == EnterKeyMode.Always) KeyboardActions(onSend = { enterSend() }) else KeyboardActions.Default
+    val kbActions = if (enterMode == EnterKeyMode.Always) KeyboardActions(onSend = {
+        // the IME's enter button outlives a setting change: still send only while the choice is "always"
+        if (enterKeyModeFromPref(Graph.prefs.enterKeyModeValue) == EnterKeyMode.Always) enterSend()
+    }) else KeyboardActions.Default
+    // a new choice changes the keyboard's own enter button: refresh the input connection instead of waiting for a relaunch
+    androidx.compose.runtime.LaunchedEffect(enterMode) {
+        if (focused) runCatching {
+            imeView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).restartInput(imeView)
+        }
+    }
 
     Column(modifier) {
     SlashMenu(state, nav)
