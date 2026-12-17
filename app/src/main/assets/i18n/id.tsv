@@ -96,7 +96,7 @@ Compact	Kompak
 Compiling thoughts…	Mengompilasi pikiran…
 Connected	Terhubung
 Connectors	Konektor
-Connectors · MCP	Konektor · MCP
+Connectors, MCP	Konektor, MCP
 Context	Konteks
 Continue	Lanjutkan
 Copied	Disalin
@@ -143,7 +143,7 @@ Explain	Jelaskan
 Export	Ekspor
 Export as Markdown	Ekspor sebagai Markdown
 Failed	Gagal
-Fast open models · free tier	Model terbuka cepat · tingkat gratis
+Fast open models, free tier	Model terbuka cepat, tingkat gratis
 Feeling fluffy today.	Merasa sangat lembut hari ini.
 File	File
 Files	File
@@ -908,11 +908,11 @@ Autocompact buffer	Buffer pemadatan otomatis
 Backup failed	Pencadangan gagal
 Before the first Mega search	Sebelum pencarian Mega pertama
 Best ping-pong rally	Rally pingpong terbaik
-Beta · in the model menu	Beta · di menu model
-Beta · off	Beta · nonaktif
-Beta · searches the web for a long time	Beta · mencari di web dalam waktu lama
+Beta, in the model menu	Beta, di menu model
+Beta, off	Beta, nonaktif
+Beta, searches the web for a long time	Beta, mencari di web dalam waktu lama
 Brackets balanced. Go.	Kurung seimbang. Mulai.
-Build · pickle	Build · pickle
+Build, pickle	Build, pickle
 Built in	Bawaan
 By date	Menurut tanggal
 Can't reach the computer	Tidak dapat menghubungi komputer
@@ -961,7 +961,7 @@ Continue with GitHub	Lanjutkan dengan GitHub
 Continue with Google	Lanjutkan dengan Google
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Kendalikan OpenCode yang berjalan di komputer Anda. Di komputer itu, jalankan ini untuk memulai OpenCode dan menampilkan kode QR:
 Copilot doesn't offer this model on your plan. Pick another one.	Copilot tidak menawarkan model ini dalam paket Anda. Pilih model lain.
-Copilot · free plan	Copilot · paket gratis
+Copilot, free plan	Copilot, paket gratis
 Copilot's free limit for this month is used up.	Batas gratis Copilot bulan ini sudah habis.
 Copilot's free models	Model gratis Copilot
 Copy all	Salin semua
@@ -1016,7 +1016,7 @@ Fastest, done inside the app	Tercepat, dilakukan di dalam aplikasi
 File edits	Pengeditan file
 Files that OpenCode creates in your sessions will show up here.	File yang dibuat OpenCode dalam sesi Anda akan muncul di sini.
 Find and fix a bug in my project	Temukan dan perbaiki bug dalam proyek saya
-Find it in the OpenCode console under API Keys. It starts with “sk-”.	Temukan di konsol OpenCode di bawah API Keys. Kunci itu diawali dengan “sk-”.
+Find it in the OpenCode console under API Keys. It starts with “oc_sk_”.	Temukan di konsol OpenCode di bawah API Keys. Kunci itu diawali dengan “oc_sk_”.
 Finish in your browser	Selesaikan di browser Anda
 First rule of cl0udly:	Aturan pertama cl0udly:
 Fit more on the screen	Tampilkan lebih banyak di layar
@@ -1032,7 +1032,7 @@ Frees up in	Bebas dalam
 From OpenCode (channel)	Dari OpenCode (saluran)
 From a custom GPT or a Claude project	Dari GPT khusus atau proyek Claude
 Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Mode Penuh memutar tata surya sekali per mulai aplikasi, lalu hanya penerbangan ke Bumi. Nonaktif hanya menampilkan daftar.
-Gemini · free tier	Gemini · tingkat gratis
+Gemini, free tier	Gemini, tingkat gratis
 Gemini's free tier	Tingkat gratis Gemini
 Generous limits on strong open models for everyday coding.	Batas besar untuk model terbuka yang kuat untuk coding sehari-hari.
 Get a key at opencode.ai/console (Go and Zen use the same console).	Dapatkan kunci di opencode.ai/console (Go dan Zen menggunakan konsol yang sama).
@@ -1089,7 +1089,7 @@ Let the model decide	Biarkan model memutuskan
 Limits (USD)	Batas (USD)
 Limits estimated on this device.	Batas diperkirakan di perangkat ini.
 Live long	Panjang umur
-Live · reloads when OpenCode edits files	Live · memuat ulang saat OpenCode mengedit file
+Live, reloads when OpenCode edits files	Live, memuat ulang saat OpenCode mengedit file
 Log out	Keluar
 Looking for the first pages…	Mencari halaman pertama…
 Looks for a new version when the app starts	Memeriksa versi baru saat aplikasi dimulai
@@ -1185,8 +1185,8 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	OpenCode memerlukan persetujuan Anda
 OpenCode on it will work from this phone: chats, code and files.	OpenCode di perangkat itu akan bekerja dari ponsel ini: chat, kode, dan file.
 OpenCode on this phone	OpenCode di ponsel ini
-OpenCode · Desktop	OpenCode · Desktop
-OpenCode · Terminal	OpenCode · Terminal
+OpenCode, Desktop	OpenCode, Desktop
+OpenCode, Terminal	OpenCode, Terminal
 Opening the installer…	Membuka penginstal…
 Opens an issue on GitHub with the details filled in	Membuka issue di GitHub dengan detail yang sudah diisi
 Opens your browser for a moment	Membuka browser Anda sesaat
@@ -1325,7 +1325,7 @@ System tools	Alat sistem
 Talk is cheap.	Bicara itu murah.
 Tap a voice to hear it.	Ketuk suara untuk mendengarnya.
 Tap the key's copy button and come back	Ketuk tombol salin kunci dan kembali
-Team · 2 working	Tim · 2 bekerja
+Team, 2 working	Tim, 2 bekerja
 Tell it something	Katakan sesuatu kepadanya
 Temperature 0–2 (empty: the model's default)	Temperature 0–2 (kosong: default model)
 That didn't work	Itu tidak berhasil
@@ -1399,7 +1399,7 @@ Want more models?	Anda ingin model lebih banyak?
 We're gonna need	Kita akan membutuhkan
 Web fetch	Ambil web
 Web page	Halaman web
-Weekly · all models	Mingguan · semua model
+Weekly, all models	Mingguan, semua model
 What OpenCode can do	Apa yang dapat dilakukan OpenCode
 What OpenCode sees	Apa yang dilihat OpenCode
 What are we working on?	Apa yang sedang kita kerjakan?
@@ -1492,7 +1492,7 @@ or edit a text	atau edit teks
 or not to deploy?	atau tidak deploy?
 or paste the key here	atau tempel kunci di sini
 push to main.	push ke main.
-read a file	baca file
+read a file	membaca file
 read only	hanya baca
 reading files	membaca file
 ready for your next idea.	siap untuk ide Anda berikutnya.
@@ -1793,8 +1793,8 @@ OpenCode server	Server OpenCode
 Connect to this computer?	Hubungkan ke komputer ini?
 Connected to your computer	Terhubung ke komputer Anda
 Reconnecting to the computer…	Menyambung ulang ke komputer…
-Video ·	Video ·
-Image ·	Gambar ·
+Video,	Video,
+Image,	Gambar,
 Build	Build
 · starting the server on this phone…	· memulai server di ponsel ini…
 Hi.	Hai.
@@ -1822,8 +1822,8 @@ $10 / month	$10 / bulan
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Coba: “ingatkan saya dalam 20 menit untuk meregangkan badan”, “ambil foto papan dan ubah menjadi catatan”, “simpan laporan ke Unduhan”.\n\nKamera, alarm, papan klip, dan tautan berfungsi saat aplikasi terbuka: Android tidak mengizinkan aplikasi melakukannya dari latar belakang.
 online	online
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip dari Claude atau ChatGPT, .skill, SKILL.md
-· helps without asking	· membantu tanpa bertanya
-· asks first	· bertanya dahulu
+, helps without asking	, membantu tanpa bertanya
+, asks first	, bertanya dahulu
 Edited	Diedit
 Rewrote	Ditulis ulang
 Created	Dibuat
@@ -1831,9 +1831,9 @@ Read	Dibaca
 Searched	Dicari
 Opened	Dibuka
 Helper:	Asisten:
-cl0udly · winter	cl0udly · musim dingin
-cl0udly · winter light	cl0udly · musim dingin terang
-cl0udly · light	cl0udly · terang
+cl0udly, winter	cl0udly, musim dingin
+cl0udly, winter light	cl0udly, musim dingin terang
+cl0udly, light	cl0udly, terang
 Reminder	Pengingat
 Notification	Notifikasi
 Show a notification on the phone right now	Tampilkan notifikasi di ponsel sekarang juga
@@ -2047,26 +2047,179 @@ Undo history (snapshots)	Riwayat urung (snapshot)
 Reinstall OpenCode?	Instal ulang OpenCode?
 Reinstall	Instal ulang
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode diunduh lagi dan menggantikan yang rusak. Ubuntu, chat Anda, proyek, dan sesi masuk Anda tidak disentuh.
-Applies when the local server starts	Berlaku saat server lokal dimulai
-Wake lock held now	Wake lock aktif sekarang
-Wake lock not held	Wake lock tidak aktif
-Exempt from battery optimization	Dikecualikan dari optimisasi baterai
-Not exempt — tap to allow background work	Tidak dikecualikan — ketuk untuk mengizinkan pekerjaan latar belakang
-Local server is not answering. Tap to restart	Server lokal tidak menjawab. Ketuk untuk memulai ulang
-Server connection dropped. Tap for server details	Koneksi server terputus. Ketuk untuk detail server
-Server stopped. Tap to allow background work	Server berhenti. Ketuk untuk mengizinkan pekerjaan latar belakang
-Server stopped. Tap for server details	Server berhenti. Ketuk untuk detail server
-Last health check	Pemeriksaan kesehatan terakhir
-Not checked yet	Belum diperiksa
-Last exit	Keluar terakhir
-No exit recorded	Tidak ada catatan keluar
-User stop	Berhenti oleh pengguna
-Server exited	Server keluar
-Server unresponsive	Server tidak responsif
-Health check failed	Pemeriksaan kesehatan gagal
-Server start failed	Gagal memulai server
 Indonesian	Bahasa Indonesia
 Bahasa Indonesia	Bahasa Indonesia
+My instructions	Instruksi saya
+OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Pembantu bawaan OpenCode: agen utama mengirimnya untuk mencari kode dan membaca file, lalu ia melapor
+OpenCode's own helper: the main agent hands it a part of the task	Pembantu bawaan OpenCode: agen utama memberinya sebagian tugas
+A helper from your team	Pembantu dari tim Anda
+A helper the main agent started for part of the task	Pembantu yang dijalankan agen utama untuk sebagian tugas
+The local server isn't answering. Tap for its log	Server lokal tidak menjawab. Ketuk untuk melihat log
+Server works, updates reconnecting…	Server berjalan, pembaruan sedang tersambung ulang…
+Hidden. Show hidden models at the bottom of the menu brings it back	Disembunyikan. Tampilkan model tersembunyi di bawah menu untuk mengembalikannya
+Your own model IDs, separated by commas	ID model Anda sendiri, pisahkan dengan koma
+e.g. llama3.1:8b, gpt-4.1-mini	mis. llama3.1:8b, gpt-4.1-mini
+Couldn't save the provider	Tidak dapat menyimpan penyedia
+Your key can't use this model	Kunci Anda tidak dapat memakai model ini
+The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	Penyedia mencantumkannya, tetapi paket atau kunci Anda tidak mencakupnya. Sembunyikan dari menu dan pilih yang lain.
+Hide this model	Sembunyikan model ini
+Holding now	Sedang aktif
+Not holding now	Sedang tidak aktif
+battery optimization off	optimasi baterai mati
+battery optimization on	optimasi baterai hidup
+Keep undo history	Simpan riwayat urung
+OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space	OpenCode menyimpan salinan proyek sebelum setiap perubahan agar bisa diurungkan. Jika mati, menghemat banyak ruang
+Already updated today	Sudah diperbarui hari ini
+Update dev tools	Perbarui alat pengembang
+Installed: git, ripgrep, curl, python3. Updates once a day at most	Terpasang: git, ripgrep, curl, python3. Diperbarui paling sering sehari sekali
+Update compilers	Perbarui kompiler
+Installed: gcc, g++, make. Updates once a day at most	Terpasang: gcc, g++, make. Diperbarui paling sering sehari sekali
+Clearing…	Membersihkan…
+Adding…	Menambahkan…
+Couldn't add	Tidak dapat menambahkan
+Add models by their ID, as the provider names them. Separate several with commas.	Tambahkan model dengan ID-nya, sesuai nama dari penyedia. Pisahkan beberapa dengan koma.
+e.g. gpt-4.1-mini	mis. gpt-4.1-mini
+Use custom instructions	Gunakan instruksi khusus
+Sent to the model with every message, in every chat	Dikirim ke model bersama setiap pesan, di semua obrolan
+Instead of cl0udly's character	Sebagai pengganti karakter cl0udly
+Only your set goes to the model, without the cloud's own personality	Hanya set Anda yang dikirim ke model, tanpa kepribadian awan
+You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Anda yang menentukan isi di sini dan bertanggung jawab atasnya. Model dan penyedianya tetap menentukan jawabannya.
+Sets	Set
+Empty	Kosong
++ New set	+ Set baru
+Set	Set
+Use no set	Tanpa set
+Delete this set?	Hapus set ini?
+Its text is gone for good.	Teksnya akan hilang selamanya.
+Added to the model menu	Ditambahkan ke menu model
+cl0udly takes	cl0udly memakai
+Freed	Dikosongkan
+Not now	Nanti saja
+Most of it can go without touching your chats, projects or settings:	Sebagian besar bisa dihapus tanpa menyentuh obrolan, proyek, atau pengaturan Anda:
+Download caches	Cache unduhan
+past edits can't be undone after	perubahan lama tidak bisa diurungkan setelahnya
+Settings, OpenCode, Local server, Space used shows it any time.	Pengaturan, OpenCode, Server lokal, Ruang terpakai menampilkannya kapan saja.
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.	Mengosongkan menghapus OpenCode sebelumnya (juga terhapus sendiri tiga hari setelah pembaruan), paket unduhan, dan cache unduhan. Obrolan, proyek, dan pengaturan tetap ada.
+Paste a prompt or write your own. For example: answer briefly, in Russian, explain code step by step	Tempel prompt atau tulis sendiri. Misalnya: jawab singkat, dalam bahasa Indonesia, jelaskan kode langkah demi langkah
+characters	karakter
+tokens with every message	token di setiap pesan
+Add from file	Tambah dari file
+Copy set	Salin set
+Share as .md	Bagikan sebagai .md
+Import .md or .txt	Impor .md atau .txt
+Support cl0udly	Dukung cl0udly
+GitHub Sponsors, monthly or once	GitHub Sponsors, bulanan atau sekali
+Buy me a coffee	Traktir saya kopi
+Ko-fi, card or PayPal	Ko-fi, kartu atau PayPal
+Pinned to the top	Disematkan di atas
+Unpinned	Lepas sematan
+Recent	Terbaru
+Hold a model to pin it here	Tahan model untuk menyematkannya di sini
+Here's your list:	Ini daftarmu:
+1. Passport and tickets	1. Paspor dan tiket
+2. Phone charger	2. Pengisi daya ponsel
+3. A warm jacket	3. Jaket hangat
+A simpler model picker: just the names. Hold one to pin it to the top	Pemilih model lebih sederhana: hanya nama. Tahan salah satu untuk menyematkannya di atas
+On tablets and in landscape the chat list stays beside the chat	Di tablet dan mode lanskap, daftar obrolan tetap di samping obrolan
+Your own instructions in sets you can switch, import and share	Instruksi Anda sendiri dalam set yang bisa diaktifkan, diimpor, dan dibagikan
+Signing in with the new OpenCode keys works again	Masuk dengan kunci OpenCode baru kembali berfungsi
+Couldn't save	Tidak dapat menyimpan
+Address (base URL). Empty uses the provider's own.	Alamat (base URL). Kosongkan untuk memakai alamat bawaan penyedia.
+New API key. Empty keeps the current one.	Kunci API baru. Kosongkan untuk tetap memakai yang sekarang.
+Change a provider's address or key in place: tap it in Providers	Ubah alamat atau kunci penyedia langsung: ketuk penyedia di Penyedia
+Old chats with big files open again instead of closing the app	Obrolan lama dengan file besar kembali terbuka, tidak lagi menutup aplikasi
+Disconnecting a provider is instant	Memutus penyedia kini instan
+The model menu fills in by itself once the server is up	Menu model terisi sendiri setelah server berjalan
+A slow phone's server is no longer restarted over and over	Server di ponsel lambat tidak lagi dimulai ulang terus-menerus
+Nothing here by that name	Tidak ada dengan nama itu
+Backup	Cadangan
+The cloud	Awan
+Messages and the pictures sent in them. Deleting a chat frees its part	Pesan dan gambar yang dikirim di dalamnya. Menghapus chat membebaskan bagiannya
+Chat change summaries	Ringkasan perubahan chat
+The Changes view of each chat. The files themselves stay	Tampilan Perubahan tiap chat. Filenya tetap ada
+Undo history	Riwayat urungkan
+Copies of projects before each edit. After clearing, past edits can't be undone	Salinan proyek sebelum tiap suntingan. Setelah dibersihkan, suntingan lama tidak bisa diurungkan
+Build and download caches	Cache build dan unduhan
+Gradle, npm, pip, apt and temp files. They come back when a build needs them	Gradle, npm, pip, apt dan file sementara. Akan kembali saat build membutuhkannya
+Tool output and logs	Keluaran alat dan log
+Long command output the agent saved aside	Keluaran perintah panjang yang disimpan agen terpisah
+Files you attached	File yang kamu lampirkan
+Copies of files sent to chats. Old chats can't reopen them after	Salinan file yang dikirim ke chat. Chat lama tidak bisa membukanya lagi
+Your projects and files	Proyek dan file kamu
+Everything the agent made in your home folder	Semua yang dibuat agen di folder home kamu
+The program and its provider packages	Program dan paket penyedianya
+The system and what was installed into it	Sistem dan yang dipasang di dalamnya
+See what takes space and clear it in one tap. cl0udly tells you when it grows past 3 GB	Lihat apa yang memakan ruang dan bersihkan dengan sekali ketuk. cl0udly memberi tahu saat melewati 3 GB
+Back follows your finger	Kembali mengikuti jarimu
+Swipe back and the screen moves with you, the previous one shows underneath	Geser kembali dan layar ikut bergerak, layar sebelumnya terlihat di bawahnya
+A new side menu	Menu samping baru
+Bigger sections, chats below, a new chat, search and settings under the thumb	Bagian lebih besar, chat di bawah, chat baru, cari dan pengaturan di bawah jempol
+Files and Terminal	File dan Terminal
+Look through everything in Ubuntu and run commands yourself, in OpenCode settings	Lihat semua isi Ubuntu dan jalankan perintah sendiri, di pengaturan OpenCode
+Questions don't stall a task	Pertanyaan tidak menghentikan tugas
+No answer in 10 minutes and the agent picks the best option itself	Tak ada jawaban 10 menit, agen memilih opsi terbaik sendiri
+From a chat's menu, whenever you want, not only when the agent decides	Dari menu chat, kapan pun kamu mau, bukan hanya saat agen memutuskan
+Fixes	Perbaikan
+Photo crop, big files, archivers in the file picker, files when editing a message, buttons on previewed sites	Potong foto, file besar, pengarsip di pemilih file, file saat menyunting pesan, tombol di situs pratinjau
+Save to memory	Simpan ke memori
+Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there.	Perbarui memoriku dari percakapan ini: simpan singkat hal yang awet dan layak diingat tentang aku dan proyekku. Jangan simpan yang sudah ada.
+Restart server	Mulai ulang server
+Restarting the server…	Memulai ulang server…
+Answer questions by itself	Jawab pertanyaan sendiri
+When a question waits 10 minutes with no answer, the agent picks the best option and goes on	Jika pertanyaan menunggu 10 menit tanpa jawaban, agen memilih opsi terbaik dan lanjut
+What the newest version brought	Yang dibawa versi terbaru
+What takes space, and clearing it	Apa yang memakan ruang, dan membersihkannya
+Everything in the local Ubuntu	Semua di Ubuntu lokal
+Run commands in Ubuntu yourself	Jalankan perintah di Ubuntu sendiri
+can be freed	bisa dibebaskan
+Nothing big to clear	Tidak ada yang besar untuk dibersihkan
+Biggest folders	Folder terbesar
+Browse files	Jelajahi file
+Off saves the most space on big projects	Mati paling menghemat ruang di proyek besar
+Temp files older than three days and saved tool output older than a week go by themselves when the server starts.	File sementara lebih dari tiga hari dan keluaran alat lebih dari seminggu terhapus sendiri saat server mulai.
+Open storage	Buka penyimpanan
+Chats and projects stay.	Chat dan proyek tetap ada.
+This folder is empty	Folder ini kosong
+items	item
+Couldn't share it	Tidak bisa dibagikan
+Copy path	Salin jalur
+It goes for good, it isn't moved to a bin.	Terhapus permanen, tidak masuk tempat sampah.
+exit code	kode keluar
+The terminal works with the local server on this phone.	Terminal bekerja dengan server lokal di ponsel ini.
+Ubuntu on this phone. Type a command below: ls, git status, python3 script.py	Ubuntu di ponsel ini. Ketik perintah di bawah: ls, git status, python3 script.py
+Last command	Perintah terakhir
+Your limits	Batas kamu
+Plan of the model in use	Paket model yang dipakai
+ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Batas ChatGPT, Claude, Copilot dan Go dibaca dari paketnya sendiri
+files looked through	file diperiksa
+Add a computer	Tambah komputer
+offline	offline
+thought	berpikir
+asked a helper	memanggil pembantu
+ran a command	menjalankan perintah
+searched once	mencari sekali
+browsed a page	membuka halaman
+used a tool	memakai alat
+1 reply	1 balasan
+connected	terhubung
+failed	gagal
+disabled	nonaktif
+needs auth	perlu masuk
+unknown	tidak diketahui
+Retry with deeper thinking	Pikir lebih dalam
+Think deeper	Pikir lebih dalam
+Under a reply, ⋯ asks the same again at the model's deepest thinking	Di bawah balasan, ⋯ menanyakan hal yang sama lagi dengan pemikiran terdalam model
+Your plan's limits	Batas paket Anda
+ChatGPT, Claude, Copilot and Go show their own numbers for the model in use	ChatGPT, Claude, Copilot, dan Go menampilkan angka sendiri untuk model yang dipakai
+Quieter and simpler	Lebih tenang dan sederhana
+Fewer colors, cleaner menus, and everything in the language you chose	Lebih sedikit warna, menu lebih rapi, dan semuanya dalam bahasa pilihan Anda
+Swipe back and the screen moves with you, the side menu too	Geser untuk kembali dan layar mengikuti jari Anda, menu samping juga
+A folder for each chat	Folder untuk tiap chat
+What you send and what the agent makes stay with their chat and go with it	Yang Anda kirim dan yang dibuat agen tetap di chatnya dan ikut terhapus bersamanya
+One quiet shape that listens, thinks and talks	Satu bentuk tenang yang mendengar, berpikir, dan berbicara
+Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Menyimpan beberapa file, menu yang tembus pandang ke chat, layar berkedip setelah kembali, potong foto, file besar
+Nothing here can go without losing what you'd miss.	Tidak ada yang bisa dihapus di sini tanpa kehilangan yang Anda perlukan.
+Cleared	Dibersihkan
 Enter key	Tombol Enter
 Send on physical keyboard	Kirim dengan keyboard fisik
 Always send	Selalu kirim

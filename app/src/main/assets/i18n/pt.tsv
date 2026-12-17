@@ -96,7 +96,7 @@ Compact	Compacto
 Compiling thoughts…	Compilando pensamentos…
 Connected	Conectado
 Connectors	Conectores
-Connectors · MCP	Conectores · MCP
+Connectors, MCP	Conectores, MCP
 Context	Contexto
 Continue	Continuar
 Copied	Copiado
@@ -143,7 +143,7 @@ Explain	Explicar
 Export	Exportar
 Export as Markdown	Exportar como Markdown
 Failed	Falhou
-Fast open models · free tier	Modelos abertos rápidos · nível gratuito
+Fast open models, free tier	Modelos abertos rápidos, nível gratuito
 Feeling fluffy today.	Hoje estou bem fofinho.
 File	Arquivo
 Files	Arquivos
@@ -908,11 +908,11 @@ Autocompact buffer	Buffer de compactação automática
 Backup failed	Falha no backup
 Before the first Mega search	Antes da primeira busca Mega
 Best ping-pong rally	Melhor rally de pingue-pongue
-Beta · in the model menu	Beta · no menu de modelos
-Beta · off	Beta · desativado
-Beta · searches the web for a long time	Beta · pesquisa a web por um longo tempo
+Beta, in the model menu	Beta, no menu de modelos
+Beta, off	Beta, desativado
+Beta, searches the web for a long time	Beta, pesquisa a web por um longo tempo
 Brackets balanced. Go.	Chaves balanceadas. Vai.
-Build · pickle	Build · pickle
+Build, pickle	Build, pickle
 Built in	Integrado
 By date	Por data
 Can't reach the computer	Não foi possível acessar o computador
@@ -961,7 +961,7 @@ Continue with GitHub	Continuar com GitHub
 Continue with Google	Continuar com Google
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Controle o OpenCode que roda no seu computador. Nele, execute isto: ele inicia o OpenCode e mostra um código QR:
 Copilot doesn't offer this model on your plan. Pick another one.	O Copilot não oferece este modelo no seu plano. Escolha outro.
-Copilot · free plan	Copilot · plano gratuito
+Copilot, free plan	Copilot, plano gratuito
 Copilot's free limit for this month is used up.	O limite gratuito do Copilot deste mês acabou.
 Copilot's free models	Modelos gratuitos do Copilot
 Copy all	Copiar tudo
@@ -1016,7 +1016,7 @@ Fastest, done inside the app	Mais rápido: feito dentro do app
 File edits	Edições de arquivo
 Files that OpenCode creates in your sessions will show up here.	Os arquivos que o OpenCode cria nas suas sessões aparecerão aqui.
 Find and fix a bug in my project	Encontre e corrija um bug no meu projeto
-Find it in the OpenCode console under API Keys. It starts with “sk-”.	Encontre-o no console do OpenCode em API Keys. Começa com “sk-”.
+Find it in the OpenCode console under API Keys. It starts with “oc_sk_”.	Encontre-o no console do OpenCode em API Keys. Começa com “oc_sk_”.
 Finish in your browser	Conclua no seu navegador
 First rule of cl0udly:	Primeira regra do cl0udly:
 Fit more on the screen	Caiba mais na tela
@@ -1032,7 +1032,7 @@ Frees up in	Libera em
 From OpenCode (channel)	Do OpenCode (canal)
 From a custom GPT or a Claude project	De um GPT personalizado ou de um projeto do Claude
 Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Completo reproduz o sistema solar uma vez a cada início do app, depois apenas o voo para a Terra. Desligado mostra apenas a lista.
-Gemini · free tier	Gemini · plano gratuito
+Gemini, free tier	Gemini, plano gratuito
 Gemini's free tier	Plano gratuito do Gemini
 Generous limits on strong open models for everyday coding.	Limites generosos em modelos abertos fortes para programação do dia a dia.
 Get a key at opencode.ai/console (Go and Zen use the same console).	Obtenha uma chave em opencode.ai/console (Go e Zen usam o mesmo console).
@@ -1089,7 +1089,7 @@ Let the model decide	Deixe o modelo decidir
 Limits (USD)	Limites (USD)
 Limits estimated on this device.	Limites estimados neste dispositivo.
 Live long	Vida longa
-Live · reloads when OpenCode edits files	Ao vivo · recarrega quando o OpenCode edita arquivos
+Live, reloads when OpenCode edits files	Ao vivo, recarrega quando o OpenCode edita arquivos
 Log out	Sair
 Looking for the first pages…	Procurando as primeiras páginas…
 Looks for a new version when the app starts	Procura uma nova versão quando o app inicia
@@ -1185,8 +1185,8 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	O OpenCode precisa do seu OK
 OpenCode on it will work from this phone: chats, code and files.	O OpenCode nele vai funcionar a partir deste celular: chats, código e arquivos.
 OpenCode on this phone	OpenCode neste celular
-OpenCode · Desktop	OpenCode · Desktop
-OpenCode · Terminal	OpenCode · Terminal
+OpenCode, Desktop	OpenCode, Desktop
+OpenCode, Terminal	OpenCode, Terminal
 Opening the installer…	Abrindo o instalador…
 Opens an issue on GitHub with the details filled in	Abre uma issue no GitHub com os detalhes preenchidos
 Opens your browser for a moment	Abre o seu navegador por um momento
@@ -1325,7 +1325,7 @@ System tools	Ferramentas do sistema
 Talk is cheap.	Falar é fácil.
 Tap a voice to hear it.	Toque em uma voz para ouvi-la.
 Tap the key's copy button and come back	Toque no botão de copiar da chave e volte
-Team · 2 working	Equipe · 2 trabalhando
+Team, 2 working	Equipe, 2 trabalhando
 Tell it something	Diga algo a ele
 Temperature 0–2 (empty: the model's default)	Temperatura 0–2 (vazio: padrão do modelo)
 That didn't work	Isso não funcionou
@@ -1399,7 +1399,7 @@ Want more models?	Quer mais modelos?
 We're gonna need	Vamos precisar
 Web fetch	Buscar na web
 Web page	Página da web
-Weekly · all models	Semanal · todos os modelos
+Weekly, all models	Semanal, todos os modelos
 What OpenCode can do	O que o OpenCode pode fazer
 What OpenCode sees	O que o OpenCode vê
 What are we working on?	No que estamos trabalhando?
@@ -1492,7 +1492,7 @@ or edit a text	ou edite um texto
 or not to deploy?	eis a questão.
 or paste the key here	ou cole a chave aqui
 push to main.	dá push na main.
-read a file	ler um arquivo
+read a file	leu um arquivo
 read only	somente leitura
 reading files	lendo arquivos
 ready for your next idea.	pronto pra sua próxima ideia.
@@ -1793,8 +1793,8 @@ OpenCode server	Servidor do OpenCode
 Connect to this computer?	Conectar a este computador?
 Connected to your computer	Conectado ao seu computador
 Reconnecting to the computer…	Reconectando ao computador…
-Video ·	Vídeo ·
-Image ·	Imagem ·
+Video,	Vídeo,
+Image,	Imagem,
 Build	Build
 · starting the server on this phone…	· iniciando o servidor neste celular…
 Hi.	Oi.
@@ -1822,8 +1822,8 @@ $10 / month	US$ 10 / mês
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Experimente: “me lembra daqui a 20 minutos de alongar”, “tira uma foto do quadro e transforma em anotações”, “salva o relatório em Downloads”.\n\nCâmera, alarme, área de transferência e links funcionam com o app aberto: o Android não deixa apps fazerem isso em segundo plano.
 online	online
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip do Claude ou do ChatGPT, .skill, SKILL.md
-· helps without asking	· ajuda sem perguntar
-· asks first	· pergunta antes
+, helps without asking	, ajuda sem perguntar
+, asks first	, pergunta antes
 Edited	Editou
 Rewrote	Reescreveu
 Created	Criou
@@ -1831,9 +1831,9 @@ Read	Leu
 Searched	Pesquisou
 Opened	Abriu
 Helper:	Auxiliar:
-cl0udly · winter	cl0udly · inverno
-cl0udly · winter light	cl0udly · inverno claro
-cl0udly · light	cl0udly · claro
+cl0udly, winter	cl0udly, inverno
+cl0udly, winter light	cl0udly, inverno claro
+cl0udly, light	cl0udly, claro
 Reminder	Lembrete
 Notification	Notificação
 Show a notification on the phone right now	Mostra uma notificação no celular agora mesmo
@@ -2047,28 +2047,181 @@ Undo history (snapshots)	Histórico para desfazer (snapshots)
 Reinstall OpenCode?	Reinstalar o OpenCode?
 Reinstall	Reinstalar
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	O OpenCode é baixado de novo e substitui o danificado. O Ubuntu, seus chats, projetos e logins não são tocados.
-Applies when the local server starts	Aplica-se quando o servidor local iniciar
-Wake lock held now	Bloqueio de CPU ativo agora
-Wake lock not held	Bloqueio de CPU inativo
-Exempt from battery optimization	Isento da otimização de bateria
-Not exempt — tap to allow background work	Não isento — toque para permitir trabalho em segundo plano
-Local server is not answering. Tap to restart	O servidor local não está respondendo. Toque para reiniciar
-Server connection dropped. Tap for server details	A conexão com o servidor caiu. Toque para ver detalhes do servidor
-Server stopped. Tap to allow background work	O servidor parou. Toque para permitir trabalho em segundo plano
-Server stopped. Tap for server details	O servidor parou. Toque para ver detalhes do servidor
-Last health check	Última verificação de saúde
-Not checked yet	Ainda não verificado
-Last exit	Última saída
-No exit recorded	Nenhuma saída registrada
-User stop	Parado pelo usuário
-Server exited	O servidor encerrou
-Server unresponsive	O servidor parou de responder
-Health check failed	A verificação de saúde falhou
-Server start failed	Falha ao iniciar o servidor
+Indonesian	Indonésio
+Bahasa Indonesia	Bahasa Indonesia
+My instructions	Minhas instruções
+OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Ajudante do próprio OpenCode: o agente principal o manda buscar no código e ler arquivos, depois ele relata
+OpenCode's own helper: the main agent hands it a part of the task	Ajudante do próprio OpenCode: o agente principal passa a ele uma parte da tarefa
+A helper from your team	Um ajudante da sua equipe
+A helper the main agent started for part of the task	Um ajudante que o agente principal iniciou para parte da tarefa
+The local server isn't answering. Tap for its log	O servidor local não responde. Toque para ver o log
+Server works, updates reconnecting…	O servidor funciona, as atualizações estão reconectando…
+Hidden. Show hidden models at the bottom of the menu brings it back	Oculto. Mostrar modelos ocultos, no fim do menu, traz de volta
+Your own model IDs, separated by commas	Seus próprios IDs de modelo, separados por vírgulas
+e.g. llama3.1:8b, gpt-4.1-mini	ex.: llama3.1:8b, gpt-4.1-mini
+Couldn't save the provider	Não foi possível salvar o provedor
+Your key can't use this model	Sua chave não pode usar este modelo
+The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	O provedor o lista, mas seu plano ou chave não o inclui. Oculte-o do menu e escolha outro.
+Hide this model	Ocultar este modelo
+Holding now	Ativo agora
+Not holding now	Inativo agora
+battery optimization off	otimização de bateria desligada
+battery optimization on	otimização de bateria ligada
+Keep undo history	Manter histórico para desfazer
+OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space	O OpenCode salva uma cópia do projeto antes de cada edição, para poder desfazer. Desligado economiza muito espaço
+Already updated today	Já atualizado hoje
+Update dev tools	Atualizar ferramentas
+Installed: git, ripgrep, curl, python3. Updates once a day at most	Instaladas: git, ripgrep, curl, python3. Atualizam no máximo uma vez por dia
+Update compilers	Atualizar compiladores
+Installed: gcc, g++, make. Updates once a day at most	Instalados: gcc, g++, make. Atualizam no máximo uma vez por dia
+Clearing…	Limpando…
+Adding…	Adicionando…
+Couldn't add	Não foi possível adicionar
+Add models by their ID, as the provider names them. Separate several with commas.	Adicione modelos pelo ID, como o provedor os chama. Separe vários com vírgulas.
+e.g. gpt-4.1-mini	ex.: gpt-4.1-mini
+Use custom instructions	Usar instruções personalizadas
+Sent to the model with every message, in every chat	Enviadas ao modelo com cada mensagem, em todos os chats
+Instead of cl0udly's character	No lugar do jeito do cl0udly
+Only your set goes to the model, without the cloud's own personality	Só o seu conjunto vai para o modelo, sem a personalidade da nuvem
+You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Você decide o que vai aqui e é responsável por isso. O modelo e o provedor ainda decidem o que respondem.
+Sets	Conjuntos
+Empty	Vazio
++ New set	+ Novo conjunto
+Set	Conjunto
+Use no set	Nenhum conjunto
+Delete this set?	Excluir este conjunto?
+Its text is gone for good.	O texto dele some para sempre.
+Added to the model menu	Adicionado ao menu de modelos
+cl0udly takes	O cl0udly ocupa
+Freed	Liberado
+Not now	Agora não
+Most of it can go without touching your chats, projects or settings:	A maior parte pode sair sem mexer nos seus chats, projetos ou configurações:
+Download caches	Caches de download
+past edits can't be undone after	edições antigas não poderão ser desfeitas
+Settings, OpenCode, Local server, Space used shows it any time.	Configurações, OpenCode, Servidor local, Espaço usado mostra isso a qualquer momento.
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.	Liberar apaga o OpenCode anterior (ele também sai sozinho três dias após uma atualização), pacotes baixados e caches de download. Chats, projetos e configurações ficam.
+Paste a prompt or write your own. For example: answer briefly, in Russian, explain code step by step	Cole um prompt ou escreva o seu. Por exemplo: responda curto, em português, explique o código passo a passo
+characters	caracteres
+tokens with every message	tokens em cada mensagem
+Add from file	Adicionar de arquivo
+Copy set	Copiar conjunto
+Share as .md	Compartilhar como .md
+Import .md or .txt	Importar .md ou .txt
+Support cl0udly	Apoiar o cl0udly
+GitHub Sponsors, monthly or once	GitHub Sponsors, mensal ou uma vez
+Buy me a coffee	Me pague um café
+Ko-fi, card or PayPal	Ko-fi, cartão ou PayPal
+Pinned to the top	Fixado no topo
+Unpinned	Desafixado
+Recent	Recentes
+Hold a model to pin it here	Segure um modelo para fixá-lo aqui
+Here's your list:	Aqui está a sua lista:
+1. Passport and tickets	1. Passaporte e passagens
+2. Phone charger	2. Carregador do celular
+3. A warm jacket	3. Um casaco quente
+A simpler model picker: just the names. Hold one to pin it to the top	Escolha de modelo mais simples: só os nomes. Segure um para fixá-lo no topo
+On tablets and in landscape the chat list stays beside the chat	Em tablets e na horizontal, a lista de chats fica ao lado do chat
+Your own instructions in sets you can switch, import and share	Suas instruções em conjuntos que você ativa, importa e compartilha
+Signing in with the new OpenCode keys works again	Entrar com as novas chaves do OpenCode voltou a funcionar
+Couldn't save	Não foi possível salvar
+Address (base URL). Empty uses the provider's own.	Endereço (base URL). Vazio usa o do próprio provedor.
+New API key. Empty keeps the current one.	Nova chave de API. Vazio mantém a atual.
+Change a provider's address or key in place: tap it in Providers	Mude o endereço ou a chave de um provedor ali mesmo: toque nele em Provedores
+Old chats with big files open again instead of closing the app	Conversas antigas com arquivos grandes abrem de novo em vez de fechar o app
+Disconnecting a provider is instant	Desconectar um provedor é instantâneo
+The model menu fills in by itself once the server is up	O menu de modelos se preenche sozinho quando o servidor sobe
+A slow phone's server is no longer restarted over and over	O servidor de um celular lento não reinicia mais sem parar
+Nothing here by that name	Nada com esse nome
+Backup	Backup
+The cloud	A nuvem
+Messages and the pictures sent in them. Deleting a chat frees its part	Mensagens e as imagens enviadas nelas. Apagar um chat libera a parte dele
+Chat change summaries	Resumos de mudanças dos chats
+The Changes view of each chat. The files themselves stay	A tela Mudanças de cada chat. Os arquivos ficam
+Undo history	Histórico de desfazer
+Copies of projects before each edit. After clearing, past edits can't be undone	Cópias dos projetos antes de cada edição. Depois de limpar, edições antigas não podem ser desfeitas
+Build and download caches	Caches de build e downloads
+Gradle, npm, pip, apt and temp files. They come back when a build needs them	Gradle, npm, pip, apt e arquivos temporários. Voltam quando um build precisar
+Tool output and logs	Saída de ferramentas e logs
+Long command output the agent saved aside	Saída longa de comandos que o agente guardou à parte
+Files you attached	Arquivos que você anexou
+Copies of files sent to chats. Old chats can't reopen them after	Cópias de arquivos enviados aos chats. Chats antigos não poderão reabri-los
+Your projects and files	Seus projetos e arquivos
+Everything the agent made in your home folder	Tudo o que o agente fez na sua pasta pessoal
+The program and its provider packages	O programa e os pacotes dos provedores
+The system and what was installed into it	O sistema e o que foi instalado nele
+See what takes space and clear it in one tap. cl0udly tells you when it grows past 3 GB	Veja o que ocupa espaço e limpe com um toque. O cl0udly avisa quando passar de 3 GB
+Back follows your finger	Voltar segue o seu dedo
+Swipe back and the screen moves with you, the previous one shows underneath	Deslize para voltar e a tela acompanha, a anterior aparece por baixo
+A new side menu	Um novo menu lateral
+Bigger sections, chats below, a new chat, search and settings under the thumb	Seções maiores, chats abaixo, novo chat, busca e ajustes ao alcance do polegar
+Files and Terminal	Arquivos e Terminal
+Look through everything in Ubuntu and run commands yourself, in OpenCode settings	Veja tudo no Ubuntu e rode comandos você mesmo, nos ajustes do OpenCode
+Questions don't stall a task	Perguntas não travam uma tarefa
+No answer in 10 minutes and the agent picks the best option itself	Sem resposta em 10 minutos, o agente escolhe a melhor opção sozinho
+From a chat's menu, whenever you want, not only when the agent decides	Pelo menu do chat, quando quiser, não só quando o agente decide
+Fixes	Correções
+Photo crop, big files, archivers in the file picker, files when editing a message, buttons on previewed sites	Recorte de foto, arquivos grandes, compactadores no seletor, arquivos ao editar mensagem, botões em sites na prévia
+Save to memory	Salvar na memória
+Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there.	Atualize minha memória com esta conversa: salve, de forma breve, o que é duradouro e vale lembrar sobre mim e meus projetos. Não salve o que já está lá.
+Restart server	Reiniciar servidor
+Restarting the server…	Reiniciando o servidor…
+Answer questions by itself	Responder perguntas sozinho
+When a question waits 10 minutes with no answer, the agent picks the best option and goes on	Quando uma pergunta espera 10 minutos sem resposta, o agente escolhe a melhor opção e segue
+What the newest version brought	O que a versão mais nova trouxe
+What takes space, and clearing it	O que ocupa espaço, e limpeza
+Everything in the local Ubuntu	Tudo no Ubuntu local
+Run commands in Ubuntu yourself	Rode comandos no Ubuntu você mesmo
+can be freed	pode ser liberado
+Nothing big to clear	Nada grande para limpar
+Biggest folders	Maiores pastas
+Browse files	Ver arquivos
+Off saves the most space on big projects	Desligado economiza mais espaço em projetos grandes
+Temp files older than three days and saved tool output older than a week go by themselves when the server starts.	Arquivos temporários com mais de três dias e saídas de ferramentas com mais de uma semana somem sozinhos quando o servidor inicia.
+Open storage	Abrir armazenamento
+Chats and projects stay.	Chats e projetos ficam.
+This folder is empty	Esta pasta está vazia
+items	itens
+Couldn't share it	Não deu para compartilhar
+Copy path	Copiar caminho
+It goes for good, it isn't moved to a bin.	Some de vez, não vai para a lixeira.
+exit code	código de saída
+The terminal works with the local server on this phone.	O terminal funciona com o servidor local deste celular.
+Ubuntu on this phone. Type a command below: ls, git status, python3 script.py	Ubuntu neste celular. Digite um comando abaixo: ls, git status, python3 script.py
+Last command	Último comando
+Your limits	Seus limites
+Plan of the model in use	Plano do modelo em uso
+ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Os limites do ChatGPT, Claude, Copilot e Go vêm do próprio plano
+files looked through	arquivos verificados
+Add a computer	Adicionar computador
+offline	offline
+thought	pensou
+asked a helper	chamou um ajudante
+ran a command	executou um comando
+searched once	pesquisou uma vez
+browsed a page	abriu uma página
+used a tool	usou uma ferramenta
+1 reply	1 resposta
+connected	conectado
+failed	falhou
+disabled	desativado
+needs auth	precisa entrar
+unknown	desconhecido
+Retry with deeper thinking	Pensar mais a fundo
+Think deeper	Pensar mais a fundo
+Under a reply, ⋯ asks the same again at the model's deepest thinking	Abaixo de uma resposta, ⋯ pergunta de novo com o raciocínio mais profundo do modelo
+Your plan's limits	Os limites do seu plano
+ChatGPT, Claude, Copilot and Go show their own numbers for the model in use	ChatGPT, Claude, Copilot e Go mostram os próprios números do modelo em uso
+Quieter and simpler	Mais calmo e simples
+Fewer colors, cleaner menus, and everything in the language you chose	Menos cores, menus mais limpos e tudo no idioma que você escolheu
+Swipe back and the screen moves with you, the side menu too	Deslize para voltar e a tela acompanha seu dedo, o menu lateral também
+A folder for each chat	Uma pasta para cada chat
+What you send and what the agent makes stay with their chat and go with it	O que você envia e o que o agente cria ficam no próprio chat e saem com ele
+One quiet shape that listens, thinks and talks	Uma forma tranquila que ouve, pensa e fala
+Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Salvar vários arquivos, menus que deixavam ver o chat por trás, telas que piscavam ao voltar, corte de foto, arquivos grandes
+Nothing here can go without losing what you'd miss.	Nada aqui pode sair sem perder algo que fará falta.
+Cleared	Limpo
 Enter key	Tecla Enter
 Send on physical keyboard	Enviar no teclado físico
 Always send	Enviar sempre
 Always new line	Nova linha sempre
 Enter sends the message. Shift+Enter adds a new line with a physical keyboard.	Enter envia a mensagem. Shift+Enter adiciona uma nova linha no teclado físico.
-Indonesian	Indonésio
-Bahasa Indonesia	Bahasa Indonesia

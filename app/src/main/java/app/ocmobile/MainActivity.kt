@@ -1,5 +1,6 @@
 package app.ocmobile
 
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,14 +39,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() { super.onStart(); Graph.chats.foreground = true; app.ocmobile.data.LiveNotify.onForeground() }
+    override fun onStart() {
+        super.onStart(); Graph.chats.foreground = true; app.ocmobile.data.LiveNotify.onForeground()
+        // back to the chat that was open: what finished meanwhile in it is seen now
+        Graph.chats.viewers.filterValues { it > 0 }.keys.forEach { Graph.chats.seen(it) }
+    }
     override fun onStop() { super.onStop(); Graph.chats.foreground = false; app.ocmobile.data.LiveNotify.onBackground() }
 
     override fun onResume() {
         super.onResume()
         // Android may have killed the server in the background: start it again unless it was stopped by hand.
         val s = Graph.runtime.state.value
-        if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped.value && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
+        if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
         else if (!Graph.devices.isRemote) Graph.runtime.checkNow()
+        // back from the background: the model list is asked again, so a server that restarted meanwhile shows its models
+        if (s is app.ocmobile.runtime.RuntimeState.Running || Graph.devices.isRemote) Graph.scope.launch { runCatching { Graph.catalog.refresh() } }
     }
 }

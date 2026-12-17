@@ -1,5 +1,6 @@
 package app.ocmobile.runtime
 
+import app.ocmobile.BuildConfig
 import app.ocmobile.data.Vault
 import app.ocmobile.Graph
 import android.app.Application
@@ -39,14 +40,9 @@ class RuntimeController(
     }
 
     val state = MutableStateFlow<RuntimeState>(
-        if (!paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
+        if (BuildConfig.DEMO || !paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
     )
     val log = MutableStateFlow<List<String>>(emptyList())
-    val wakeHeld = MutableStateFlow(false)
-    val lastHealthAt = MutableStateFlow(0L)
-    val lastHealthOk = MutableStateFlow<Boolean?>(null)
-    val lastExitReason = MutableStateFlow<ExitReason?>(null)
-    val lastExitAt = MutableStateFlow(0L)
 
     private val proot = ProotCommand(paths, prefs)
     @Volatile private var process: Process? = null
@@ -102,6 +98,16 @@ class RuntimeController(
         logLine("Reinstalling OpenCode, chats and projects stay") // i18n-ignore
         install()
         if (state.value is RuntimeState.Stopped) startServer()
+    }
+
+    /** Stops the server, deletes the undo history (gigabytes after long tasks), starts it again. Chats stay. */
+    suspend fun clearUndoHistory() = withContext(Dispatchers.IO) {
+        val was = serverAlive
+        stopServer()
+        kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
+        Storage.clearSnapshots(paths)
+        logLine("Undo history cleared") // i18n-ignore
+        if (was) startServer()
     }
 
     private fun OC_URL_OR(v: String) = ocUrl(v)
@@ -179,6 +185,7 @@ class RuntimeController(
     suspend fun supervise() = withContext(Dispatchers.IO) {
         stopRequested = false
         Storage.slimApt(paths)
+        runCatching { Storage.tidy(paths) }
         Dns.watch(app, paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
@@ -190,14 +197,14 @@ class RuntimeController(
                 cwd = "/root/work",
                 extraEnv = mapOf(
                     "OPENCODE_SERVER_PASSWORD" to prefs.serverPassword,
+                    // the past-chats skill reads old chats through the server's own API
+                    "OPENCODE_URL" to "http://127.0.0.1:${prefs.serverPort}",
                     "OPENCODE_DISABLE_AUTOUPDATE" to "true",
                 ),
             )
             val pb = ProcessBuilder(cmd).redirectErrorStream(true)
             pb.environment().putAll(proot.env())
             val p = try { pb.start() } catch (e: Exception) {
-                lastExitReason.value = ExitReason.ProotStartFailed
-                lastExitAt.value = System.currentTimeMillis()
                 state.value = RuntimeState.Crashed("Could not start proot: ${e.message}")
                 return@withContext
             }
@@ -209,8 +216,6 @@ class RuntimeController(
                 while (isActive && p.isAlive && System.currentTimeMillis() < deadline && version == null) {
                     val t0 = System.currentTimeMillis()
                     version = try { api.healthVersionOrThrow() } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
-                    lastHealthAt.value = System.currentTimeMillis()
-                    lastHealthOk.value = version != null
                     android.util.Log.d("ocm-health", "version=$version in ${System.currentTimeMillis() - t0}ms")
                     if (version == null) delay(250)
                 }
@@ -224,11 +229,9 @@ class RuntimeController(
                     var bad = 0
                     while (isActive && p.isAlive) {
                         delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { api.healthVersionOrThrow() } }.isSuccess
-                        lastHealthAt.value = System.currentTimeMillis()
-                        lastHealthOk.value = ok
+                        val ok = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess
                         bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); lastExitReason.value = ExitReason.WatchdogUnresponsive; lastExitAt.value = System.currentTimeMillis(); kill(p); break } // i18n-ignore
+                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -245,10 +248,6 @@ class RuntimeController(
             val now = System.currentTimeMillis()
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
-            if (lastExitReason.value == null || now - lastExitAt.value >= 5000) {
-                lastExitReason.value = ExitReason.ProcessExit
-                lastExitAt.value = now
-            }
             state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")
             // don't give up: restart with a growing pause (up to 30 s) until the user stops the server
             delay((1500L * failures).coerceAtMost(30_000))
@@ -287,28 +286,22 @@ class RuntimeController(
      * the watchdog's next minute.
      */
     fun checkNow() {
-        if (userStopped.value || state.value !is RuntimeState.Running) return
+        if (userStopped || state.value !is RuntimeState.Running) return
         val p = process ?: return startServer()
         Graph.scope.launch(Dispatchers.IO) {
             // a server deep in a reply can be slow to answer: give it time, and never cut a reply that is
             // still running (that ended it with "All fibers interrupted"); the minute watchdog still catches a real hang
             repeat(3) { i ->
-                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow() } }.isSuccess) {
-                    lastHealthAt.value = System.currentTimeMillis()
-                    lastHealthOk.value = true
-                    return@launch
-                }
+                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess) return@launch
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }
-            lastHealthAt.value = System.currentTimeMillis()
-            lastHealthOk.value = false
-            if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); lastExitReason.value = ExitReason.ResumeHealthFailed; lastExitAt.value = System.currentTimeMillis(); kill(p) } // i18n-ignore
+            if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); kill(p) } // i18n-ignore
         }
     }
 
     /** The user stopped the server: then we don't start it when they come back to the app. */
-    val userStopped = MutableStateFlow(false)
+    @Volatile var userStopped = false
 
     /** The server process is still alive (after stopServer it doesn't exit right away). */
     val serverAlive get() = process != null
@@ -323,28 +316,16 @@ class RuntimeController(
         val s = state.value
         if (!paths.localSupported) return
         if (s is RuntimeState.NotInstalled || s is RuntimeState.Installing || s is RuntimeState.InstallFailed) return
-        userStopped.value = false
+        userStopped = false
         ContextCompat.startForegroundService(app, Intent(app, ServerService::class.java).setAction(ServerService.ACTION_START))
     }
 
     fun stopServer() {
-        userStopped.value = true
-        lastExitReason.value = ExitReason.UserStop
-        lastExitAt.value = System.currentTimeMillis()
+        userStopped = true
         requestStop()
         app.stopService(Intent(app, ServerService::class.java))
         if (state.value !is RuntimeState.NotInstalled) state.value = RuntimeState.Stopped
-        Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped.value && process == null) runCatching { killStray() } }
-    }
-
-    fun setKeepAwake(on: Boolean) {
-        prefs.keepAwake = on
-        if (WakeLockPolicy.shouldSendWakeUpdate(state.value)) {
-            ContextCompat.startForegroundService(
-                app,
-                Intent(app, ServerService::class.java).setAction(ServerService.ACTION_SET_KEEP_AWAKE)
-            )
-        }
+        Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped && process == null) runCatching { killStray() } }
     }
 
     /** A long-running process inside Ubuntu (the updater's test server); the caller stops it. */
@@ -360,12 +341,14 @@ class RuntimeController(
         cwd: String = "/root",
         timeoutSec: Long = 900,
         extraEnv: Map<String, String> = emptyMap(),
+        /** false for the Terminal screen: what you type there is yours, not the server's log. */
+        log: Boolean = true,
         onLine: (String) -> Unit = {},
     ): Int = withContext(Dispatchers.IO) {
         val pb = ProcessBuilder(proot.build(argv, cwd, extraEnv)).redirectErrorStream(true)
         pb.environment().putAll(proot.env())
         val p = pb.start()
-        val rd = launch { runCatching { p.inputStream.bufferedReader().forEachLine { onLine(it); logLine(it) } } }
+        val rd = launch { runCatching { p.inputStream.bufferedReader().forEachLine { onLine(it); if (log) logLine(it) } } }
         val done = try { runInterruptible { p.waitFor(timeoutSec, TimeUnit.SECONDS) } } finally { if (p.isAlive) p.destroyForcibly() }
         if (!done) { rd.cancel(); return@withContext -1 }
         rd.join()
@@ -380,7 +363,10 @@ class RuntimeController(
         Storage.slimApt(paths)
         val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3" // i18n-ignore
         val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
-        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
+        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine).also {
+            Toolbox.forget()
+            if (it == 0) { if (compilers) prefs.compilersUpdated = System.currentTimeMillis() else prefs.devToolsUpdated = System.currentTimeMillis() }
+        }
     }
 
     fun resetRuntime() {
