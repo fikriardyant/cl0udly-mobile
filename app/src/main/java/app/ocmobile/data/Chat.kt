@@ -82,7 +82,13 @@ class Chat(val id: String, private val api: OpenCodeApi) {
 
     fun dropLocal(id: String) { messages.removeAll { it.id == id } }
 
-    fun truncateFrom(messageId: String) { messages.removeAll { it.id >= messageId } }
+    fun truncateFrom(messageId: String) {
+        messages.removeAll { it.id >= messageId }
+        // the server keeps the newer todo list when you go back: the plan is the last one the remaining messages wrote
+        val last = messages.asReversed().asSequence().flatMap { it.parts.asReversed().asSequence() }
+            .firstOrNull { it.type == "tool" && it.raw.str("tool") == "todowrite" }
+        todos = last?.raw?.obj("state")?.obj("input")?.arr("todos")?.let { parseTodos(it) } ?: emptyList()
+    }
 
     suspend fun load() {
         try {

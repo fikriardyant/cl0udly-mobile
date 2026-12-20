@@ -2222,3 +2222,16 @@ Nothing here can go without losing what you'd miss.	Здесь нечего уд
 Cleared	Очищено
 Reply speed	Скорость ответа
 Tokens a second and time to the first token, with the model's average above the input	Токены в секунду и время до первого токена, а над полем ввода среднее для модели
+, starts without asking you	, запускается, не спрашивая вас
+, asks you before it starts	, спрашивает вас перед запуском
+Android keeps stopping the server. Tap and turn on “Disable child process restrictions”	Android всё время останавливает сервер. Нажми и включи «Отключить ограничения дочерних процессов»
+Open a link	Открыть ссылку
+Too many pictures for this model	Слишком много картинок для этой модели
+Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.	Её провайдер принимает всего несколько картинок за раз, и картинки из начала чата тоже считаются. Отправь их в новом чате или выбери другую модель.
+No keys yet. Each key you enter from now on is kept here.	Ключей пока нет. Каждый ключ, который ты введёшь, будет храниться здесь.
+Every key you entered, shown after the phone's lock	Все введённые ключи, видны после разблокировки телефона
+Your saved keys	Сохранённые ключи
+Unlock to see the API keys you entered	Разблокируй, чтобы увидеть введённые API-ключи
+Set a screen lock on the phone first: the keys open only behind it	Сначала включи блокировку экрана: ключи открываются только через неё
+Read your clipboard	Прочитать буфер обмена
+The agent wants to see what you copied last.	Агент хочет посмотреть, что скопировано последним.

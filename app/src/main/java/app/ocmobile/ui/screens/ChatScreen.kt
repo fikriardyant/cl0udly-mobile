@@ -593,7 +593,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             // the agent's plan, right over the input while it works
             // the plan was written after the last message of yours: it is this reply's, done or not
             val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // OpenCode keeps the todo list when you go back to an earlier message: a plan no shown message wrote is gone
+            val planned = fresh || chat.messages.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
+            if (myQuestion == null && myPerm == null && planned) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
             // the model in use, on average: to see which provider answers faster
             if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
                 app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->

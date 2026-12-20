@@ -203,3 +203,4 @@ used (\d+) tools	memakai $1 alat
 Connected, (\d+) tools	Terhubung, $1 alat
 Saved (.+) to Download/OpenCode	$1 disimpan ke Download/OpenCode
 Already saved: (.+)	Sudah disimpan: $1
+(\d+) models	$1 model

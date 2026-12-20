@@ -64,6 +64,7 @@ class Prefs(ctx: Context) {
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
     var replyCards by bool("reply_cards", true)
+    var variantByModel by str("variant_by_model", "")      // provider/model=level, one a line
     var speedShow by bool("speed_show", true)            // tok/s and time to first token under replies, the average above the input
     var speedStats by str("speed_stats", "{}")           // each model's average speed, see Speed
     var winterIcons by bool("winter_icons", true)        // the winter set of icons

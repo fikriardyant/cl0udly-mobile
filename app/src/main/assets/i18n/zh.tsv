@@ -2222,3 +2222,16 @@ Reply speed	回复速度
 Tokens a second and time to the first token, with the model's average above the input	每秒 token 数和首个 token 用时，输入框上方显示模型的平均值
 Backup	备份
 The cloud	云朵
+, starts without asking you	，无需询问即可启动
+, asks you before it starts	，启动前会先询问你
+Android keeps stopping the server. Tap and turn on “Disable child process restrictions”	Android 一直在停止服务器。点按并开启“停用子进程限制”
+Open a link	打开链接
+Too many pictures for this model	这个模型的图片太多了
+Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.	它的提供商每次只接受几张图片，对话前面的图片也算在内。请在新对话中发送，或换一个模型。
+No keys yet. Each key you enter from now on is kept here.	还没有密钥。你之后输入的每个密钥都会保存在这里。
+Every key you entered, shown after the phone's lock	你输入过的所有密钥，需解锁手机后查看
+Your saved keys	已保存的密钥
+Unlock to see the API keys you entered	解锁以查看你输入过的 API 密钥
+Set a screen lock on the phone first: the keys open only behind it	请先设置屏幕锁：密钥只在解锁后显示
+Read your clipboard	读取剪贴板
+The agent wants to see what you copied last.	智能体想查看你最后复制的内容。

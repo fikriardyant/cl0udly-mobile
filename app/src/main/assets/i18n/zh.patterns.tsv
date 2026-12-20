@@ -205,3 +205,4 @@ used (\d+) tools	使用了 $1 个工具
 Connected, (\d+) tools	已连接，$1 个工具
 Saved (.+) to Download/OpenCode	已将 $1 保存到 Download/OpenCode
 Already saved: (.+)	已保存过：$1
+(\d+) models	$1 个模型

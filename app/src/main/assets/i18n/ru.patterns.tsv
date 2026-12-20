@@ -203,3 +203,4 @@ used (\d+) tools	использовал инструменты: $1
 Connected, (\d+) tools	Подключено, инструментов: $1
 Saved (.+) to Download/OpenCode	Сохранено: $1, в Загрузки/OpenCode
 Already saved: (.+)	Уже сохранено: $1
+(\d+) models	Моделей: $1

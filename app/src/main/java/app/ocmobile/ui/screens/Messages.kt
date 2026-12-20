@@ -234,7 +234,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                         val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, textAll)
                         ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
-                    IconBtn(Ic.Volume, { Speaker.toggle(ctx, textAll) }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
+                    IconBtn(if (Speaker.playing == textAll) Ic.Stop else Ic.Volume, { Speaker.toggle(ctx, textAll) }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 }
                 if (onRetry != null) IconBtn(Ic.Refresh, onRetry, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 // the model and the price are in the "⋮" menu: the row is the same size under every reply
@@ -325,31 +325,59 @@ private fun LiveSpeed(m: ChatMessage) {
     Txt("about ${app.ocmobile.data.Speed.tps(v)} tok/s", size = 12.sp, color = Oc.c.textDim)
 }
 
-/** Reads the reply aloud with the system TextToSpeech: tapping again stops reading. */
+/**
+ * Reads the reply aloud with the system TextToSpeech: tapping again stops it, and it stops when the app goes to
+ * the background (it went on talking after people left the app). Long replies go in pieces: TextToSpeech takes
+ * at most about 4000 characters at once and stayed silent on more.
+ */
 object Speaker {
     private var tts: android.speech.tts.TextToSpeech? = null
     private var ready = false
-    private var speaking = false
+    private var last = ""
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    /** The text being read now, so its button shows Stop. */
+    var playing by mutableStateOf<String?>(null)
+        private set
+
+    fun stop() { tts?.stop(); playing = null }
 
     fun toggle(ctx: android.content.Context, text: String) {
-        if (speaking) { tts?.stop(); speaking = false; return }
+        if (playing == text) { stop(); return }
         val go = {
             val clean = text.replace(Regex("[`*#>_]"), "")
             tts?.let { app.ocmobile.data.Speech.applyVoice(it, clean) }
-            tts?.speak(clean, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "oc")
-            speaking = true
+            val max = (android.speech.tts.TextToSpeech.getMaxSpeechInputLength() - 100).coerceAtLeast(500)
+            val pieces = chunks(clean, max)
+            last = "oc${pieces.size - 1}"
+            pieces.forEachIndexed { i, p ->
+                tts?.speak(p, if (i == 0) android.speech.tts.TextToSpeech.QUEUE_FLUSH else android.speech.tts.TextToSpeech.QUEUE_ADD, null, "oc$i")
+            }
+            playing = text
         }
         if (ready) go() else tts = android.speech.tts.TextToSpeech(ctx.applicationContext) { st ->
             if (st == android.speech.tts.TextToSpeech.SUCCESS) {
                 ready = true
                 tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
                     override fun onStart(id: String?) {}
-                    override fun onDone(id: String?) { speaking = false }
-                    @Deprecated("api") override fun onError(id: String?) { speaking = false }
+                    override fun onDone(id: String?) { if (id == last) main.post { playing = null } }
+                    @Deprecated("api") override fun onError(id: String?) { main.post { playing = null } }
+                    override fun onStop(id: String?, interrupted: Boolean) {}
                 })
                 go()
             }
         }
+    }
+
+    /** Splits at paragraph or sentence ends, so a piece never stops mid-word. */
+    private fun chunks(t: String, max: Int): List<String> {
+        if (t.length <= max) return listOf(t)
+        val out = ArrayList<String>(); var rest = t
+        while (rest.length > max) {
+            val cut = listOf(rest.lastIndexOf("\n", max), rest.lastIndexOf(". ", max), rest.lastIndexOf(' ', max)).firstOrNull { it > max / 2 } ?: max
+            out += rest.substring(0, cut + 1); rest = rest.substring(cut + 1)
+        }
+        if (rest.isNotBlank()) out += rest
+        return out
     }
 }
 
@@ -378,6 +406,9 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("This chat got too long for the model", "Compact it to free up room, or switch to a model with a bigger memory.", retry = false, compact = true)
         m.contains("function.name") || m.contains("expected '") || m.contains("tool call") || m.contains("invalid json") ->
             Trouble("The model sent a broken step", "It happens with some free models. Try again, or pick another model.")
+        // some providers take only a few pictures per request, and the chat's earlier ones count too
+        (m.contains("image") || m.contains("picture")) && (m.contains("too many") || m.contains("at most") || m.contains("maximum") || m.contains("exceed") || m.contains("limit")) -> // i18n-ignore
+            Trouble("Too many pictures for this model", "Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.")
         m.contains("timeout") || m.contains("timed out") || m.contains("network") || m.contains("fetch failed") || m.contains("econn") || m.contains("unable to connect") || m.contains("socket") ->
             Trouble("Couldn't reach the model's server", "Check the connection and try again.", model = false)
         // the new model's provider runs its own filter over the whole chat, pictures included
