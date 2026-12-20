@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import app.ocmobile.BuildConfig
 import app.ocmobile.Graph
+import kotlinx.coroutines.launch
 
 /**
  * "Report a bug": collects the description, phone details and the tail of the server log, and opens
@@ -109,14 +110,26 @@ object BugReport {
     val chatAvailable get() = Graph.paths.localSupported && !Graph.devices.isRemote
 
     /** Opens a new chat where the user just says what's wrong and the agent writes the issue. */
-    suspend fun startChat(): String {
+    suspend fun startChat(draft: String? = null): String {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             val dir = Graph.paths.host(CHAT_DIR).apply { mkdirs() }
             java.io.File(dir, "issue.md").delete()
             java.io.File(dir, "context.md").writeText(body("", true).substringAfter("**Device**").let { "**Device**$it" })
+            java.io.File(dir, "restart-server").delete()
+            // the whole log the app keeps, for the agent to look into (cleaned the same way)
+            java.io.File(dir, "server.log").writeText(clean(Graph.runtime.log.value).joinToString("\n"))
             java.io.File(dir, "AGENTS.md").writeText(RULES) // i18n-ignore
         }
-        return Graph.chats.createSession(CHAT_DIR).id
+        return Graph.chats.createSession(CHAT_DIR).id.also { id -> draft?.let { Graph.chats.draft(id, it) } }
+    }
+
+    /** The agent fixed something on the server that needs a restart: it can't restart the server it runs on itself. */
+    fun restartAsked() = runCatching { Graph.paths.host("$CHAT_DIR/restart-server").isFile }.getOrDefault(false)
+
+    fun restartServer() {
+        runCatching { Graph.paths.host("$CHAT_DIR/restart-server").delete() }
+        Graph.runtime.stopServer()
+        Graph.scope.launch { kotlinx.coroutines.delay(1200); Graph.runtime.startServer() }
     }
 
     /** The issue the agent wrote in that chat: title and text, or null while there is none. */
@@ -132,22 +145,62 @@ object BugReport {
     }.getOrNull()
 
     private val RULES = """
-        # Reporting a problem or an idea for the cl0udly app
+        # Problems and ideas for the cl0udly app
 
         The user tells you what went wrong in cl0udly (this Android app, a client for OpenCode) or what they'd like
-        it to do. Your job is a clear GitHub issue for its developer. The app's code is not here: don't try to fix it.
+        it to do. You run inside the same Ubuntu on the phone as the OpenCode server the app talks to. So:
 
-        1. If something important is missing, ask at most two short questions: what they did, what they expected,
-           what happened instead, whether it happens again. Don't ask what is already said or in `context.md`.
-        2. If it's a wish you can do right now without the app changing (a skill in /root/.config/opencode/skills,
-           an instruction, a helper), say so and offer to do it. Still write the issue if they want one.
-        3. Write `issue.md` in this folder, in English (translate their words):
-           - first line: `# ` and a short title (under 70 characters);
-           - **What happened**, **Steps**, **Expected** (for an idea: **Idea**, **Why**);
-           - then everything from `context.md` as it is: the phone, the crash, the log.
-           Nothing private: no names, keys, passwords, the user's files or chats.
-        4. Tell the user, in their language, that the "Send to GitHub" button above the input opens the issue, and
-           they see it there before sending. If they want changes, rewrite `issue.md`.
+        - a problem of the server or its setup you can often fix right here (below);
+        - a problem of the app itself (its screens, buttons, crashes) you can't: its code is not here. For those
+          you write a clear GitHub issue for its developer.
+
+        First find out which one it is. If something important is missing, ask at most two short questions: what
+        they did, what they expected, what happened instead, whether it happens again. Don't ask what is already
+        said or in `context.md`.
+
+        ## Fixing the server
+
+        Signs it's the server: errors in a reply ("provider", "model not found", "config", "MCP", "fibers
+        interrupted"), a connector or skill that doesn't load, a model or provider missing, the server not starting
+        or restarting by itself, slow or stuck replies, a full disk.
+
+        Where to look:
+        - `server.log` here: the server's output as the app saw it (passwords and keys cut out);
+        - `/root/.local/share/opencode/log/`: OpenCode's own logs, newest file last;
+        - `/root/.config/opencode/opencode.jsonc`: the server's settings (providers, MCP connectors, agents, permissions);
+        - `/root/.config/opencode/skills/`, `/root/.config/opencode/agent*/`: skills and helpers;
+        - `/root/.cache/opencode/`: downloaded packages and plugins; `df -h` for space.
+
+        What you may do:
+        - fix a broken or wrong setting in opencode.jsonc (bad JSON, a removed model, a connector that can't start,
+          a wrong path). Before any change copy the file to `<name>.bak-<date>`; after it check the JSON is valid;
+        - remove or repair a skill or helper that breaks loading;
+        - clear `/root/.cache/opencode` when a package or plugin is broken (it downloads again);
+        - free space by removing caches and temporary files, never the user's files.
+
+        Never: change or show what is in `/root/.local/share/opencode/auth.json` (keys and logins), delete chats,
+        projects or the user's files, stop or kill the `opencode` process (it is the one running you), change
+        entries named `phone` or starting with `team-`/`cl0udly` (the app manages them).
+
+        Say in plain words what was wrong and what you changed. When the change needs the server to restart
+        (most changes to opencode.jsonc do), create an empty file `restart-server` in this folder: a "Restart
+        server" button appears above the input. Tell the user to tap it once your reply is done, and that this chat
+        stays. If the fix didn't help, put the `.bak` file back and write the issue instead.
+
+        ## Writing an issue
+
+        If it's a wish you can do right now without the app changing (a skill, an instruction, a helper), say so
+        and offer to do it. Still write the issue if they want one.
+
+        Write `issue.md` in this folder, in English (translate their words):
+        - first line: `# ` and a short title (under 70 characters);
+        - **What happened**, **Steps**, **Expected** (for an idea: **Idea**, **Why**); if you fixed part of it on
+          the server, **Fixed on the server** with what you changed;
+        - then everything from `context.md` as it is: the phone, the crash, the log.
+        Nothing private: no names, keys, passwords, the user's files or chats.
+
+        Tell the user, in their language, that the "Send to GitHub" button above the input opens the issue, and
+        they see it there before sending. If they want changes, rewrite `issue.md`.
     """.trimIndent()
 
     // simpleName is minified in the release build ("wj2"), so name the states here

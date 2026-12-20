@@ -604,8 +604,18 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         kotlinx.coroutines.delay(2_000)
                     }
                 }
-                written?.let { (title, body) ->
-                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.Center) {
+                // the agent fixed the server's setup: the restart is the app's job, after its reply ends
+                val restart by androidx.compose.runtime.produceState(false) {
+                    while (true) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.ocmobile.data.BugReport.restartAsked() }
+                        kotlinx.coroutines.delay(2_000)
+                    }
+                }
+                if (written != null || (restart && !busy)) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    if (restart && !busy) app.ocmobile.ui.components.SmallButton("Restart server", {
+                        app.ocmobile.data.BugReport.restartServer(); hub.toasts.tryEmit("Restarting the server…")
+                    }, filled = written == null)
+                    written?.let { (title, body) ->
                         app.ocmobile.ui.components.SmallButton("Send to GitHub", { app.ocmobile.data.BugReport.openIssue(ctx, title, body) }, filled = true)
                     }
                 }

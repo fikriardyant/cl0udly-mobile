@@ -2244,3 +2244,16 @@ Didn't find your language? Make it yourself	没有你的语言？自己做一个
 Couldn't open a chat	无法打开对话
 The agent translates the app in a chat	智能体在对话中翻译应用
 Tell the agent in a chat instead	或者在对话中告诉智能体
+Ask to fix	请它修复
+This error came up in a chat. Find out why and fix it if it's on the server:	对话中出现了这个错误。找出原因，如果是服务器的问题就修复它：
+Your own language	你自己的语言
+Didn't find yours? In Settings, Language the agent translates the app in a chat	没找到你的语言？在 设置、语言 里，智能体会在对话中翻译应用
+Problems fixed in a chat	在对话中修复问题
+Tell the agent what's wrong: it fixes the server's setup itself or writes the report for you	告诉智能体哪里出了问题：它会自己修复服务器设置，或替你写好报告
+Tokens a second and the wait for the first word, under every reply	每条回复下方显示每秒 token 数和首字等待时间
+Every key you've entered, shown after the phone's lock	你输入过的所有密钥，解锁手机后可见
+Safer	更安全
+The agent asks before it reads your clipboard or opens a link	智能体在读取剪贴板或打开链接前会先询问
+Fixed	已修复
+Mega Bug Fix	Mega Bug Fix
+Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	朗读无法停止、通知不消失、计划步骤、无法隐藏的助手卡片、部分手机上服务器反复重启、推理等级被重置、已连接服务商时仍提示更多模型

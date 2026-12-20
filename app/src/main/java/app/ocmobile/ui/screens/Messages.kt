@@ -389,7 +389,7 @@ private fun InfoLine(icon: ImageVector, text: String) {
 }
 
 /** What went wrong in plain words, and what to do about it. */
-private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false)
+private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false, val fix: Boolean = false)
 
 private fun troubleOf(name: String?, message: String): Trouble {
     val m = message.lowercase()
@@ -419,7 +419,7 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("The provider cut the reply off midway", "This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.")
         m.contains("overloaded") || m.contains("503") || m.contains("502") || m.contains("unavailable") ->
             Trouble("The model's server is busy right now", "Try again in a moment, or pick another model.")
-        else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.")
+        else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.", fix = true)
     }
 }
 
@@ -459,6 +459,13 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, provide
                 app.ocmobile.ui.components.UiRequests.pickModel++
             }, primary = true)
             if (t.model || t.signIn || t.compact) app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
+            // an error nobody recognized is often the server's setup: a chat where the agent looks into it and fixes it
+            if (t.fix && app.ocmobile.data.BugReport.chatAvailable) app.ocmobile.ui.components.NoticeButton("Ask to fix", {
+                Graph.scope.launch {
+                    runCatching { app.ocmobile.data.BugReport.startChat(app.ocmobile.data.I18n.t("This error came up in a chat. Find out why and fix it if it's on the server:") + "\n\n" + message.take(600)) }
+                        .onSuccess { Graph.chats.openRequest.value = it }.onFailure { Graph.chats.toasts.tryEmit("Couldn't open a chat") }
+                }
+            })
         },
     )
 }
