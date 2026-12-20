@@ -2235,3 +2235,12 @@ Unlock to see the API keys you entered	解锁以查看你输入过的 API 密钥
 Set a screen lock on the phone first: the keys open only behind it	请先设置屏幕锁：密钥只在解锁后显示
 Read your clipboard	读取剪贴板
 The agent wants to see what you copied last.	智能体想查看你最后复制的内容。
+Translate cl0udly into	把 cl0udly 翻译成
+cl0udly closed unexpectedly	cl0udly 意外关闭
+Send report	发送报告
+Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.	上次应用因错误而关闭。附带错误和手机信息的报告有助于修复。发送前你会在 GitHub 上看到它。
+Send to GitHub	发送到 GitHub
+Didn't find your language? Make it yourself	没有你的语言？自己做一个
+Couldn't open a chat	无法打开对话
+The agent translates the app in a chat	智能体在对话中翻译应用
+Tell the agent in a chat instead	或者在对话中告诉智能体

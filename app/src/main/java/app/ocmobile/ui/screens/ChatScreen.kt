@@ -596,6 +596,20 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             // OpenCode keeps the todo list when you go back to an earlier message: a plan no shown message wrote is gone
             val planned = fresh || chat.messages.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
             if (myQuestion == null && myPerm == null && planned) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // the "report a bug" chat: once the agent has written the issue, one tap opens it on GitHub
+            if (myQuestion == null && myPerm == null && dir?.trimEnd('/') == app.ocmobile.data.BugReport.CHAT_DIR) {
+                val written by androidx.compose.runtime.produceState<Pair<String, String>?>(null) {
+                    while (true) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.ocmobile.data.BugReport.written() }
+                        kotlinx.coroutines.delay(2_000)
+                    }
+                }
+                written?.let { (title, body) ->
+                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.Center) {
+                        app.ocmobile.ui.components.SmallButton("Send to GitHub", { app.ocmobile.data.BugReport.openIssue(ctx, title, body) }, filled = true)
+                    }
+                }
+            }
             // the model in use, on average: to see which provider answers faster
             if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
                 app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->

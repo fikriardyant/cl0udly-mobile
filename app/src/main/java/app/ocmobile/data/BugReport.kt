@@ -55,6 +55,15 @@ object BugReport {
         }
     }
 
+    /** A crash of the past week not yet offered as a report: its error line, to ask once after the restart. */
+    fun unseenCrash(): String? = runCatching {
+        val f = crashFile()
+        if (f.lastModified() <= (Graph.prefs.crashSeen.toLongOrNull() ?: 0L)) return null
+        lastCrash()?.getOrNull(1)?.trim()
+    }.getOrNull()
+
+    fun crashOffered() { Graph.prefs.crashSeen = crashFile().lastModified().toString() }
+
     /** The last crash of the past week, if any. */
     private fun lastCrash(): List<String>? = runCatching {
         val f = crashFile()
@@ -73,18 +82,73 @@ object BugReport {
         }
     }
 
-    fun open(ctx: Context, title: String, what: String, withLog: Boolean) {
-        var b = body(what, withLog)
+    fun open(ctx: Context, title: String, what: String, withLog: Boolean) = openIssue(ctx, title, body(what, withLog))
+
+    /** A new issue on GitHub with [title] and [body] filled in; the user sees it there before sending. */
+    fun openIssue(ctx: Context, title: String, body: String) {
+        var b = body
         fun url() = "https://github.com/$REPO/issues/new?title=" + Uri.encode(title.ifBlank { "Bug: " }) + "&body=" + Uri.encode(b)
-        // if it doesn't fit, trim the log from the top first, then drop it entirely
+        // if it doesn't fit, trim the log from the top first, then drop it entirely, then cut the end
         while (url().length > MAX_URL && b.contains("**Server log")) {
             val lines = b.lines().toMutableList()
-            val start = lines.indexOfFirst { it.startsWith("**Server log") } + 3
-            if (start >= lines.size - 2) { b = body(what, false); break }
+            val head = lines.indexOfFirst { it.startsWith("**Server log") }
+            val start = head + 3
+            if (start >= lines.size - 2) { b = lines.take(head).joinToString("\n").trimEnd(); break }
             lines.removeAt(start); b = lines.joinToString("\n")
         }
+        while (url().length > MAX_URL && b.length > 200) b = b.dropLast(maxOf(100, b.length / 10))
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+
+    // ---- telling the agent instead of filling a form ----
+
+    /** The folder of the "report a bug" chat: the details for the agent, its rules, and the issue it writes. */
+    const val CHAT_DIR = "/root/.config/cl0udly/report"
+
+    /** The agent writes things into the Ubuntu files on this phone; a computer has its own. */
+    val chatAvailable get() = Graph.paths.localSupported && !Graph.devices.isRemote
+
+    /** Opens a new chat where the user just says what's wrong and the agent writes the issue. */
+    suspend fun startChat(): String {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val dir = Graph.paths.host(CHAT_DIR).apply { mkdirs() }
+            java.io.File(dir, "issue.md").delete()
+            java.io.File(dir, "context.md").writeText(body("", true).substringAfter("**Device**").let { "**Device**$it" })
+            java.io.File(dir, "AGENTS.md").writeText(RULES) // i18n-ignore
+        }
+        return Graph.chats.createSession(CHAT_DIR).id
+    }
+
+    /** The issue the agent wrote in that chat: title and text, or null while there is none. */
+    fun written(): Pair<String, String>? = runCatching {
+        val f = Graph.paths.host("$CHAT_DIR/issue.md")
+        if (!f.isFile) return null
+        val lines = f.readLines()
+        val i = lines.indexOfFirst { it.isNotBlank() }
+        if (i < 0) return null
+        val title = lines[i].trimStart('#', ' ').take(120)
+        // what the agent copied from context.md is cleaned again: it could have pasted more of the log
+        title to clean(lines.drop(i + 1)).joinToString("\n").trim()
+    }.getOrNull()
+
+    private val RULES = """
+        # Reporting a problem or an idea for the cl0udly app
+
+        The user tells you what went wrong in cl0udly (this Android app, a client for OpenCode) or what they'd like
+        it to do. Your job is a clear GitHub issue for its developer. The app's code is not here: don't try to fix it.
+
+        1. If something important is missing, ask at most two short questions: what they did, what they expected,
+           what happened instead, whether it happens again. Don't ask what is already said or in `context.md`.
+        2. If it's a wish you can do right now without the app changing (a skill in /root/.config/opencode/skills,
+           an instruction, a helper), say so and offer to do it. Still write the issue if they want one.
+        3. Write `issue.md` in this folder, in English (translate their words):
+           - first line: `# ` and a short title (under 70 characters);
+           - **What happened**, **Steps**, **Expected** (for an idea: **Idea**, **Why**);
+           - then everything from `context.md` as it is: the phone, the crash, the log.
+           Nothing private: no names, keys, passwords, the user's files or chats.
+        4. Tell the user, in their language, that the "Send to GitHub" button above the input opens the issue, and
+           they see it there before sending. If they want changes, rewrite `issue.md`.
+    """.trimIndent()
 
     // simpleName is minified in the release build ("wj2"), so name the states here
     private fun stateName(s: app.ocmobile.runtime.RuntimeState) = when (s) {

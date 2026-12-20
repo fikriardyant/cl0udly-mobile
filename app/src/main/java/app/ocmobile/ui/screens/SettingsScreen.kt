@@ -158,13 +158,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
-                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文")
+                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文") + app.ocmobile.data.I18n.custom
                 SettingsRow("Language", icon = Ic.Globe, trailing = { Txt(langName[lang] ?: "System", size = 16.sp, color = c.textDim) }, chevron = true, onClick = { langOpen = true })
                 if (langOpen) app.ocmobile.ui.components.PickerFrame("Language", { langOpen = false }, skipHalf = false) {
                     langName.forEach { (id, name) ->
                         app.ocmobile.ui.components.PickRow(name, { lang = id; prefs.language = id; app.ocmobile.data.I18n.lang = id; langOpen = false },
                             selected = lang == id, subtitle = if (id == "system") "Follows the phone's language" else null)
                     }
+                    // the agent translates the app in a chat; the language appears here when it's done
+                    if (app.ocmobile.data.LangMaker.available) app.ocmobile.ui.components.PickRow("Didn't find your language? Make it yourself", {
+                        langOpen = false
+                        scope.launch { runCatching { app.ocmobile.data.LangMaker.startChat() }.onSuccess { nav.openChat(it) }.onFailure { Graph.chats.toasts.tryEmit("Couldn't open a chat") } }
+                    }, selected = false, subtitle = "The agent translates the app in a chat")
                     Txt("Language of the app's own words. The agent answers in the language you write to it.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
                 SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
@@ -213,7 +218,10 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         Txt("Settings, chats kept on this phone, memory, keys and the OpenCode environment are deleted. The app closes and opens like the first time. This can't be undone.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
     }
 
-    if (dialog == "bug") BugDialog { dialog = null }
+    if (dialog == "bug") BugDialog(onChat = if (app.ocmobile.data.BugReport.chatAvailable) ({
+        dialog = null
+        scope.launch { runCatching { app.ocmobile.data.BugReport.startChat() }.onSuccess { nav.openChat(it) }.onFailure { Graph.chats.toasts.tryEmit("Couldn't open a chat") } }
+    }) else null) { dialog = null }
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
@@ -503,7 +511,7 @@ fun AppearanceScreen(nav: Nav) {
 
 /** What happened: a couple of lines and, optionally, the tail of the server log; then GitHub opens. */
 @Composable
-private fun BugDialog(onDismiss: () -> Unit) {
+private fun BugDialog(onChat: (() -> Unit)?, onDismiss: () -> Unit) {
     val c = Oc.c
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var what by remember { mutableStateOf("") }
@@ -526,6 +534,11 @@ private fun BugDialog(onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             Txt("You'll see everything on GitHub before you send it. Needs a GitHub account.", size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+            // the easier way: say it in your own words, the agent asks what's missing and writes the issue
+            if (onChat != null) {
+                Spacer(Modifier.height(14.dp))
+                app.ocmobile.ui.components.SmallButton("Tell the agent in a chat instead", onChat)
+            }
         }
     }
 }

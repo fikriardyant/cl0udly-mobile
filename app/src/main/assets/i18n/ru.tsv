@@ -2235,3 +2235,12 @@ Unlock to see the API keys you entered	Разблокируй, чтобы уви
 Set a screen lock on the phone first: the keys open only behind it	Сначала включи блокировку экрана: ключи открываются только через неё
 Read your clipboard	Прочитать буфер обмена
 The agent wants to see what you copied last.	Агент хочет посмотреть, что скопировано последним.
+Translate cl0udly into	Переведи cl0udly на
+cl0udly closed unexpectedly	cl0udly неожиданно закрылся
+Send report	Отправить отчёт
+Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.	В прошлый раз приложение закрылось из-за ошибки. Отчёт с ошибкой и данными телефона поможет её исправить. Перед отправкой вы увидите его на GitHub.
+Send to GitHub	Отправить на GitHub
+Didn't find your language? Make it yourself	Не нашли свой язык? Сделайте его сами
+Couldn't open a chat	Не удалось открыть чат
+The agent translates the app in a chat	Агент переведёт приложение в чате
+Tell the agent in a chat instead	Или расскажите агенту в чате

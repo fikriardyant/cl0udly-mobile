@@ -167,6 +167,7 @@ fun OcRoot() {
         ToastHost()
         UndoHost()
         PhoneAskHost()
+        if (Graph.prefs.onboarded) CrashOfferHost()
         ReplyBanner()
         if (Graph.prefs.onboarded && rt is RuntimeState.Running) app.ocmobile.ui.screens.StorageOffer(remember { app.ocmobile.ui.NavMemory.nav })
     }
@@ -721,6 +722,23 @@ internal fun PhoneAskHost() {
     val a = ask ?: return
     app.ocmobile.ui.components.OcDialog(a.what, { a.answer.complete(false) }, "Allow", { a.answer.complete(true) }, dismissText = "Deny") {
         Txt(a.detail, size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp, raw = a.what == "Open a link")
+    }
+}
+
+/** After the app crashed: once, offers to send what happened, so a crash reaches the developer with its cause. */
+@Composable
+private fun CrashOfferHost() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var error by remember { mutableStateOf(app.ocmobile.data.BugReport.unseenCrash()) }
+    val e = error ?: return
+    val close = { app.ocmobile.data.BugReport.crashOffered(); error = null }
+    app.ocmobile.ui.components.OcDialog("cl0udly closed unexpectedly", { close() }, "Send report", {
+        // "java.lang.IllegalStateException: text" → "Crash: IllegalStateException: text"
+        val title = (e.substringBefore(':').substringAfterLast('.') + e.substringAfter(':', "").let { if (it.isBlank()) "" else ":$it" }).take(90)
+        app.ocmobile.data.BugReport.open(ctx, "Crash: $title", "", true) // i18n-ignore
+        close()
+    }, dismissText = "Not now") {
+        Txt("Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.", size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp)
     }
 }
 
