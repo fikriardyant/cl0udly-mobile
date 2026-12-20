@@ -84,6 +84,9 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     var modelSheet by remember { mutableStateOf(false) }
     var iconSheet by remember { mutableStateOf(false) }
     val hasGo = providers.any { it.id == "opencode-go" }
+    // providers connected on top of the free OpenCode models: Go, Claude, ChatGPT, a key, a custom one
+    val own = providers.filter { it.id != "opencode" }
+    val plan = if (hasGo) "Go" else own.firstOrNull()?.name
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
         is RuntimeState.Running -> "Running, OpenCode ${(rt as RuntimeState.Running).version}"
@@ -104,7 +107,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Avatar(96.dp) { nav.push(Route.Profile) }
                 Spacer(Modifier.height(12.dp))
                 Txt(prefs.userName.ifBlank { "OpenCode" }, size = 22.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
+                Txt(if (hasGo) "OpenCode Go" else plan ?: "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
             } else Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().riseIn(0).then(card)
                     .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
@@ -121,17 +124,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     )
                 }
                 Box(Modifier.clip(Oc.pill).background(c.text).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                    Txt(if (hasGo) "Go" else "Free", size = 14.sp, color = c.bg)
+                    Txt(plan ?: "Free", size = 14.sp, color = c.bg, raw = plan != null && !hasGo)
                 }
                 if (!almost) { Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp) }
             }
-            if (prefs.signedIn.isBlank()) {
+            if (own.isNotEmpty()) Unit
+            else if (prefs.signedIn.isBlank()) {
                 Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Sign in for more", size = 21.sp)
                     Txt("Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Sign in", { nav.push(Route.Login) })
                 }
-            } else if (!hasGo) {
+            } else {
                 Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Want more models?", size = 21.sp)
                     Txt("Connect OpenCode Go, Zen or any other provider to unlock stronger models.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
