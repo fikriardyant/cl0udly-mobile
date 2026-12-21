@@ -2257,3 +2257,8 @@ The agent asks before it reads your clipboard or opens a link	智能体在读取
 Fixed	已修复
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	朗读无法停止、通知不消失、计划步骤、无法隐藏的助手卡片、部分手机上服务器反复重启、推理等级被重置、已连接服务商时仍提示更多模型
+Enter key	Enter 键
+Send on physical keyboard	使用实体键盘发送
+Always send	始终发送
+Always new line	始终换行
+Shift+Enter adds a new line with a physical keyboard.	连接实体键盘时，Shift+Enter 换行。

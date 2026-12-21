@@ -2257,3 +2257,8 @@ The agent asks before it reads your clipboard or opens a link	Агент спр�
 Fixed	Исправлено
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Чтение вслух, которое не останавливалось, зависшие уведомления, шаги плана, карточки помощников, которые нельзя было скрыть, перезапуски сервера на некоторых телефонах, сброс уровня рассуждения, подсказка о моделях при подключённом провайдере
+Enter key	Клавиша Enter
+Send on physical keyboard	Отправлять с физической клавиатуры
+Always send	Всегда отправлять
+Always new line	Всегда новая строка
+Shift+Enter adds a new line with a physical keyboard.	Shift+Enter добавляет новую строку на физической клавиатуре.
