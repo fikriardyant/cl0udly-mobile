@@ -5,7 +5,7 @@
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/mistqkw/cl0udly-mobile?include_prereleases&style=flat-square&label=release&labelColor=141413&color=4a7dfb" alt="Latest release"></a>
   <a href="../../releases"><img src="https://img.shields.io/github/downloads/mistqkw/cl0udly-mobile/total?style=flat-square&label=downloads&labelColor=141413&color=3fb98b" alt="Downloads"></a>
-  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/mistqkw/cl0udly-mobile?style=flat-square&label=stars&labelColor=141413&color=e0a33a" alt="Stars"></a>
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/mistqkw/cl0udly-mobile.svg?style=flat-square&label=stars&labelColor=141413&color=e0a33a" alt="Stars"></a>
   <img src="https://img.shields.io/badge/Android-8%2B-F0EEE6?style=flat-square&labelColor=141413" alt="Android 8+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/mistqkw/cl0udly-mobile?style=flat-square&labelColor=141413&color=F0EEE6" alt="MIT license"></a>
 </p>
