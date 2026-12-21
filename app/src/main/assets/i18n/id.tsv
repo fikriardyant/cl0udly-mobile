@@ -2262,3 +2262,26 @@ Send on physical keyboard	Kirim dengan keyboard fisik
 Always send	Selalu kirim
 Always new line	Selalu baris baru
 Shift+Enter adds a new line with a physical keyboard.	Shift+Enter menambahkan baris baru dengan keyboard fisik.
+Couldn't compact the chat	Gagal memadatkan obrolan
+The request got too big. Shortening the chat and going on	Permintaan terlalu besar. Obrolan dipadatkan lalu dilanjutkan
+The server didn't answer, the reply may still be running	Server tidak menjawab, balasan mungkin masih berjalan
+restarted	dimulai ulang
+Save and restart	Simpan dan mulai ulang
+The request got too big for this provider	Permintaan terlalu besar untuk penyedia ini
+Long chats and many pictures do this. Compact the chat and it goes on from here.	Ini terjadi pada obrolan panjang dan banyak gambar. Padatkan obrolan dan ia lanjut dari sini.
+Compact and go on	Padatkan dan lanjutkan
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	Kunci tidak datang sendiri. Buat di halaman ini dan akan terbaca, atau tempel sendiri.
+Creating a key for this phone…	Membuat kunci untuk ponsel ini…
+Paste a key	Tempel kunci
+Copy paths	Salin path
+Select	Pilih
+They go for good, they aren't moved to a bin.	Dihapus selamanya, tidak dipindahkan ke tempat sampah.
+Long chats go on by themselves	Obrolan panjang lanjut sendiri
+When a provider says a request is too big, the chat is shortened and the task continues	Saat penyedia bilang permintaan terlalu besar, obrolan dipadatkan dan tugas berlanjut
+Several files at once	Beberapa file sekaligus
+Hold a file in Files, pick more, then delete or share them together	Tahan sebuah file di File, pilih yang lain, lalu hapus atau bagikan bersama
+Restart a bot	Mulai ulang bot
+One button in Integrations, and the agent restarts it itself after changing its code	Satu tombol di Integrasi, dan agen memulai ulang sendiri setelah mengubah kodenya
+Enter sends	Enter mengirim
+With a keyboard connected. Settings, Enter key changes it	Saat keyboard terhubung. Ubah di Pengaturan, Tombol Enter
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Server mulai ulang saat sibuk, Stop yang butuh beberapa detik, masuk ke OpenCode yang tak kunjung selesai, perintah lama terputus setelah dua menit, Penyimpanan menghitung bermenit-menit, crash di graf memori

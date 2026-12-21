@@ -204,3 +204,5 @@ Connected, (\d+) tools	Подключено, инструментов: $1
 Saved (.+) to Download/OpenCode	Сохранено: $1, в Загрузки/OpenCode
 Already saved: (.+)	Уже сохранено: $1
 (\d+) models	Моделей: $1
+(\d+) selected	Выбрано: $1
+Delete (\d+) items\?	Удалить выбранное ($1)?

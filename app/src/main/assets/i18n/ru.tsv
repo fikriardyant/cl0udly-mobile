@@ -2262,3 +2262,26 @@ Send on physical keyboard	Отправлять с физической клав�
 Always send	Всегда отправлять
 Always new line	Всегда новая строка
 Shift+Enter adds a new line with a physical keyboard.	Shift+Enter добавляет новую строку на физической клавиатуре.
+Couldn't compact the chat	Не получилось сжать чат
+The request got too big. Shortening the chat and going on	Запрос стал слишком большим. Сжимаю чат и продолжаю
+The server didn't answer, the reply may still be running	Сервер не ответил, ответ может ещё идти
+restarted	перезапущено
+Save and restart	Сохранить и перезапустить
+The request got too big for this provider	Запрос слишком большой для этого провайдера
+Long chats and many pictures do this. Compact the chat and it goes on from here.	Так бывает в длинных чатах и когда много картинок. Сожмите чат, и он продолжит с этого места.
+Compact and go on	Сжать и продолжить
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	Ключ не пришёл сам. Создайте его на этой странице, приложение его подхватит, или вставьте вручную.
+Creating a key for this phone…	Создаю ключ для этого телефона…
+Paste a key	Вставить ключ
+Copy paths	Копировать пути
+Select	Выбрать
+They go for good, they aren't moved to a bin.	Они удалятся насовсем, корзины нет.
+Long chats go on by themselves	Длинные чаты продолжаются сами
+When a provider says a request is too big, the chat is shortened and the task continues	Если провайдер говорит, что запрос слишком большой, чат сжимается и задача идёт дальше
+Several files at once	Несколько файлов сразу
+Hold a file in Files, pick more, then delete or share them together	Удерживайте файл в «Файлах», отметьте другие и удалите или отправьте всё вместе
+Restart a bot	Перезапуск бота
+One button in Integrations, and the agent restarts it itself after changing its code	Одна кнопка в «Интеграциях», а после правки кода агент перезапускает его сам
+Enter sends	Enter отправляет
+With a keyboard connected. Settings, Enter key changes it	Когда подключена клавиатура. Меняется в «Настройки», «Клавиша Enter»
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Перезапуск сервера, когда он занят, «Стоп» с задержкой, вход в OpenCode, который не заканчивался, долгие команды, обрывавшиеся через две минуты, подсчёт «Хранилища» по несколько минут, вылет в графе памяти

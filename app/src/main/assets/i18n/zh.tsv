@@ -2262,3 +2262,26 @@ Send on physical keyboard	使用实体键盘发送
 Always send	始终发送
 Always new line	始终换行
 Shift+Enter adds a new line with a physical keyboard.	连接实体键盘时，Shift+Enter 换行。
+Couldn't compact the chat	无法压缩对话
+The request got too big. Shortening the chat and going on	请求过大，正在压缩对话并继续
+The server didn't answer, the reply may still be running	服务器没有响应，回复可能仍在进行
+restarted	已重启
+Save and restart	保存并重启
+The request got too big for this provider	请求对该提供商来说过大
+Long chats and many pictures do this. Compact the chat and it goes on from here.	长对话或图片过多时会这样。压缩对话后会从这里继续。
+Compact and go on	压缩并继续
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	密钥没有自动获取。在此页面创建后会自动识别，或手动粘贴。
+Creating a key for this phone…	正在为这部手机创建密钥…
+Paste a key	粘贴密钥
+Copy paths	复制路径
+Select	选择
+They go for good, they aren't moved to a bin.	将永久删除，不会移到回收站。
+Long chats go on by themselves	长对话自动继续
+When a provider says a request is too big, the chat is shortened and the task continues	当提供商提示请求过大时，对话会被压缩，任务继续进行
+Several files at once	一次处理多个文件
+Hold a file in Files, pick more, then delete or share them together	在“文件”中长按一个文件，再选其他，然后一起删除或分享
+Restart a bot	重启机器人
+One button in Integrations, and the agent restarts it itself after changing its code	在“集成”中一键重启，智能体修改代码后也会自行重启
+Enter sends	Enter 发送
+With a keyboard connected. Settings, Enter key changes it	连接键盘时生效。可在“设置”的“Enter 键”中更改
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	服务器忙碌时被重启、停止要等几秒、登录 OpenCode 一直无法完成、长命令两分钟后被中断、存储统计要几分钟、记忆图谱崩溃

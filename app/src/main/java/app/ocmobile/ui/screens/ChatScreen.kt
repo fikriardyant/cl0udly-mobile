@@ -522,7 +522,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
                                     MenuItem("Files", Ic.File) { showFiles = true },
                                     MenuItem("Fork", Ic.Branch, group = MORE) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
-                                    MenuItem("Compact context", Ic.Scroll, group = MORE) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
+                                    MenuItem("Compact context", Ic.Scroll, group = MORE) { Graph.scope.launch { hub.compact(id) } },
                                     // asked for by people: save what matters now, before leaving the chat, not only when the agent decides to
                                     if (!Graph.prefs.memoryEnabled || !Graph.prefs.memoryOn(id)) null else MenuItem("Save to memory", Ic.Sparkle) {
                                         scope.launch { runCatching { hub.send(ctx, id, app.ocmobile.data.I18n.t("Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there."), emptyList()) } }

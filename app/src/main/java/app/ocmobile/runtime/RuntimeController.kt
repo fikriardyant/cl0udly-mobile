@@ -200,6 +200,8 @@ class RuntimeController(
                     // the past-chats skill reads old chats through the server's own API
                     "OPENCODE_URL" to "http://127.0.0.1:${prefs.serverPort}",
                     "OPENCODE_DISABLE_AUTOUPDATE" to "true",
+                    // two minutes by default: on a phone unpacking an app or a build takes longer and was cut off midway
+                    "OPENCODE_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS" to "900000",
                 ),
             )
             val pb = ProcessBuilder(cmd).redirectErrorStream(true)
@@ -228,14 +230,22 @@ class RuntimeController(
                 // Watchdog: the process is alive but not answering (hung), so restart it instead of waiting forever.
                 val dog = launch {
                     var bad = 0
+                    var busySince = 0L
                     while (isActive && p.isAlive) {
+                        val cpu = cpuTicks()
                         delay(15_000)
                         val v = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }
                         val ok = v.isSuccess
                         // it came up after the start wait ran out: the app said "Starting…" forever over a working server (#35)
                         v.getOrNull()?.let { ver -> if (state.value !is RuntimeState.Running) { state.value = RuntimeState.Running(ver); prefs.opencodeVersion = ver; failures = 0 } }
-                        bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
+                        // not answering but computing: it is chewing on something big (compacting a long chat, a huge file),
+                        // and a restart would throw that away and start it over. Ten minutes of that is a hang after all
+                        val working = !ok && cpuTicks() - cpu > 100
+                        busySince = if (!working) 0L else if (busySince == 0L) System.currentTimeMillis() else busySince
+                        val patience = working && System.currentTimeMillis() - busySince < 600_000
+                        if (patience && bad == 0) logLine("Server is busy, waiting for it") // i18n-ignore
+                        bad = if (ok) 0 else if (patience) maxOf(bad, 1) else bad + 1
+                        if (bad >= 4) { logLine("Server stopped answering, restarting"); kill(p); break } // i18n-ignore
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -259,6 +269,24 @@ class RuntimeController(
         }
         state.value = RuntimeState.Stopped
     }
+
+    /**
+     * CPU time the server has used so far, in clock ticks (100 a second), 0 when it isn't found. Growing while the
+     * server doesn't answer means it is busy; standing still means it hangs.
+     */
+    fun cpuTicks(): Long {
+        val port = prefs.serverPort
+        return File("/proc").listFiles()?.sumOf { d ->
+            if (d.name.toIntOrNull() == null) return@sumOf 0L
+            val args = runCatching { File(d, "cmdline").readText().split('\u0000') }.getOrNull() ?: return@sumOf 0L
+            if ("serve" !in args || args.windowed(2).none { it[0] == "--port" && it[1] == port }) return@sumOf 0L
+            // after the name in brackets: state is field 3, utime and stime are 14 and 15
+            runCatching { File(d, "stat").readText().substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() } }.getOrDefault(0L)
+        } ?: 0L
+    }
+
+    /** It used the CPU over the next two seconds: busy, not hung. */
+    suspend fun isWorking(): Boolean = withContext(Dispatchers.IO) { val a = cpuTicks(); delay(2_000); cpuTicks() - a > 20 }
 
     /** Crashes in the last two minutes; several in a row on Android 12+ is usually Android killing proot's processes. */
     @Volatile var recentCrashes = 0
@@ -315,6 +343,7 @@ class RuntimeController(
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }
+            if (isWorking()) return@launch
             if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); kill(p) } // i18n-ignore
         }
     }

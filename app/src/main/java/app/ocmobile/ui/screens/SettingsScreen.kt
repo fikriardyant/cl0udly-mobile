@@ -166,7 +166,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
                 var enterModeOpen by remember { mutableStateOf(false) }
                 val enterModeName = mapOf(EnterKeyMode.Physical to "Send on physical keyboard", EnterKeyMode.Always to "Always send", EnterKeyMode.Never to "Always new line")
-                SettingsRow("Enter key", icon = Ic.Globe, trailing = { Txt(enterModeName.getValue(enterMode), size = 16.sp, color = c.textDim) }, chevron = true, onClick = { enterModeOpen = true })
+                SettingsRow("Enter key", icon = Ic.ArrowUp, trailing = { Txt(enterModeName.getValue(enterMode), size = 16.sp, color = c.textDim) }, chevron = true, onClick = { enterModeOpen = true })
                 if (enterModeOpen) app.ocmobile.ui.components.PickerFrame("Enter key", { enterModeOpen = false }, skipHalf = false) {
                     listOf(EnterKeyMode.Physical, EnterKeyMode.Always, EnterKeyMode.Never).forEach { mode ->
                         app.ocmobile.ui.components.PickRow(enterModeName.getValue(mode), { prefs.enterKeyModeValue = mode.prefValue(); enterModeOpen = false }, selected = mode == enterMode)

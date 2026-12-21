@@ -372,7 +372,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 plugged = now
             }
         }
-        ctx.registerReceiver(r, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        runCatching { ctx.registerReceiver(r, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) }
         onDispose { runCatching { ctx.unregisterReceiver(r) } }
     }
     // morning: the first launch of the day after 6 am, it stretches and hops

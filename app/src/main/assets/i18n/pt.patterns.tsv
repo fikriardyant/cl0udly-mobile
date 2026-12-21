@@ -207,3 +207,5 @@ Connected, (\d+) tools	Conectado, $1 ferramentas
 Saved (.+) to Download/OpenCode	$1 salvo em Download/OpenCode
 Already saved: (.+)	Já salvo: $1
 (\d+) models	$1 modelos
+(\d+) selected	$1 selecionados
+Delete (\d+) items\?	Excluir $1 itens?

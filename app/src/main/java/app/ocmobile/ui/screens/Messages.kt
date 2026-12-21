@@ -402,6 +402,8 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("Your key can't use this model", "The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.", retry = false, hide = true)
         name == "ProviderAuthError" || m.contains("unauthorized") || m.contains("api key") || m.contains("didn't accept the sign-in") || m.contains("401") ->
             Trouble("The model's service didn't accept the sign-in", "Sign in again, or pick a model that needs no account.", retry = false, signIn = true)
+        Graph.chats.isTooBig(message) && m.contains("json") ->
+            Trouble("The request got too big for this provider", "Long chats and many pictures do this. Compact the chat and it goes on from here.", compact = true)
         m.contains("context") && (m.contains("length") || m.contains("too long") || m.contains("maximum") || m.contains("window")) ->
             Trouble("This chat got too long for the model", "Compact it to free up room, or switch to a model with a bigger memory.", retry = false, compact = true)
         m.contains("function.name") || m.contains("expected '") || m.contains("tool call") || m.contains("invalid json") ->
@@ -450,9 +452,7 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, provide
         Ic.Warning, t.title, t.hint, app.ocmobile.ui.components.Tone.Bad, details = message,
         actions = {
             if (t.retry) app.ocmobile.ui.components.NoticeButton("Try again", { again() }, primary = true)
-            if (t.compact) app.ocmobile.ui.components.NoticeButton("Compact chat", {
-                Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
-            }, primary = true)
+            if (t.compact) app.ocmobile.ui.components.NoticeButton("Compact and go on", { Graph.scope.launch { Graph.chats.compact(sessionId, goOn = true) } }, primary = true)
             if (t.signIn) app.ocmobile.ui.components.NoticeButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, primary = true)
             if (t.hide && provider != null && model != null) app.ocmobile.ui.components.NoticeButton("Hide this model", {
                 Graph.prefs.setModelHidden(provider, model, true)

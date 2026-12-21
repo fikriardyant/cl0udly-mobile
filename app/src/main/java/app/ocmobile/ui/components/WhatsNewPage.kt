@@ -50,6 +50,13 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.4 beta-3" to listOf(
+                Feature(Ic.Scroll, "Long chats go on by themselves", "When a provider says a request is too big, the chat is shortened and the task continues"),
+                Feature(Ic.Folder, "Several files at once", "Hold a file in Files, pick more, then delete or share them together"),
+                Feature(Ic.Refresh, "Restart a bot", "One button in Integrations, and the agent restarts it itself after changing its code"),
+                Feature(Ic.ArrowUp, "Enter sends", "With a keyboard connected. Settings, Enter key changes it"),
+                Feature(Ic.Check, "Fixed", "The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph"),
+            ),
             "0.0.4 beta-2" to listOf(
                 Feature(Ic.Globe, "Your own language", "Didn't find yours? In Settings, Language the agent translates the app in a chat"),
                 Feature(Ic.Wrench, "Problems fixed in a chat", "Tell the agent what's wrong: it fixes the server's setup itself or writes the report for you"),

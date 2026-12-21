@@ -2262,3 +2262,26 @@ Send on physical keyboard	Enviar no teclado físico
 Always send	Enviar sempre
 Always new line	Nova linha sempre
 Shift+Enter adds a new line with a physical keyboard.	Shift+Enter adiciona uma nova linha no teclado físico.
+Couldn't compact the chat	Não foi possível compactar o chat
+The request got too big. Shortening the chat and going on	A solicitação ficou grande demais. Encurtando o chat e continuando
+The server didn't answer, the reply may still be running	O servidor não respondeu, a resposta pode ainda estar em andamento
+restarted	reiniciado
+Save and restart	Salvar e reiniciar
+The request got too big for this provider	A solicitação ficou grande demais para este provedor
+Long chats and many pictures do this. Compact the chat and it goes on from here.	Acontece com chats longos e muitas imagens. Compacte o chat e ele continua daqui.
+Compact and go on	Compactar e continuar
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	A chave não veio sozinha. Crie uma nesta página e ela será detectada, ou cole você mesmo.
+Creating a key for this phone…	Criando uma chave para este celular…
+Paste a key	Colar uma chave
+Copy paths	Copiar caminhos
+Select	Selecionar
+They go for good, they aren't moved to a bin.	Eles são excluídos de vez, não vão para uma lixeira.
+Long chats go on by themselves	Chats longos continuam sozinhos
+When a provider says a request is too big, the chat is shortened and the task continues	Quando o provedor diz que a solicitação é grande demais, o chat é encurtado e a tarefa continua
+Several files at once	Vários arquivos de uma vez
+Hold a file in Files, pick more, then delete or share them together	Segure um arquivo em Arquivos, escolha outros e exclua ou compartilhe todos juntos
+Restart a bot	Reiniciar um bot
+One button in Integrations, and the agent restarts it itself after changing its code	Um botão em Integrações, e o agente o reinicia sozinho depois de mudar o código
+Enter sends	Enter envia
+With a keyboard connected. Settings, Enter key changes it	Com um teclado conectado. Mude em Configurações, Tecla Enter
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	O servidor reiniciando enquanto estava ocupado, Parar que levava segundos, login no OpenCode que nunca terminava, comandos longos cortados após dois minutos, Armazenamento contando por minutos, uma falha no grafo da memória

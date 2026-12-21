@@ -46,7 +46,9 @@ object BugReport {
     fun recordCrashes(app: android.app.Application) {
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            runCatching {
+            // the phone's own system went down and took every app with it: nothing here to report (#38)
+            val system = generateSequence(e) { it.cause }.any { it is android.os.DeadSystemException }
+            if (!system) runCatching {
                 val trace = android.util.Log.getStackTraceString(e).lines().filter { it.isNotBlank() }.take(24)
                 java.io.File(app.filesDir, "last-crash.txt").writeText(
                     "${java.time.LocalDateTime.now().withNano(0)}, ${BuildConfig.VERSION_NAME}, thread ${t.name}\n" + trace.joinToString("\n"),

@@ -199,7 +199,7 @@ object LiveNotify {
             val pr = goAsync()
             Graph.scope.launch {
                 try {
-                    if (kind == "stop") { runCatching { Graph.api.abort(sid, dir) }; done(sid) }
+                    if (kind == "stop") { runCatching { Graph.chats.stop(sid) }; done(sid) }
                     else {
                         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == rid }
                         runCatching { Graph.api.replyPermission(rid, dir, kind) }
