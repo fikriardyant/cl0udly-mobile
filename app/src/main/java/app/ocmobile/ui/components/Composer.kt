@@ -42,7 +42,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.input.ImeAction
+import app.ocmobile.ui.EnterKeyMode
+import app.ocmobile.ui.enterKeyModeFromPref
+import app.ocmobile.ui.enterShouldSend
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -228,6 +241,51 @@ fun ComposerHost(
     val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, delayMillis = if (open && !longDraft) MORPH_DELAY else 0, easing = MORPH_EASE), label = "inputMorph")
     val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
 
+    // Enter sends on a physical keyboard by default (Settings → Enter key). Enter never stops a running task.
+    val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
+    // The "/" popup's visibility: SlashMenu shows AnimatedVisibility(open) with open = state.slashToken != null.
+    val skillsPopupOpen = state.slashToken != null
+    // Same stopping test the send buttons use (busy with nothing typed); classic adds a voice check that implies not busy.
+    val enterStopping = busy && !state.canSend
+    val imeView = androidx.compose.ui.platform.LocalView.current
+    fun dropStaleComposition() {
+        // Sending while the keyboard still has a word under composition leaves the IME composing text that is
+        // about to be cleared: it then eats the following Enter to "confirm" it and Enter-to-send dies until the
+        // app restarts. Reset the input connection first, then let onSend empty the field.
+        if (state.input.composition != null) runCatching {
+            imeView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).restartInput(imeView)
+        }
+    }
+    val enterSend: () -> Unit = {
+        if (!enterStopping && state.canSend) { dropStaleComposition(); app.ocmobile.data.Haptics.send(); onSend() }
+    }
+    val enterKeyModifier = Modifier.onPreviewKeyEvent { event ->
+        val ne = event.nativeKeyEvent
+        // Ask the event itself whether a real keyboard sent it: the Configuration flags go stale on tablets whose
+        // keyboard is folded and unfolded (or reported as UNDEFINED), which made Enter stop sending until a relaunch.
+        val software = (ne.flags and android.view.KeyEvent.FLAG_SOFT_KEYBOARD) != 0 || ne.deviceId == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD
+        // Read the setting here, not the value captured when this composable last ran: picking a mode in Settings
+        // must change what the very next Enter does, without restarting the app.
+        val mode = enterKeyModeFromPref(Graph.prefs.enterKeyModeValue)
+        if (event.type == KeyEventType.KeyDown &&
+            (event.key == Key.Enter || event.key == Key.NumPadEnter) &&
+            enterShouldSend(mode, !software, event.isShiftPressed)) {
+            if (ne.repeatCount == 0 && !skillsPopupOpen) enterSend()
+            true
+        } else false
+    }
+    val kbOptions = if (enterMode == EnterKeyMode.Always) KeyboardOptions(imeAction = ImeAction.Send) else KeyboardOptions.Default
+    val kbActions = if (enterMode == EnterKeyMode.Always) KeyboardActions(onSend = {
+        // the IME's enter button outlives a setting change: still send only while the choice is "always"
+        if (enterKeyModeFromPref(Graph.prefs.enterKeyModeValue) == EnterKeyMode.Always) enterSend()
+    }) else KeyboardActions.Default
+    // a new choice changes the keyboard's own enter button: refresh the input connection instead of waiting for a relaunch
+    androidx.compose.runtime.LaunchedEffect(enterMode) {
+        if (focused) runCatching {
+            imeView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).restartInput(imeView)
+        }
+    }
+
     Column(modifier) {
     SlashMenu(state, nav)
     // skills and commands in the text in the accent color (dim blue in cl0udly)
@@ -294,7 +352,8 @@ fun ComposerHost(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                             textStyle = TextStyle(color = c.text, fontSize = CLOUD_TEXT, fontFamily = Oc.body),
                             cursorBrush = SolidColor(c.text), maxLines = 6,
-                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
+                            keyboardOptions = kbOptions, keyboardActions = kbActions,
+                            modifier = enterKeyModifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
                                 // a tap on a field that kept its focus with the keyboard down brings the keyboard back
                                 .pointerInput(Unit) {
                                     awaitEachGesture {
@@ -316,7 +375,9 @@ fun ComposerHost(
                 BasicTextField(
                     value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                     textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
+                    cursorBrush = SolidColor(c.text), maxLines = 6,
+                    keyboardOptions = kbOptions, keyboardActions = kbActions,
+                    modifier = enterKeyModifier.fillMaxWidth(),
                 )
             }
             HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text)
@@ -343,7 +404,8 @@ fun ComposerHost(
                 value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                 textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
-                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = kbOptions, keyboardActions = kbActions,
+                modifier = enterKeyModifier.fillMaxWidth(),
             )
             }
         }

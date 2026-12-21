@@ -2257,3 +2257,8 @@ The agent asks before it reads your clipboard or opens a link	Agen bertanya dulu
 Fixed	Diperbaiki
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Bacaan suara yang tidak berhenti, notifikasi yang tertinggal, langkah rencana, kartu pembantu yang tidak bisa disembunyikan, server yang terus mulai ulang di beberapa ponsel, tingkat penalaran yang kembali ke awal, petunjuk model saat penyedia sudah terhubung
+Enter key	Tombol Enter
+Send on physical keyboard	Kirim dengan keyboard fisik
+Always send	Selalu kirim
+Always new line	Selalu baris baru
+Enter sends the message. Shift+Enter adds a new line with a physical keyboard.	Enter mengirim pesan. Shift+Enter menambahkan baris baru dengan keyboard fisik.
