@@ -21,7 +21,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,7 +55,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -69,7 +67,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -129,16 +126,6 @@ private const val DRAWER_SHRINK = 0.08f
 /** A screen sliding over another in cl0udly. */
 private const val PUSH_MS = 170
 private const val DRAWER_CORNER = 28f
-
-/** Tablets and phones on their side show the chat list beside the screen; phones held upright use the side menu. */
-internal fun isWideLayout(widthDp: Int, heightDp: Int): Boolean =
-    widthDp >= 840 || (widthDp >= 600 && widthDp > heightDp)
-
-/** Screens stay at 720 dp beside the side list; they take the full width when the side list is hidden. */
-internal fun frameContentMaxWidth(available: Dp, paneFraction: Float): Dp {
-    val f = paneFraction.coerceIn(0f, 1f)
-    return available * (1f - f) + minOf(720.dp, available) * f
-}
 
 /**
  * How far the modal drawer is out, 0..1. On a wide window the side list is permanent and the modal drawer is
@@ -264,9 +251,8 @@ private fun Shell(rt: RuntimeState) {
     // tablets and phones on their side (issue #27): the chat list stays on the left beside the open chat, the menu
     // button hides and shows it; on a phone held upright the side menu slides out over the screen as before
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
-    val wide = isWideLayout(cfg.screenWidthDp, cfg.screenHeightDp)
+    val wide = cfg.screenWidthDp >= 840 || (cfg.screenWidthDp >= 600 && cfg.screenWidthDp > cfg.screenHeightDp)
     var sideOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
-    val paneFraction by animateFloatAsState(if (wide && sideOpen) 1f else 0f, tween(Mo.DRAWER, easing = Mo.Out), label = "paneFraction")
     val wideNow by androidx.compose.runtime.rememberUpdatedState(wide)
     val open = remember { { if (wideNow) sideOpen = !sideOpen else scope.launch { drawer.slideOpen() }; Unit } }
     // turned upright again with the menu out: it doesn't stay hanging over the screen
@@ -347,8 +333,8 @@ private fun Shell(rt: RuntimeState) {
     // the permanent list: the same side menu, standing beside the screen; picking a chat leaves it where it is
     androidx.compose.animation.AnimatedVisibility(
         wide && sideOpen,
-        enter = androidx.compose.animation.expandHorizontally(tween(Mo.DRAWER, easing = Mo.Out)) + fadeIn(tween(Mo.DRAWER, easing = Mo.Out)),
-        exit = androidx.compose.animation.shrinkHorizontally(tween(Mo.DRAWER, easing = Mo.Out)) + fadeOut(tween(Mo.DRAWER, easing = Mo.Out)),
+        enter = androidx.compose.animation.expandHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) + fadeIn(tween(Mo.SMALL, easing = Mo.Out)),
+        exit = androidx.compose.animation.shrinkHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out)),
     ) {
         Row(Modifier.fillMaxHeight()) {
             Box(Modifier.width(SIDE_WIDTH).fillMaxHeight().background(c.bg)) { DrawerContent(nav, shown = true) { } }
@@ -463,7 +449,7 @@ private fun Shell(rt: RuntimeState) {
                       Modifier.fillMaxSize()
                           .graphicsLayer { translationX = -screenW * 0.25f * (1f - k) }
                           .drawWithContent { drawContent(); drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f * (1f - k))) },
-                  ) { ScreenFrame(prev, settled = true, paneFraction = paneFraction) { RouteContent(prev, nav, open) } }
+                  ) { ScreenFrame(prev, settled = true) { RouteContent(prev, nav, open) } }
               }
               val almost = app.ocmobile.ui.theme.Oc.almost
               val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
@@ -510,7 +496,7 @@ private fun Shell(rt: RuntimeState) {
                   Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (almost) dim * 0.4f else dim)) }) {
                       // back (a tap or the gesture) returns to a screen that was already there: no rising in
                       val settled = remember { nav.direction < 0 || nav.direction == 3 }
-                      ScreenFrame(r, settled, paneFraction) { RouteContent(r, nav, open) }
+                      ScreenFrame(r, settled) { RouteContent(r, nav, open) }
                   }
               }
               if (swipeable) Box(
@@ -556,12 +542,12 @@ private fun Shell(rt: RuntimeState) {
     app.ocmobile.ui.components.FileViewerHost()
 }
 
+/** A screen on its background, no wider than 720 dp on tablets and in landscape (phones are unchanged). */
 /** Screens where a swipe from the left pulls out the side menu. */
 private fun drawerSwipe(r: Route) = r == Route.Home || r == Route.NewCode || r is Route.Chat
 
-/** A screen on its background, no wider than 720 dp beside the side list; full width when it is hidden. */
 @Composable
-private fun ScreenFrame(key: Route, settled: Boolean = false, paneFraction: Float = 0f, content: @Composable () -> Unit) {
+private fun ScreenFrame(key: Route, settled: Boolean = false, content: @Composable () -> Unit) {
     // kept per screen like its scroll: coming back to a scrolled list with the big title open again cut the list
     val tc = remember { app.ocmobile.ui.components.TitleCollapse().also { it.px = app.ocmobile.ui.components.TitleCollapse.kept[key.toString()] ?: 0f } }
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -572,13 +558,11 @@ private fun ScreenFrame(key: Route, settled: Boolean = false, paneFraction: Floa
         }
     }
     Box(Modifier.fillMaxSize().background(Oc.c.bg).nestedScroll(tc.conn), contentAlignment = Alignment.TopCenter) {
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            androidx.compose.runtime.CompositionLocalProvider(
-                app.ocmobile.ui.components.LocalTitleCollapse provides tc,
-                app.ocmobile.ui.components.LocalSettled provides settled,
-            ) {
-                Box(Modifier.widthIn(max = frameContentMaxWidth(maxWidth, paneFraction)).fillMaxSize()) { content() }
-            }
+        androidx.compose.runtime.CompositionLocalProvider(
+            app.ocmobile.ui.components.LocalTitleCollapse provides tc,
+            app.ocmobile.ui.components.LocalSettled provides settled,
+        ) {
+            Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { content() }
         }
     }
 }
