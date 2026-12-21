@@ -2261,4 +2261,4 @@ Enter key	Enter 键
 Send on physical keyboard	使用实体键盘发送
 Always send	始终发送
 Always new line	始终换行
-Enter sends the message. Shift+Enter adds a new line with a physical keyboard.	Enter 发送消息。连接实体键盘时，Shift+Enter 换行。
+Shift+Enter adds a new line with a physical keyboard.	连接实体键盘时，Shift+Enter 换行。

@@ -51,11 +51,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.input.ImeAction
-import app.ocmobile.ui.EnterKeyMode
-import app.ocmobile.ui.enterKeyModeFromPref
-import app.ocmobile.ui.enterShouldSend
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -90,8 +86,11 @@ import androidx.core.content.FileProvider
 import app.ocmobile.Graph
 import app.ocmobile.data.Attachment
 import app.ocmobile.data.Attachments
+import app.ocmobile.ui.EnterKeyMode
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
+import app.ocmobile.ui.enterKeyModeFromPref
+import app.ocmobile.ui.enterShouldSend
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import coil3.compose.AsyncImage
@@ -243,10 +242,6 @@ fun ComposerHost(
 
     // Enter sends on a physical keyboard by default (Settings → Enter key). Enter never stops a running task.
     val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
-    // The "/" popup's visibility: SlashMenu shows AnimatedVisibility(open) with open = state.slashToken != null.
-    val skillsPopupOpen = state.slashToken != null
-    // Same stopping test the send buttons use (busy with nothing typed); classic adds a voice check that implies not busy.
-    val enterStopping = busy && !state.canSend
     val imeView = androidx.compose.ui.platform.LocalView.current
     fun dropStaleComposition() {
         // Sending while the keyboard still has a word under composition leaves the IME composing text that is
@@ -257,7 +252,9 @@ fun ComposerHost(
         }
     }
     val enterSend: () -> Unit = {
-        if (!enterStopping && state.canSend) { dropStaleComposition(); app.ocmobile.data.Haptics.send(); onSend() }
+        // Busy with nothing typed is the stop button: Enter only sends a ready message, never stops a running task.
+        // The "/" popup owns Enter while it is open (SlashMenu shows while state.slashToken != null): do not send the raw word.
+        if (state.canSend && state.slashToken == null) { dropStaleComposition(); app.ocmobile.data.Haptics.send(); onSend() }
     }
     val enterKeyModifier = Modifier.onPreviewKeyEvent { event ->
         val ne = event.nativeKeyEvent
@@ -270,7 +267,7 @@ fun ComposerHost(
         if (event.type == KeyEventType.KeyDown &&
             (event.key == Key.Enter || event.key == Key.NumPadEnter) &&
             enterShouldSend(mode, !software, event.isShiftPressed)) {
-            if (ne.repeatCount == 0 && !skillsPopupOpen) enterSend()
+            if (ne.repeatCount == 0) enterSend()
             true
         } else false
     }
@@ -377,7 +374,7 @@ fun ComposerHost(
                     textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                     cursorBrush = SolidColor(c.text), maxLines = 6,
                     keyboardOptions = kbOptions, keyboardActions = kbActions,
-                    modifier = enterKeyModifier.fillMaxWidth(),
+                    modifier = enterKeyModifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
                 )
             }
             HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text)
@@ -405,7 +402,7 @@ fun ComposerHost(
                 textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
                 keyboardOptions = kbOptions, keyboardActions = kbActions,
-                modifier = enterKeyModifier.fillMaxWidth(),
+                modifier = enterKeyModifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             )
             }
         }
