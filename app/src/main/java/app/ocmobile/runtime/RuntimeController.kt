@@ -231,6 +231,7 @@ class RuntimeController(
                 val dog = launch {
                     var bad = 0
                     var busySince = 0L
+                    val since = System.currentTimeMillis()
                     while (isActive && p.isAlive) {
                         val cpu = cpuTicks()
                         delay(15_000)
@@ -245,7 +246,10 @@ class RuntimeController(
                         val patience = working && System.currentTimeMillis() - busySince < 600_000
                         if (patience && bad == 0) logLine("Server is busy, waiting for it") // i18n-ignore
                         bad = if (ok) 0 else if (patience) maxOf(bad, 1) else bad + 1
-                        if (bad >= 4) { logLine("Server stopped answering, restarting"); kill(p); break } // i18n-ignore
+                        // never answered since this start: a weak phone can take minutes over its first request (reading from
+                        // storage, little CPU), and killing it there started the same wait over and over (#43)
+                        val loading = state.value !is RuntimeState.Running && System.currentTimeMillis() - since < 360_000
+                        if (bad >= 4 && !loading) { logLine("Server stopped answering, restarting"); kill(p); break } // i18n-ignore
                     }
                 }
                 runInterruptible { p.waitFor() }
