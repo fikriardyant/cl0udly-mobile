@@ -51,6 +51,8 @@ object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
             "0.0.4 beta-3" to listOf(
+                Feature(Ic.Sliders, "Ask for a setting", "\"Make the text bigger\", \"turn on the dark theme\": cl0udly changes its own settings, and the switch is right in the chat"),
+                Feature(Ic.Code, "Watch it write", "A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen"),
                 Feature(Ic.Search, "Find in chat", "Search inside the open chat and step between the places. It's in ⋯"),
                 Feature(Ic.Share, "A chat as a file", "The whole chat in Markdown, to keep or to send"),
                 Feature(Ic.Sparkle, "Softer to the touch", "Switches, choices and dialogs move and feel better, and About is new"),

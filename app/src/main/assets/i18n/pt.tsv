@@ -2332,3 +2332,7 @@ created a file	criou um arquivo
 Writing a file	Escrevendo um arquivo
 Editing a file	Editando um arquivo
 Don't wrap lines	Não quebrar linhas
+Ask for a setting	Peça uma configuração
+"Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	"Aumente o texto", "ative o tema escuro": o cl0udly muda as próprias configurações, e o botão aparece no próprio chat
+Watch it write	Veja como ele escreve
+A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	O arquivo aparece linha por linha enquanto o agente escreve. O código tem cores claras, e as tabelas cabem na tela

@@ -2332,3 +2332,7 @@ created a file	创建了文件
 Writing a file	正在写文件
 Editing a file	正在编辑文件
 Don't wrap lines	不自动换行
+Ask for a setting	开口就能改设置
+"Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	“把字调大”“打开深色主题”：cl0udly 会自己修改设置，开关直接显示在聊天里
+Watch it write	看着它写
+A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	智能体写文件时，内容会一行一行出现。代码配色清晰，表格也能完整显示
