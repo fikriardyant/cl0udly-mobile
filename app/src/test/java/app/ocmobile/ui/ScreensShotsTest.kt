@@ -220,6 +220,20 @@ class ScreensShotsTest {
     @Test @Config(qualifiers = "ru-w411dp-h2600dp-xxhdpi") fun stepsOpenLight() = shot("steps-open-light", "light", { steps() }, then = { openSteps("Думал 8", "frontend-design", "price.py", "Собирает", "Проверяет", "Создал", "menu.css", "Уведомление") }) { ChatScreen("ses_1", Nav(), {}) }
     @Test @Config(qualifiers = "ru-w411dp-h1000dp-xxhdpi") fun stepsLive() = shot("steps-live", before = { steps(live = true) }, then = { openSteps("Думает") }) { ChatScreen("ses_1", Nav(), {}) }
 
+    /** At work with a plan and a site already written: the plan is one line, nothing else stands over the chat. */
+    private fun atWork() {
+        steps(live = true)
+        val c = Graph.chats.chat("ses_1"); val m = c.messages.last(); m.parts.removeAt(m.parts.lastIndex)
+        val list = listOf("Собрать разметку и тексты страницы" to "completed", "Сверстать тёмный пульт и адаптив" to "completed", "Оживить диагностику и протокол на JS" to "in_progress", "Проверить код и открыть превью" to "pending")
+        fun add(s: String) = m.parts.add(Part(OcJson.parseToJsonElement(s) as JsonObject))
+        add("""{"id":"x1","type":"text","text":"Разметка и стили на месте, дописываю логику диагностики."}""")
+        add("""{"id":"x2","type":"tool","tool":"todowrite","callID":"x2","state":{"status":"completed","input":{"todos":[${list.joinToString(",") { (a, b) -> """{"content":"$a","status":"$b"}""" }}]}}}""")
+        add("""{"id":"x3","type":"tool","tool":"write","callID":"x3","state":{"status":"pending","input":{}}}""")
+        c.todos = list.map { (a, b) -> app.ocmobile.data.Todo(a, b, "high") }
+    }
+    @Test fun atWorkDark() = shot("at-work-dark", before = ::atWork) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun atWorkOpen() = shot("at-work-open", "light", ::atWork, then = { compose.onNodeWithText("Оживить диагностику и протокол на JS").performClick(); compose.mainClock.advanceTimeBy(800) }) { ChatScreen("ses_1", Nav(), {}) }
+
     /** Every family of languages in its colours, a long block while it is typed, a wide table, a diff. */
     @Composable private fun Codes() = Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         app.ocmobile.ui.components.CodeBlock("<!-- меню -->\n<section class=\"menu\" id=\"top\">\n  <h1>Кофе</h1>\n  <script>\n    const n = document.querySelector('.menu');\n    n.addEventListener('click', () => open(1200));\n  </script>\n</section>", "html")

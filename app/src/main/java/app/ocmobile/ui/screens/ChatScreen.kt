@@ -630,7 +630,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 }
             }
             app.ocmobile.ui.components.InterruptedCard(id)
-            if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
+            // while it works the chat itself is what is watched: the way to the site comes when it is done
+            if (myQuestion == null && myPerm == null && !busy) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.HelperClouds(id)
             // folder · branch of a code chat, a tap opens Git (Settings → Layout)
             val dir = chat.directory
@@ -667,7 +668,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 }
             }
             // the model in use, on average: to see which provider answers faster
-            if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
+            if (myQuestion == null && myPerm == null && !busy && Graph.prefs.speedShow)
                 app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->
                     val tps = app.ocmobile.data.Speed.tps(a[1])
                     // it stands over the chat's own text: only at the end of the chat is the place under it free

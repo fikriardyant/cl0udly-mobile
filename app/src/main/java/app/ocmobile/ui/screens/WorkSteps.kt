@@ -113,7 +113,8 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
             }) { t -> Text(t, color = c.text.copy(alpha = 0.72f), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             Spacer(Modifier.width(6.dp))
             Ico(Ic.ChevronRight, tint = c.text.copy(alpha = 0.72f), size = 18.dp, modifier = Modifier.graphicsLayer { rotationZ = rot })
-            if (running) { Spacer(Modifier.width(8.dp)); Spinner(12.dp, color = c.textDim, stroke = 1.5.dp) }
+            // a file being written has its own card under this line: one sign of work is enough
+            if (running && writing == null) { Spacer(Modifier.width(8.dp)); Spinner(12.dp, color = c.textDim, stroke = 1.5.dp) }
         } }
         // folded, the steps stay folded: nothing opens and shuts by itself any more (asked in the chat). While it
         // works, one quiet line under the summary says what it is doing right now; a tap on the summary opens it all
@@ -228,6 +229,7 @@ private fun stepLabel(p: Part, live: Boolean): androidx.compose.ui.text.Annotate
             name == "write" && live && fileOf(p) == null -> append(app.ocmobile.data.I18n.t("Writing a file"))
             name == "write" -> { append(app.ocmobile.data.I18n.t(if (live) "Writing " else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote " else "Created ")); file(fileOf(p).orEmpty())
                 input?.str("content")?.lines()?.size?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$it") } } }
+            name == "todowrite" -> planOf(p).let { l -> append(app.ocmobile.data.I18n.t("Plan ${l.count { it.second == "completed" }}/${l.size}")) }
             name == "read" -> { append(app.ocmobile.data.I18n.t("Read ")); file(fileOf(p).orEmpty()) }
             name in setOf("grep", "glob", "list", "codesearch") -> { append(app.ocmobile.data.I18n.t("Searched ")); file(toolSummary(input)) }
             name.startsWith("web") -> { append(app.ocmobile.data.I18n.t("Opened ")); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
@@ -241,6 +243,11 @@ private fun stepLabel(p: Part, live: Boolean): androidx.compose.ui.text.Annotate
             }
         }
     }
+}
+
+/** The plan a call wrote: each step and where it stands. */
+private fun planOf(p: Part): List<Pair<String, String>> = p.raw.obj("state")?.obj("input")?.arr("todos").orEmpty().mapNotNull { t ->
+    (t as? JsonObject)?.let { (it.str("content") ?: "") to (it.str("status") ?: "pending") }?.takeIf { it.second != "cancelled" }
 }
 
 /** How long a step took, in seconds. */
@@ -291,6 +298,14 @@ private fun StepRow(p: Part, first: Boolean, last: Boolean, running: Boolean, on
             Box(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp)) {
                 when {
                     p.type == "reasoning" -> Thoughts(p.text.trim(), live)
+                    name == "todowrite" -> Column(Modifier.padding(start = 34.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        planOf(p).forEach { (what, how) ->
+                            Row {
+                                Box(Modifier.padding(top = 1.dp)) { app.ocmobile.ui.components.StepMark(how) }; Spacer(Modifier.width(10.dp))
+                                Txt(what, size = 14.sp, lineHeight = 20.sp, color = if (how == "completed") c.textDim else c.text, raw = true)
+                            }
+                        }
+                    }
                     name == "bash" -> CommandView(p, live)
                     status == "error" -> OutputBox(st?.str("error").orEmpty(), bad = true)
                     name in EDITS -> st?.obj("metadata")?.str("diff")?.takeIf { it.isNotBlank() }?.let { app.ocmobile.ui.components.DiffView(it, fileOf(p)) } ?: OutputBox(st?.str("output").orEmpty())

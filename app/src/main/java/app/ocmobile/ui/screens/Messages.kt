@@ -504,10 +504,10 @@ private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
     Box(Modifier.graphicsLayer { alpha = a.value }) { content() }
 }
 
-/** A step is a thought or a tool call (except questions and todo lists: those are shown separately). */
+/** A step is a thought or a tool call (except questions: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
-    "tool" -> p.raw.str("tool") !in setOf("question", "todowrite", "todoread", "remember") && !app.ocmobile.ui.components.isAppRow(p)
+    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p)
     else -> false
 }
 
@@ -532,6 +532,8 @@ private fun segment(parts: List<Part>): List<List<Part>> {
         }
         // the empty thoughts some models put between two calls don't part them
         if (p.type == "reasoning" && p.text.isBlank()) continue
+        // looking at the plan, or writing an empty one, is nothing to show
+        if (p.type == "tool" && (p.raw.str("tool") == "todoread" || p.raw.str("tool") == "todowrite" && p.raw.obj("state")?.obj("input")?.arr("todos").isNullOrEmpty())) continue
         rows = null
         if (isStep(p)) cur.add(p)
         else {
@@ -544,7 +546,7 @@ private fun segment(parts: List<Part>): List<List<Part>> {
 }
 
 internal fun stepsSummary(parts: List<Part>): String {
-    var thought = false; var prefsSeen = false; var skills = 0; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
+    var thought = false; var prefsSeen = false; var skills = 0; var planned = false; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
     // count distinct files: two edits of one file are "edited a file"
     val reads = HashSet<String>(); val edits = HashSet<String>(); val made = HashSet<String>()
     parts.forEach { p ->
@@ -555,6 +557,7 @@ internal fun stepsSummary(parts: List<Part>): String {
             t == "bash" -> cmd++
             t == "task" -> team++
             t == "skill" -> skills++
+            t == "todowrite" -> planned = true
             t == "read" -> reads += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t == "write" && p.raw.obj("state")?.obj("metadata")?.str("exists") != "true" -> made += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t in setOf("edit", "write", "patch", "multiedit", "apply_patch") -> edits += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
@@ -575,6 +578,7 @@ internal fun stepsSummary(parts: List<Part>): String {
         if ((edits - made).isNotEmpty()) (edits - made).let { edits -> add(if (edits.size == 1) "edited a file" else "edited ${edits.size} files") }
         if (search > 0) add(if (search == 1) "searched once" else "searched $search times")
         if (web > 0) add(if (web == 1) "browsed a page" else "browsed $web pages")
+        if (planned) add("updated the plan")
         if (prefsSeen) add("looked at the settings")
         if (other > 0) add(if (other == 1) "used a tool" else "used $other tools")
         if (failed > 0) add("$failed failed")
