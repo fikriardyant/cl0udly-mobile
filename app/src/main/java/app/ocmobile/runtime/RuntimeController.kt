@@ -91,7 +91,7 @@ class RuntimeController(
      * OpenCode broke (a damaged binary, an update cut off): download it again over the old one. Only the program
      * is replaced; Ubuntu and everything under /root (chats, projects, sign-ins, memory) stay as they are.
      */
-    suspend fun reinstallOpencode() = withContext(Dispatchers.IO) {
+    suspend fun reinstallOpencode() = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
         if (installing || !paths.localSupported) return@withContext
         stopServer()
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
@@ -101,7 +101,8 @@ class RuntimeController(
     }
 
     /** Stops the server, deletes the undo history (gigabytes after long tasks), starts it again. Chats stay. */
-    suspend fun clearUndoHistory() = withContext(Dispatchers.IO) {
+    // to the end even if the screen that asked for it closes: cut off in the middle, the server stayed stopped
+    suspend fun clearUndoHistory() = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
         val was = serverAlive
         stopServer()
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
@@ -414,7 +415,7 @@ class RuntimeController(
     suspend fun installDevTools(compilers: Boolean = false, onLine: (String) -> Unit): Int {
         Storage.slimApt(paths)
         val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3" // i18n-ignore
-        val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
+        val script = "dpkg --configure -a; rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine).also {
             Toolbox.forget()
             if (it == 0) { if (compilers) prefs.compilersUpdated = System.currentTimeMillis() else prefs.devToolsUpdated = System.currentTimeMillis() }

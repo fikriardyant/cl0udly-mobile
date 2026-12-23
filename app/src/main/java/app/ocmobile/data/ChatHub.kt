@@ -169,9 +169,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         send(ctx, id, I18n.t("The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped."), emptyList())
     }
 
-    /** Was busy before the stop and is idle now: if the last reply is unfinished or cut off, it was interrupted. */
-    private suspend fun findInterrupted(nowBusy: Set<String>) {
-        val was = prefs.busyIds.split(',').filter { it.isNotBlank() }.toSet()
+    /** [was] busy before the stop and is idle now: if the last reply is unfinished or cut off, it was interrupted. */
+    private suspend fun findInterrupted(was: Set<String>, nowBusy: Set<String>) {
         val found = was.filter { it !in nowBusy && it in all.value && !isIncognito(it) }.filter { id ->
             val last = runCatching { api.messages(id, session(id)?.directory, 4) }.getOrNull()?.lastOrNull { !it.info.isUser }?.info
             last == null || last.time.completed == null || last.error != null
@@ -248,6 +247,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     }
 
     suspend fun refreshSessions() {
+        val device = Graph.devices.activeId.value
+        // read before anything is asked: a message sent while the list loads writes its own chat over this
+        val wasBusy = prefs.busyIds.split(',').filter { it.isNotBlank() }.toSet()
         try {
             // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
             // (each repo is a project of its own), so every project is also asked by its folder
@@ -258,6 +260,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val list = (api.listSessions(limit = 500, roots = true) + api.listSessions(limit = 300) +
                 repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 500, roots = true) + api.listSessions(directory = d, limit = 100) }.getOrDefault(emptyList()) })
                 .distinctBy { it.id }
+            // switched to another computer meanwhile: this is the old one's list
+            if (Graph.devices.activeId.value != device) return
             all.value = list.associateBy { it.id }
             publish()
             loaded.value = true
@@ -266,18 +270,24 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val perms = ArrayList<PermissionReq>()
             val qs = ArrayList<QuestionReq>()
             val st = HashMap<String, String>()
+            val permsBefore = permissions.value.associateBy { it.id }; val qsBefore = questions.value.associateBy { it.id }; val stBefore = statuses.value
             for (d in dirs) {
-                runCatching { perms += api.permissions(d) }
-                runCatching { qs += api.questions(d) }
-                runCatching { api.statuses(d).forEach { (k, v) -> v.str("type")?.takeIf { it != "idle" }?.let { t -> st[k] = t } } }
+                // a folder that didn't answer keeps what was known about it: an agent waiting for an OK must not lose its card
+                fun mine(sid: String) = session(sid)?.directory == d
+                runCatching { api.permissions(d) }.onSuccess { perms += it }.onFailure { perms += permsBefore.values.filter { p -> mine(p.sessionID) } }
+                runCatching { api.questions(d) }.onSuccess { qs += it }.onFailure { qs += qsBefore.values.filter { q -> mine(q.sessionID) } }
+                runCatching { api.statuses(d) }.onSuccess { r -> r.forEach { (k, v) -> v.str("type")?.takeIf { it != "idle" }?.let { t -> st[k] = t } } }
+                    .onFailure { st += stBefore.filterKeys(::mine) }
             }
+            if (Graph.devices.activeId.value != device) return
             val (auto, manual) = perms.partition { autoAllows(it.permission) }
-            permissions.value = manual
+            permissions.value = settled(permsBefore, permissions.value.associateBy { it.id }, manual.associateBy { it.id }).values.toList()
             auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once") } } }
-            questions.value = qs
-            findInterrupted(st.keys)
-            statuses.value = st
+            questions.value = settled(qsBefore, questions.value.associateBy { it.id }, qs.associateBy { it.id }).values.toList()
+            // before the cut-off tasks go on: they become busy, and the list from before that would say they aren't
+            statuses.value = settled(stBefore, statuses.value, st)
             saveBusy()
+            findInterrupted(wasBusy, statuses.value.keys)
         } catch (_: Exception) { }
     }
 
@@ -604,10 +614,21 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** Undoes the agent's work from [m] on: those messages go and the files it changed come back as they were. */
     suspend fun undoFrom(sessionId: String, m: ChatMessage) {
         val dir = session(sessionId)?.directory
-        runCatching { api.abort(sessionId, dir) }
+        abortAndWait(sessionId, dir)
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
         Rewind.undone[sessionId] = true
+    }
+
+    /** The server refuses to go back while the turn still runs, and it ends a moment after the stop. */
+    private suspend fun abortAndWait(id: String, dir: String?) {
+        if (statuses.value[id] == null) { runCatching { api.abort(id, dir) }; return }
+        // our own stop: neither a failure nor a finished task
+        val now = System.currentTimeMillis()
+        cutForSend[id] = now; stoppedAt[id] = now
+        runCatching { api.abort(id, dir) }
+        kotlinx.coroutines.withTimeoutOrNull(8_000) { statuses.first { it[id] == null } }
+        stoppedAt.remove(id, now)
     }
 
     /** Brings back what undoFrom took away; possible until the next message is sent. */
@@ -620,7 +641,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** [drop]: ids of the message's files the user took off while editing; the rest go with the new text. */
     suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>, drop: Set<String> = emptySet()) {
         val dir = session(sessionId)?.directory
-        runCatching { api.abort(sessionId, dir) }
+        abortAndWait(sessionId, dir)
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
         // only files the server has: a draft's stand-in points at content:// on the phone, which the server refuses
@@ -679,6 +700,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         val now = System.currentTimeMillis()
         stoppedAt[id] = now
         stopping[id] = now
+        try { stopOnServer(id, now) } finally { stopping.remove(id, now) }
+    }
+
+    private suspend fun stopOnServer(id: String, now: Long) {
         // the chat stops on the screen at once; a busy server on a slow phone can take seconds to get to it
         statuses.update { it - id }
         retries.update { it - id }
@@ -812,3 +837,9 @@ internal fun nowLine(): String {
     return "Now: " + z.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH)) + " (" + z.zone.id + ")" // i18n-ignore
 }
 
+/**
+ * The server's list, asked for a while ago, together with what the events changed since: what came or went after
+ * [before] was taken wins over [server], which may not know of it yet.
+ */
+internal fun <V> settled(before: Map<String, V>, now: Map<String, V>, server: Map<String, V>): Map<String, V> =
+    server.filterKeys { it in now || it !in before } + now.filter { (k, v) -> before[k] != v }

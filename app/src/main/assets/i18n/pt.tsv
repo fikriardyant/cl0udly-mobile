@@ -472,7 +472,7 @@ Tap, hold, pet or shake the phone	Toque, segure, faça carinho ou chacoalhe o ce
 Tap, hold, pet or shake: try it here.	Toque, segure, faça carinho ou chacoalhe: experimente aqui.
 Tap the ghost for a chat that leaves no trace.	Toque no fantasma para um chat que não deixa rastros.
 TASK INTERRUPTED	TAREFA INTERROMPIDA
-Tasks run while the app and the server are alive. The app keeps its server running in the background.	As tarefas rodam enquanto o app e o servidor estiverem ativos. O app mantém o servidor rodando em segundo plano.
+At its time a task starts the server by itself. If it can't run, a notification says so.	Na hora marcada, a tarefa liga o servidor sozinha. Se não conseguir rodar, uma notificação avisa.
 Teal	Azul-petróleo
 Team	Equipe
 Terminal	Terminal
@@ -2285,3 +2285,33 @@ One button in Integrations, and the agent restarts it itself after changing its 
 Enter sends	Enter envia
 With a keyboard connected. Settings, Enter key changes it	Com um teclado conectado. Mude em Configurações, Tecla Enter
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	O servidor reiniciando enquanto estava ocupado, Parar que levava segundos, login no OpenCode que nunca terminava, comandos longos cortados após dois minutos, Armazenamento contando por minutos, uma falha no grafo da memória
+Attached	Anexo
+A scheduled task didn't run	Uma tarefa agendada não rodou
+Open cl0udly and try again	Abra o cl0udly e tente de novo
+Version	Versão
+No server in the middle	Sem servidor no meio
+Where to find us	Onde nos encontrar
+Website	Site
+Licences	Licenças
+Find in chat	Buscar no chat
+Nothing	Nada
+Couldn't save the chat	Não foi possível salvar o chat
+Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chats, arquivos e chaves ficam neste celular. A mensagem vai direto ao provedor do modelo que você escolheu. Não vemos nada disso.
+An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	Cliente não oficial do OpenCode (MIT). Traz proot e libtalloc dos pacotes do Termux (GPL-2.0, LGPL-3.0) e baixa o Ubuntu Base 24.04 na primeira execução. As fontes Inter, Red Hat Display e JetBrains Mono estão sob a SIL Open Font License.
+This phone can't open the picture	Este celular não consegue abrir a imagem
+OpenCode didn't start	O OpenCode não iniciou
+Nothing on this phone can open it	Nada neste celular consegue abrir isso
+Search inside the open chat and step between the places. It's in ⋯	Busque dentro do chat aberto e passe de um resultado a outro. Está em ⋯
+A chat as a file	Um chat em arquivo
+The whole chat in Markdown, to keep or to send	O chat inteiro em Markdown, para guardar ou enviar
+Softer to the touch	Mais macio ao toque
+Switches, choices and dialogs move and feel better, and About is new	Chaves, opções e janelas se movem e respondem melhor, e a tela Sobre é nova
+Weekly tasks on your day	Tarefas semanais no seu dia
+Pick the day, and a task starts the server itself if it sleeps	Escolha o dia, e a tarefa liga o servidor sozinha se ele estiver parado
+Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph	Mensagens perdidas ao sair do chat, chat que ficava mudo após Parar, servidor reiniciando enquanto trabalhava, login no OpenCode que não terminava, comandos longos cortados após dois minutos, downloads que recomeçavam, fotos do iPhone, xadrez em tela larga, falhas em Artefatos e no grafo de memória
+Copy details for a bug report	Copiar dados para relatar um erro
+Couldn't fork the chat	Não foi possível copiar o chat
+Save as a file	Salvar como arquivo
+Couldn't archive the chat	Não foi possível arquivar o chat
+Previous	Anterior
+Git failed	O Git falhou

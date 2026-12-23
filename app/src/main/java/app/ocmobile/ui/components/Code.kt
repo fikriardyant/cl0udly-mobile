@@ -1,5 +1,6 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import androidx.compose.animation.AnimatedContent
@@ -139,7 +140,7 @@ private fun CodeMore(code: String, lang: String, file: String?) {
                 }
                 item(Ic.Share, "Share") {
                     val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, code)
-                    ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    ctx.openIn(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             }
         }

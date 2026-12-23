@@ -71,7 +71,8 @@ object Integrations {
      */
     suspend fun watch() {
         while (true) {
-            kotlinx.coroutines.delay(3_000)
+            // only a working agent leaves the mark: look often then, rarely while the phone is idle
+            kotlinx.coroutines.delay(if (Graph.chats.statuses.value.isEmpty()) 12_000 else 3_000)
             runCatching {
                 root.listFiles()?.forEach { d ->
                     val mark = File(d, "restart")

@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import app.ocmobile.ui.theme.screenBackdrop
@@ -188,7 +189,7 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
             catch (e: Exception) { error = e.message ?: "Could not save the key"; stage = "error"; handled = false }
         }
     }
-    fun openBrowser() = ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE_LOGIN)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun openBrowser() = ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE_LOGIN)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     // Google doesn't allow embedded windows: use the browser, and catch the key from the clipboard when the person comes back
     if (stage == "browser") {
@@ -423,7 +424,7 @@ private fun PasteKey(onKey: (String) -> Unit) {
         BigButton("Connect", enabled = valid) { onKey(key.trim()) }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().clip(Oc.pill).tap(scale = 0.98f) {
-            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) { Txt("Open the console", size = 15.sp, color = c.textDim) }
         Spacer(Modifier.height(8.dp))
     }
@@ -459,7 +460,7 @@ private fun Done(onStart: () -> Unit) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Ico(Ic.Zap, tint = c.accent, size = 20.dp); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) { Txt("Go", size = 16.sp, weight = FontWeight.Medium); Txt(if (go > 0) "$go models, with the Go plan" else "Works with the Go plan", size = 13.sp, color = c.textDim) }
-                Txt("Plan", Modifier.clip(Oc.pill).tap { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://opencode.ai/go")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 14.sp, color = c.accent)
+                Txt("Plan", Modifier.clip(Oc.pill).tap { ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse("https://opencode.ai/go")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 14.sp, color = c.accent)
             }
         }
         Spacer(Modifier.height(10.dp))

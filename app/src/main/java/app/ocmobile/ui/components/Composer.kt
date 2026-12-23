@@ -130,6 +130,19 @@ class ComposerState {
     var showModel by mutableStateOf(false)
     val canSend get() = text.isNotBlank() || attachments.isNotEmpty()
     fun clear() { text = ""; attachments.clear() }
+
+    /** Its draft on the disk, for an input that isn't a chat's; null keeps none. */
+    internal var draftKey: String? = null
+    private var restored = false
+    fun restore() { if (!restored) { restored = true; draftKey?.let { if (text.isEmpty()) text = Graph.prefs.draft(it) } } }
+    fun leave() { showPlus = false; showAdd = false; showModel = false; keep() }
+    fun keep() { draftKey?.let { Graph.prefs.setDraft(it, text) } }
+}
+
+/** The home screen's two inputs, for a chat and for a code task. */
+object HomeInput {
+    val chat = ComposerState().apply { draftKey = "home" }
+    val code = ComposerState().apply { draftKey = "home-code" }
 }
 
 @Composable

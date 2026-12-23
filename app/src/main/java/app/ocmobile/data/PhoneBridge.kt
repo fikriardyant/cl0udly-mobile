@@ -26,6 +26,7 @@ import app.ocmobile.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -192,7 +193,9 @@ object PhoneBridge {
         if (f.path.removePrefix(root.path).split(File.separator).any { it.startsWith(".") }) return respond(out, 404, "text/plain", ByteArray(0))
         if (f.isDirectory) f = File(f, "index.html")
         if (!f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
-        respond(out, 200, mime[f.extension.lowercase()] ?: "application/octet-stream", f.readBytes())
+        // piece by piece: a video read whole ran the app out of memory
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: ${mime[f.extension.lowercase()] ?: "application/octet-stream"}\r\nContent-Length: ${f.length()}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+        f.inputStream().use { it.copyTo(out, 1 shl 16) }; out.flush()
     }
 
     // ---------- MCP ----------
@@ -260,10 +263,12 @@ object PhoneBridge {
      */
     class Ask(val what: String, val detail: String, val answer: kotlinx.coroutines.CompletableDeferred<Boolean>)
     val asking = kotlinx.coroutines.flow.MutableStateFlow<Ask?>(null)
-    private suspend fun allowed(what: String, detail: String): Boolean {
+    private val askTurn = kotlinx.coroutines.sync.Mutex()
+    /** One question at a time: a second one replaced the first on the screen, which then waited out its minute. */
+    private suspend fun allowed(what: String, detail: String): Boolean = askTurn.withLock {
         val a = Ask(what, detail, kotlinx.coroutines.CompletableDeferred())
         asking.value = a
-        return try { kotlinx.coroutines.withTimeoutOrNull(60_000) { a.answer.await() } == true } finally { if (asking.value === a) asking.value = null }
+        try { kotlinx.coroutines.withTimeoutOrNull(60_000) { a.answer.await() } == true } finally { if (asking.value === a) asking.value = null }
     }
 
     val all: List<Tool> by lazy {

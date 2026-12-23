@@ -471,7 +471,7 @@ Tap, hold, pet or shake the phone	Тыкни, подержи, погладь и�
 Tap, hold, pet or shake: try it here.	Тыкни, подержи, погладь или потряси: попробуй здесь.
 Tap the ghost for a chat that leaves no trace.	Нажмите на привидение: чат, который не оставит следов.
 TASK INTERRUPTED	ЗАДАЧА ПРЕРВАНА
-Tasks run while the app and the server are alive. The app keeps its server running in the background.	Задачи идут, пока живы приложение и сервер. Приложение держит свой сервер в фоне.
+At its time a task starts the server by itself. If it can't run, a notification says so.	В своё время задача сама запустит сервер. Если не получится, придёт уведомление.
 Teal	Бирюзовый
 Team	Команда
 Terminal	Терминал
@@ -2285,3 +2285,33 @@ One button in Integrations, and the agent restarts it itself after changing its 
 Enter sends	Enter отправляет
 With a keyboard connected. Settings, Enter key changes it	Когда подключена клавиатура. Меняется в «Настройки», «Клавиша Enter»
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Перезапуск сервера, когда он занят, «Стоп» с задержкой, вход в OpenCode, который не заканчивался, долгие команды, обрывавшиеся через две минуты, подсчёт «Хранилища» по несколько минут, вылет в графе памяти
+Attached	Прикреплено
+A scheduled task didn't run	Задача по расписанию не запустилась
+Open cl0udly and try again	Открой cl0udly и попробуй ещё раз
+Version	Версия
+No server in the middle	Без сервера посередине
+Where to find us	Где нас найти
+Website	Сайт
+Licences	Лицензии
+Find in chat	Найти в чате
+Nothing	Нет
+Couldn't save the chat	Не удалось сохранить чат
+Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Чаты, файлы и ключи лежат на этом телефоне. Сообщение идёт прямо к провайдеру выбранной модели. Мы ничего из этого не видим.
+An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	Неофициальный клиент для OpenCode (MIT). Внутри proot и libtalloc из пакетов Termux (GPL-2.0, LGPL-3.0), при первом запуске скачивается Ubuntu Base 24.04. Шрифты Inter, Red Hat Display и JetBrains Mono под лицензией SIL Open Font License.
+This phone can't open the picture	Телефон не может открыть эту картинку
+OpenCode didn't start	OpenCode не запустился
+Nothing on this phone can open it	На телефоне нечем это открыть
+Search inside the open chat and step between the places. It's in ⋯	Поиск внутри открытого чата с переходом по найденным местам. Он в меню ⋯
+A chat as a file	Чат файлом
+The whole chat in Markdown, to keep or to send	Вся переписка в Markdown, чтобы сохранить или отправить
+Softer to the touch	Приятнее на ощупь
+Switches, choices and dialogs move and feel better, and About is new	Переключатели, выбор и окна движутся и ощущаются лучше, а «О приложении» новое
+Weekly tasks on your day	Еженедельные задачи в твой день
+Pick the day, and a task starts the server itself if it sleeps	Выбери день, а если сервер спит, задача сама его запустит
+Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph	Сообщения, которые терялись при выходе из чата, чат, замолкавший после «Стоп», перезапуск занятого сервера, вход в OpenCode, который не завершался, обрыв долгих команд через две минуты, загрузки с самого начала, фото с iPhone, шахматы на широком экране, вылеты в Артефактах и графе памяти
+Copy details for a bug report	Скопировать данные для отчёта
+Couldn't fork the chat	Не удалось сделать копию чата
+Save as a file	Сохранить файлом
+Couldn't archive the chat	Не удалось убрать чат в архив
+Previous	Предыдущее
+Git failed	Ошибка git

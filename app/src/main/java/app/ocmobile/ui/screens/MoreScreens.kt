@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openLink
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.screenBackdrop
 import android.content.Intent
 import android.net.Uri
@@ -178,7 +180,7 @@ fun ServerScreen(nav: Nav) {
                 Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (rt is RuntimeState.Running || rt is RuntimeState.Starting) SmallButton("Stop", { Graph.runtime.stopServer() }, danger = true)
                     else SmallButton("Start", { Graph.runtime.startServer() }, filled = true)
-                    SmallButton("Restart", { Graph.runtime.stopServer(); scope.launch { kotlinx.coroutines.delay(1200); Graph.runtime.startServer() } })
+                    SmallButton("Restart", { Graph.runtime.stopServer(); Graph.scope.launch { kotlinx.coroutines.delay(1200); Graph.runtime.startServer() } })
                     SmallButton("Log", { showLog = true })
                 }
             }
@@ -214,10 +216,10 @@ fun ServerScreen(nav: Nav) {
             SettingsGroup {
                 val up = Graph.ocUpdater
                 SettingsRow("Version ${prefs.opencodeVersion.ifBlank { "?" }}", subtitle = up.busy ?: prefs.ocUpdateError.ifBlank { "Checked once a day. A new build is tested first and takes over only when it works." }, icon = Ic.Download, onClick = {
-                    scope.launch { up.check(manual = true) }
+                    Graph.scope.launch { up.check(manual = true) }
                 })
                 up.previous?.let { v ->
-                    SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
+                    SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { Graph.scope.launch { up.rollback() } })
                 }
                 SettingsRow("Keep undo history", subtitle = "OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space", icon = Ic.Undo, trailing = {
                     var on by remember { mutableStateOf(prefs.undoHistory) }
@@ -230,8 +232,9 @@ fun ServerScreen(nav: Nav) {
                 SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { nav.push(app.ocmobile.ui.Route.Storage) }) // i18n-ignore
                 fun install(compilers: Boolean) {
                     val lines = mutableStateListOf<String>(); tools = lines
-                    scope.launch {
-                        val code = Graph.runtime.installDevTools(compilers) { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
+                    // goes on if you leave the screen: apt cut off midway left Ubuntu's packages broken
+                    Graph.scope.launch {
+                        val code = Graph.runtime.installDevTools(compilers) { l -> Graph.scope.launch(Dispatchers.Main) { lines.add(l) } }
                         lines.add(if (code == 0) "✓ Done" else "✗ Failed (exit $code)")
                         measure()
                     }
@@ -248,7 +251,7 @@ fun ServerScreen(nav: Nav) {
                 if (haveCc) SettingsRow("Update compilers", subtitle = "Installed: gcc, g++, make. Updates once a day at most", icon = Ic.Refresh, onClick = { updateOr(true, prefs.compilersUpdated) })
                 else SettingsRow("Install compilers", subtitle = "gcc, g++, make for building code, about 250 MB", icon = Ic.Terminal, onClick = { install(true) })
                 SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
-                    ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    ctx.openIn(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
                 SettingsRow("Reset environment", subtitle = "Deletes Ubuntu and everything inside it", icon = Ic.Trash, titleColor = c.danger, onClick = { reset = true })
             }
@@ -285,7 +288,7 @@ fun ServerScreen(nav: Nav) {
                 if (u.snapshots > 20_000_000) Txt(
                     if (clearingUndo) "Clearing…" else "Clear undo history (${mbs(u.snapshots)})",
                     Modifier.padding(top = 4.dp).clip(Oc.pill).tap(scale = 1f) {
-                        if (!clearingUndo) { clearingUndo = true; scope.launch { Graph.runtime.clearUndoHistory(); measure().join(); clearingUndo = false } }
+                        if (!clearingUndo) { clearingUndo = true; Graph.scope.launch { Graph.runtime.clearUndoHistory(); measure().join(); clearingUndo = false } }
                     }.padding(vertical = 6.dp),
                     size = 15.sp, color = Oc.c.danger,
                 )
@@ -297,7 +300,7 @@ fun ServerScreen(nav: Nav) {
         }
     }
     if (reinstall) OcDialog("Reinstall OpenCode?", { reinstall = false }, "Reinstall", {
-        reinstall = false; scope.launch { Graph.runtime.reinstallOpencode() }
+        reinstall = false; Graph.scope.launch { Graph.runtime.reinstallOpencode() }
     }) { Txt("OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.", size = 16.sp, color = Oc.c.textDim) }
     if (reset) OcDialog("Reset environment?", { reset = false }, "Reset", {
         reset = false; Graph.runtime.resetRuntime()
@@ -409,7 +412,7 @@ object Links {
 fun AboutScreen(nav: Nav) {
     val c = Oc.c
     val ctx = LocalContext.current
-    fun open(u: String) = ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun open(u: String) = ctx.openLink(u)
     Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens5")) {
         TopBar("About", left = { IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {

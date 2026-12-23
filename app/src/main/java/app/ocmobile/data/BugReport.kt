@@ -1,5 +1,6 @@
 package app.ocmobile.data
 
+import app.ocmobile.ui.openIn
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -100,7 +101,7 @@ object BugReport {
             lines.removeAt(start); b = lines.joinToString("\n")
         }
         while (url().length > MAX_URL && b.length > 200) b = b.dropLast(maxOf(100, b.length / 10))
-        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(url())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     // ---- telling the agent instead of filling a form ----

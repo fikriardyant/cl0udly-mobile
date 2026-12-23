@@ -97,7 +97,7 @@ fun StorageScreen(nav: Nav) {
     var ask by remember { mutableStateOf<app.ocmobile.runtime.SpacePart?>(null) }
     fun count() = scope.launch { map = withContext(Dispatchers.IO) { Storage.map(Graph.runtime.paths) } }
     LaunchedEffect(Unit) { count() }
-    fun clear(key: String) = scope.launch {
+    fun clear(key: String) = Graph.scope.launch {
         busy = key
         runCatching {
             if (key == "undo") Graph.runtime.clearUndoHistory()
@@ -251,7 +251,7 @@ fun StorageOffer(nav: Nav) {
     fun close() { app.ocmobile.runtime.StorageCheck.offer.value = null }
     // a tap per part, right here: no second screen and no second question (files sent into chats stay, old
     // chats would lose them)
-    fun clear(key: String) = scope.launch {
+    fun clear(key: String) = Graph.scope.launch {
         busy = key
         runCatching {
             if (key == "undo") Graph.runtime.clearUndoHistory()
@@ -378,7 +378,7 @@ fun FilesScreen(start: String, nav: Nav) {
             deletingAll = false; picked = emptySet()
             // off the list at once: a big folder takes a while to go
             items = items?.minus(chosen.toSet())
-            scope.launch { withContext(Dispatchers.IO) { chosen.forEach { Storage.deleteTree(it) } }; reload++ }
+            Graph.scope.launch { withContext(Dispatchers.IO) { chosen.forEach { Storage.deleteTree(it) } }; reload++ }
         }, danger = true) {
             Txt(chosen.take(6).joinToString("\n") { it.name } + if (chosen.size > 6) "\n…" else "", size = 15.sp, lineHeight = 21.sp, raw = true)
             Txt("They go for good, they aren't moved to a bin.", Modifier.padding(top = 10.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp)
@@ -387,7 +387,7 @@ fun FilesScreen(start: String, nav: Nav) {
     deleting?.let { f ->
         OcDialog(app.ocmobile.data.I18n.t("Delete") + " " + f.name + "?", { deleting = null }, "Delete", {
             deleting = null
-            scope.launch { withContext(Dispatchers.IO) { Storage.deleteTree(f) }; reload++ }
+            Graph.scope.launch { withContext(Dispatchers.IO) { Storage.deleteTree(f) }; reload++ }
         }, danger = true) {
             Txt("It goes for good, it isn't moved to a bin.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
         }

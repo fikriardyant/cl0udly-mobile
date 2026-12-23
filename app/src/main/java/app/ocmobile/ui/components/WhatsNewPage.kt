@@ -51,11 +51,15 @@ object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
             "0.0.4 beta-3" to listOf(
+                Feature(Ic.Search, "Find in chat", "Search inside the open chat and step between the places. It's in ⋯"),
+                Feature(Ic.Share, "A chat as a file", "The whole chat in Markdown, to keep or to send"),
+                Feature(Ic.Sparkle, "Softer to the touch", "Switches, choices and dialogs move and feel better, and About is new"),
                 Feature(Ic.Scroll, "Long chats go on by themselves", "When a provider says a request is too big, the chat is shortened and the task continues"),
                 Feature(Ic.Folder, "Several files at once", "Hold a file in Files, pick more, then delete or share them together"),
                 Feature(Ic.Refresh, "Restart a bot", "One button in Integrations, and the agent restarts it itself after changing its code"),
                 Feature(Ic.ArrowUp, "Enter sends", "With a keyboard connected. Settings, Enter key changes it"),
-                Feature(Ic.Check, "Fixed", "The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph"),
+                Feature(Ic.Clock, "Weekly tasks on your day", "Pick the day, and a task starts the server itself if it sleeps"),
+                Feature(Ic.Check, "Fixed", "Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph"),
             ),
             "0.0.4 beta-2" to listOf(
                 Feature(Ic.Globe, "Your own language", "Didn't find yours? In Settings, Language the agent translates the app in a chat"),

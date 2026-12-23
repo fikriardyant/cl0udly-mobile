@@ -68,7 +68,10 @@ private data class Artifact(
     val file: String, val sessionTitle: String, val updated: Long, val adds: Long, val dels: Long, val content: String?, val patch: String?,
     /** Where it lives on the server's computer (absolute), its chat and that chat's folder. */
     val path: String = file, val sessionId: String? = null, val dir: String? = null,
-)
+) {
+    /** By the chat's id, not its title: the same file in two chats named alike closed the app. */
+    val key get() = "$sessionId/$file"
+}
 
 /** Pages and pictures run like in Claude; everything else opens as code. */
 private val RUNNABLE = setOf("html", "htm", "svg")
@@ -120,7 +123,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
                     } else emptyList()
                     diff.ifEmpty { runCatching { fromTools(s, Graph.api.messages(s.id, s.directory, 300)) }.getOrDefault(emptyList()) }
                 }
-            }.awaitAll().flatten().sortedByDescending { it.updated }
+            }.awaitAll().flatten().distinctBy { it.key }.sortedByDescending { it.updated }
         }
     }
     val list = items?.filter { query.isBlank() || it.file.contains(query, true) || it.sessionTitle.contains(query, true) }
@@ -141,7 +144,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(32.dp) }
             list.isEmpty() -> EmptyState(Ic.Puzzle, "No artifacts yet", "Files that OpenCode creates in your sessions will show up here.", Modifier.padding(top = 80.dp))
             else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(list, key = { it.file + it.sessionTitle }) { a -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
+                items(list, key = { it.key }) { a -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     Row(
                         Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
                             .tap(scale = 0.985f) { open = a }.padding(14.dp),
