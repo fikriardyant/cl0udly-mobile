@@ -2297,7 +2297,7 @@ Find in chat	Buscar no chat
 Nothing	Nada
 Couldn't save the chat	Não foi possível salvar o chat
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chats, arquivos e chaves ficam neste celular. A mensagem vai direto ao provedor do modelo que você escolheu. Não vemos nada disso.
-An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	Cliente não oficial do OpenCode (MIT). Traz proot e libtalloc dos pacotes do Termux (GPL-2.0, LGPL-3.0) e baixa o Ubuntu Base 24.04 na primeira execução. As fontes Inter, Red Hat Display e JetBrains Mono estão sob a SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	O cl0udly é software livre sob a GNU GPL, versão 3 ou posterior. Vem sem garantia. Cliente não oficial do OpenCode (MIT). Traz proot e libtalloc dos pacotes do Termux (GPL-2.0, LGPL-3.0) e baixa o Ubuntu Base 24.04 na primeira execução. As fontes Inter, Red Hat Display e JetBrains Mono estão sob a SIL Open Font License.
 This phone can't open the picture	Este celular não consegue abrir a imagem
 OpenCode didn't start	O OpenCode não iniciou
 Nothing on this phone can open it	Nada neste celular consegue abrir isso

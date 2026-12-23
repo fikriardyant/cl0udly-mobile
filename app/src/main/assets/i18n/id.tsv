@@ -2297,7 +2297,7 @@ Find in chat	Cari di chat
 Nothing	Tidak ada
 Couldn't save the chat	Chat tidak bisa disimpan
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chat, file, dan kunci disimpan di ponsel ini. Pesan langsung menuju penyedia model pilihanmu. Kami tidak melihat apa pun.
-An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	Klien tidak resmi untuk OpenCode (MIT). Membawa proot dan libtalloc dari paket Termux (GPL-2.0, LGPL-3.0) dan mengunduh Ubuntu Base 24.04 saat pertama dijalankan. Font Inter, Red Hat Display, dan JetBrains Mono berlisensi SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	cl0udly adalah perangkat lunak bebas di bawah GNU GPL versi 3 atau lebih baru. Tanpa jaminan. Klien tidak resmi untuk OpenCode (MIT). Membawa proot dan libtalloc dari paket Termux (GPL-2.0, LGPL-3.0) dan mengunduh Ubuntu Base 24.04 saat pertama dijalankan. Font Inter, Red Hat Display, dan JetBrains Mono berlisensi SIL Open Font License.
 This phone can't open the picture	Ponsel ini tidak bisa membuka gambar itu
 OpenCode didn't start	OpenCode tidak mau berjalan
 Nothing on this phone can open it	Tidak ada aplikasi di ponsel ini yang bisa membukanya

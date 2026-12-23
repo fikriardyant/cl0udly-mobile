@@ -2297,7 +2297,7 @@ Find in chat	在聊天中查找
 Nothing	没有
 Couldn't save the chat	无法保存聊天
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	聊天、文件和密钥都保存在这部手机上。消息直接发给你所选模型的提供商，我们什么都看不到。
-An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	OpenCode 的非官方客户端（MIT）。内含来自 Termux 软件包的 proot 和 libtalloc（GPL-2.0、LGPL-3.0），首次运行时下载 Ubuntu Base 24.04。Inter、Red Hat Display 和 JetBrains Mono 字体采用 SIL Open Font License。
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	cl0udly 是自由软件，采用 GNU GPL 第 3 版或更高版本，不提供任何担保。OpenCode 的非官方客户端（MIT）。内含来自 Termux 软件包的 proot 和 libtalloc（GPL-2.0、LGPL-3.0），首次运行时下载 Ubuntu Base 24.04。Inter、Red Hat Display 和 JetBrains Mono 字体采用 SIL Open Font License。
 This phone can't open the picture	这部手机无法打开该图片
 OpenCode didn't start	OpenCode 没有启动
 Nothing on this phone can open it	这部手机上没有应用能打开它
