@@ -27,10 +27,10 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,6 +66,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -112,13 +114,27 @@ fun ChessScreen(start: String? = null) {
     val v = ChessGame.version
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 8.dp)) {
-            PlayerStrip(you = false)
-            Box(Modifier.fillMaxWidth()) { Board() }
-            PlayerStrip(you = true)
-            MoveList(v)
-            Spacer(Modifier.weight(1f))
-            Controls(onNew = { page = "new" }, onHistory = { page = "history" })
+        BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 8.dp)) {
+            val density = LocalDensity.current
+            // The rows around the board report their height, so the board is a square no wider than the screen
+            // and no taller than what they leave: upright, sideways or on a tablet, the whole game fits.
+            var topStrip by remember { mutableIntStateOf(with(density) { 56.dp.roundToPx() }) }
+            var bottomStrip by remember { mutableIntStateOf(with(density) { 56.dp.roundToPx() }) }
+            var moves by remember { mutableIntStateOf(with(density) { 26.dp.roundToPx() }) }
+            var controls by remember { mutableIntStateOf(with(density) { 58.dp.roundToPx() }) }
+            val side = with(density) {
+                minOf(constraints.maxWidth, (constraints.maxHeight - topStrip - bottomStrip - moves - controls).coerceAtLeast(0)).toDp()
+            }
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxWidth().onSizeChanged { topStrip = it.height }) { PlayerStrip(you = false) }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { Board(Modifier.size(side)) }
+                Box(Modifier.fillMaxWidth().onSizeChanged { bottomStrip = it.height }) { PlayerStrip(you = true) }
+                Box(Modifier.fillMaxWidth().onSizeChanged { moves = it.height }) { MoveList(v) }
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.fillMaxWidth().onSizeChanged { controls = it.height }) {
+                    Controls(onNew = { page = "new" }, onHistory = { page = "history" })
+                }
+            }
         }
         AnimatedVisibility(result && ChessGame.finished, enter = fadeIn(tween(160)), exit = fadeOut(tween(120))) {
             ResultPage(onBoard = { result = false }, onNew = { result = false; page = "new" })
@@ -135,7 +151,7 @@ fun ChessScreen(start: String? = null) {
 // ---------- board ----------
 
 @Composable
-private fun Board() {
+private fun Board(modifier: Modifier = Modifier) {
     val c = Oc.c
     val haptic = rememberHaptic()
     val measurer = rememberTextMeasurer()
@@ -208,7 +224,7 @@ private fun Board() {
         return true
     }
 
-    Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+    Box(modifier) {
         Canvas(
             Modifier.fillMaxSize().pointerInput(flip) {
                 awaitEachGesture {
