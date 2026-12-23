@@ -206,3 +206,5 @@ Already saved: (.+)	Уже сохранено: $1
 (\d+) models	Моделей: $1
 (\d+) selected	Выбрано: $1
 Delete (\d+) items\?	Удалить выбранное ($1)?
+created (\d+) files	создал файлы: $1
+(\d+) s	$1 с

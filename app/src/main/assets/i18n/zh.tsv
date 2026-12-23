@@ -2316,3 +2316,19 @@ Couldn't archive the chat	无法归档聊天
 Previous	上一个
 Git failed	Git 失败
 Chat menu	聊天菜单
+Edits the agent makes after this can't be undone.	此后代理所做的修改将无法撤销。
+You won't hear about new versions and their fixes.	你将不会收到新版本及其修复的通知。
+Change this setting?	更改此设置？
+The agent will save facts about you without asking each time.	代理会保存关于你的信息，不再每次询问。
+The agent will do more on its own, without asking you first.	代理会自行完成更多操作，不再事先询问你。
+A question you don't answer for 10 minutes, the agent decides itself.	如果 10 分钟内没有回答，代理会自行决定。
+Looking at the app's settings	正在查看应用设置
+Waiting for your OK	等待你的同意
+Left as it was	保持原样
+On the computer	在电脑上
+looked at the settings	查看了设置
+Looked at the app's settings	查看了应用设置
+created a file	创建了文件
+Writing a file	正在写文件
+Editing a file	正在编辑文件
+Don't wrap lines	不自动换行

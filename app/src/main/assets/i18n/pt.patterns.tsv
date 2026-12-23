@@ -209,3 +209,5 @@ Already saved: (.+)	Já salvo: $1
 (\d+) models	$1 modelos
 (\d+) selected	$1 selecionados
 Delete (\d+) items\?	Excluir $1 itens?
+created (\d+) files	criou $1 arquivos
+(\d+) s	$1 s

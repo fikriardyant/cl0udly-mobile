@@ -650,7 +650,7 @@ private fun ColorModeCards() {
 }
 
 /** The app's text size, the chat included: three steps were too few to read from arm's length or fit more in. */
-private val TEXT_SIZES = listOf(
+internal val TEXT_SIZES = listOf(
     Triple("smaller", "Smaller", null), Triple("small", "Small", null), Triple("medium", "Medium", null),
     Triple("large", "Large", null), Triple("larger", "Larger", null), Triple("largest", "Largest", null),
 )

@@ -208,3 +208,5 @@ Already saved: (.+)	已保存过：$1
 (\d+) models	$1 个模型
 (\d+) selected	已选 $1 项
 Delete (\d+) items\?	删除 $1 项？
+created (\d+) files	创建了 $1 个文件
+(\d+) s	$1 秒

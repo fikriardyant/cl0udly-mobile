@@ -442,9 +442,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** What the current mode allows without asking. */
     fun autoAllows(permission: String, mode: String = prefs.permissionMode) = when (mode) {
         "auto" -> true
-        "edits" -> permission in setOf("edit", "write", "patch", "multiedit", "read", "list", "glob", "grep", "todowrite", "todoread")
+        "edits" -> permission in setOf("edit", "write", "patch", "multiedit", "read", "list", "glob", "grep", "todowrite", "todoread") || permission in APP_TOOLS
         // the plan over the input changes nothing on the phone: never worth a question
-        else -> permission == "todowrite" || permission == "todoread"
+        else -> permission == "todowrite" || permission == "todoread" || permission in APP_TOOLS
     }
 
     /** Permission rules for a session by the selected mode. "Auto" is an explicit "allow all": without it OpenCode asks about bash. */
@@ -465,7 +465,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             Team.helperFor(ref)?.let { rule("task", "allow", it) }
         } else emptyList()
         // the agent's plan (the Progress card) and its questions are never asked about, whatever the mode
-        val plan = listOf(rule("todowrite", "allow"), rule("todoread", "allow"), rule("question", "allow"))
+        val plan = listOf(rule("todowrite", "allow"), rule("todoread", "allow"), rule("question", "allow")) +
+            // the app's own settings: seen in the chat with their switch, and the ones that matter ask by themselves
+            APP_TOOLS.map { rule(it, "allow") }
         val all = base + plan + mem + team
         return if (all.isEmpty()) null else buildJsonArray { all.forEach { add(it) } }
     }
@@ -556,7 +558,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), AppControl.INSTRUCTION.takeIf { PhoneBridge.appTools() }, team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
             if (!internal) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
@@ -812,6 +814,8 @@ internal const val ASK_INSTRUCTION = "When the request leaves a real choice open
     "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " + // i18n-ignore
     "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
     "about small details, or for permission to continue." // i18n-ignore
+
+private val APP_TOOLS = AppControl.TOOLS.map { "${PhoneBridge.NAME}_$it" }
 
 private fun workspaceInstruction(dir: String) = "This chat has its own folder, $dir: files the user sent are in $dir/uploads. " + // i18n-ignore
     "Work there (cd $dir first) and save files you make for the user in $dir/outbox, then put their absolute paths in your reply. " + // i18n-ignore

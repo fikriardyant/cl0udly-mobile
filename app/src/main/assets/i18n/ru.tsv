@@ -2316,3 +2316,19 @@ Couldn't archive the chat	Не удалось убрать чат в архив
 Previous	Предыдущее
 Git failed	Ошибка git
 Chat menu	Меню чата
+Edits the agent makes after this can't be undone.	Правки, которые агент сделает после этого, нельзя будет отменить.
+You won't hear about new versions and their fixes.	Ты не узнаешь о новых версиях и исправлениях в них.
+Change this setting?	Поменять настройку?
+The agent will save facts about you without asking each time.	Агент будет запоминать факты о тебе, не спрашивая каждый раз.
+The agent will do more on its own, without asking you first.	Агент будет делать больше сам, не спрашивая тебя заранее.
+A question you don't answer for 10 minutes, the agent decides itself.	Если не ответить на вопрос 10 минут, агент решит сам.
+Looking at the app's settings	Смотрит настройки приложения
+Waiting for your OK	Ждёт твоего согласия
+Left as it was	Осталось как было
+On the computer	На компьютере
+looked at the settings	посмотрел настройки
+Looked at the app's settings	Посмотрел настройки приложения
+created a file	создал файл
+Writing a file	Пишет файл
+Editing a file	Правит файл
+Don't wrap lines	Не переносить строки
