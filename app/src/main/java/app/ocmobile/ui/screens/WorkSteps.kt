@@ -91,7 +91,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
     // a file being written is shown as it goes (WritingCard); one that was finished before the chat was opened isn't replayed
     val folded = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     val seen = remember { HashSet<String>().apply { parts.forEach { p -> if (p.statusOf() == "completed" || p.statusOf() == "error") add(p.id) } } }
-    val writing = parts.lastOrNull { (it.raw.str("tool") == "write" || it.raw.str("tool") in EDITS) && it.id !in seen && folded[it.id] != true }
+    val writing = app.ocmobile.ui.components.fileInWork(parts, running, seen, folded.keys)
     // the chevron turns with a little spring; quick, like the rest of the app
     val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out), label = "steps")
     Column {
