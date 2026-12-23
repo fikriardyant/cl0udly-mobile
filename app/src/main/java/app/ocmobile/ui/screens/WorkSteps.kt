@@ -87,26 +87,33 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
         if (wasRunning && !running) open = false
         wasRunning = running
     }
+    val now = if (running) parts.lastOrNull { it.statusOf().let { s -> s == "running" || s == "pending" } } else null
+    // a file being written is shown as it goes (WritingCard); one that was finished before the chat was opened isn't replayed
+    val folded = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
+    val seen = remember { HashSet<String>().apply { parts.forEach { p -> if (p.statusOf() == "completed" || p.statusOf() == "error") add(p.id) } } }
+    val writing = parts.lastOrNull { (it.raw.str("tool") == "write" || it.raw.str("tool") in EDITS) && it.id !in seen && folded[it.id] != true }
     // the chevron turns with a little spring; quick, like the rest of the app
     val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out), label = "steps")
     Column {
+        // told as done only when it is: the step under way speaks for itself when there is nothing before it,
+        // and a file being written needs no line over its own card
+        val done = parts.filter { it !== now && (it !== writing || it.statusOf() == "completed") }
         // the main way to open the steps: a full 48 dp row, brighter than a caption
-        Row(
+        AnimatedVisibility(open || writing == null || done.any { it !== writing }, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP)) + shrinkVertically(tween(Mo.TAP))) { Row(
             Modifier.heightIn(min = 48.dp).clip(Oc.round(10.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Hide steps" else "Show steps") { open = !open }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AnimatedContent(richSummary(parts), label = "sum", modifier = Modifier.weight(1f, fill = false), transitionSpec = {
+            AnimatedContent(if (done.isEmpty() && now != null) stepLabel(now, true) else richSummary(done.ifEmpty { parts }), label = "sum", modifier = Modifier.weight(1f, fill = false), transitionSpec = {
                 (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 }) togetherWith
                     (fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.TAP, easing = Mo.Out)) { -it / 2 })
             }) { t -> Text(t, color = c.text.copy(alpha = 0.72f), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             Spacer(Modifier.width(6.dp))
             Ico(Ic.ChevronRight, tint = c.text.copy(alpha = 0.72f), size = 18.dp, modifier = Modifier.graphicsLayer { rotationZ = rot })
             if (running) { Spacer(Modifier.width(8.dp)); Spinner(12.dp, color = c.textDim, stroke = 1.5.dp) }
-        }
+        } }
         // folded, the steps stay folded: nothing opens and shuts by itself any more (asked in the chat). While it
         // works, one quiet line under the summary says what it is doing right now; a tap on the summary opens it all
-        val now = parts.lastOrNull { it.statusOf().let { s -> s == "running" || s == "pending" } }
-        AnimatedVisibility(running && now != null && !open, enter = expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.TAP, easing = Mo.Out)), exit = shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out))) {
+        AnimatedVisibility(now != null && !open && now !== writing && parts.size > 1, enter = expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.TAP, easing = Mo.Out)), exit = shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out))) {
             now?.let { p ->
                 AnimatedContent(p.id, label = "now", transitionSpec = {
                     (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 }) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out))
@@ -114,6 +121,16 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
                     Text(stepLabel(p, true), color = c.textDim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = if (p.raw.str("tool") == "bash") Oc.mono else null, modifier = Modifier.padding(start = 2.dp, bottom = 4.dp))
                 }
             }
+        }
+        AnimatedVisibility(
+            writing != null && !open,
+            enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)),
+            exit = fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + shrinkVertically(tween(Mo.MEDIUM, easing = Mo.Out)),
+        ) {
+            // the last one stays drawn while the card folds
+            var last by remember { mutableStateOf(writing) }
+            if (writing != null) last = writing
+            last?.let { w -> key(w.id) { app.ocmobile.ui.components.WritingCard(w, fileOf(w)) { folded[w.id] = true } } }
         }
         AnimatedVisibility(
             open,
@@ -163,7 +180,7 @@ private fun richSummary(parts: List<Part>): androidx.compose.ui.text.AnnotatedSt
         if (files.size == 1) {
             var a = 0; var d = 0
             touched.forEach { p -> if (p.raw.str("tool") == "write") a += p.raw.obj("state")?.obj("input")?.str("content")?.lines()?.size ?: 0 else diffCounts(p).let { (x, y) -> a += x; d += y } }
-            named("edited a file", files[0], a, d)
+            named(if (app.ocmobile.data.I18n.t("created a file").let { base.contains(it, ignoreCase = true) }) "created a file" else "edited a file", files[0], a, d)
         }
         if (reads.size == 1) named("read a file", reads[0], null, null)
         append(text)
@@ -201,15 +218,18 @@ private fun stepLabel(p: Part, live: Boolean): androidx.compose.ui.text.Annotate
         when {
             p.type == "reasoning" -> append(app.ocmobile.data.I18n.t(if (live) "Thinking" else "Thought"))
             name == "bash" -> append(input?.firstStr("description") ?: input?.firstStr("command")?.lineSequence()?.first().orEmpty())
+            name in EDITS && live && fileOf(p) == null -> append(app.ocmobile.data.I18n.t("Editing a file"))
             name in EDITS -> { append(app.ocmobile.data.I18n.t(if (live) "Editing " else "Edited ")); file(fileOf(p) ?: toolSummary(input))
                 val (a, d) = diffCounts(p)
                 if (a > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$a") }
                 if (d > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.danger)) { append(" −$d") } }
+            name == "write" && live && fileOf(p) == null -> append(app.ocmobile.data.I18n.t("Writing a file"))
             name == "write" -> { append(app.ocmobile.data.I18n.t(if (live) "Writing " else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote " else "Created ")); file(fileOf(p).orEmpty())
                 input?.str("content")?.lines()?.size?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$it") } } }
             name == "read" -> { append(app.ocmobile.data.I18n.t("Read ")); file(fileOf(p).orEmpty()) }
             name in setOf("grep", "glob", "list", "codesearch") -> { append(app.ocmobile.data.I18n.t("Searched ")); file(toolSummary(input)) }
             name.startsWith("web") -> { append(app.ocmobile.data.I18n.t("Opened ")); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
+            app.ocmobile.ui.components.appTool(name) != null -> append(app.ocmobile.data.I18n.t("Looked at the app's settings"))
             name == "task" -> append(app.ocmobile.data.I18n.t("Helper: ") + input?.firstStr("description").orEmpty())
             else -> append(name.replaceFirstChar { it.uppercase() } + toolSummary(input).let { if (it.isBlank()) "" else " $it" })
         }

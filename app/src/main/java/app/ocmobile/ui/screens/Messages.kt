@@ -278,13 +278,14 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         segments.forEachIndexed { si, seg ->
           // a piece that turns up while the reply runs fades in, instead of popping into place and shoving the rest
           androidx.compose.runtime.key(seg[0].id) { SoftIn(running) {
+            if (app.ocmobile.ui.components.isAppRow(seg[0])) { app.ocmobile.ui.components.AppSettingsCard(seg); return@SoftIn }
             if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@SoftIn }
             val p = seg[0]
             when (p.type) {
                 "text" -> if (p.text.isNotBlank()) androidx.compose.runtime.key(p.id) {
                     // while it's typed, the block grows smoothly instead of jumping a line at a time; also in the last
                     // reply after it ends, since the typing finishes a moment later than the reply
-                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Markdown(smoothText(p.text, running), cards = Graph.prefs.replyCards) }
+                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Typed(p.text, running) { Markdown(it, cards = Graph.prefs.replyCards) } }
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
                 "tool" -> ToolCard(p, onImage)
@@ -506,7 +507,7 @@ private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
 /** A step is a thought or a tool call (except questions and todo lists: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
-    "tool" -> p.raw.str("tool") !in setOf("question", "todowrite", "todoread", "remember")
+    "tool" -> p.raw.str("tool") !in setOf("question", "todowrite", "todoread", "remember") && !app.ocmobile.ui.components.isAppRow(p)
     else -> false
 }
 
@@ -520,13 +521,21 @@ private fun lastPlanOnly(parts: List<Part>): List<Part> {
 private fun segment(parts: List<Part>): List<List<Part>> {
     val out = ArrayList<List<Part>>()
     var cur = ArrayList<Part>()
+    var rows: ArrayList<Part>? = null // settings the agent changed one after another share a card
     for (p in parts) {
         // service parts (step start/end, snapshots, patch summary) are invisible and must not break a group
         if (p.type in setOf("step-start", "step-finish", "snapshot", "patch") || (p.type == "text" && p.text.isBlank())) continue
+        if (app.ocmobile.ui.components.isAppRow(p)) {
+            if (cur.isNotEmpty()) { out.add(cur); cur = ArrayList() }
+            rows?.add(p) ?: ArrayList<Part>().also { it.add(p); rows = it; out.add(it) }
+            continue
+        }
+        // the empty thoughts some models put between two calls don't part them
+        if (p.type == "reasoning" && p.text.isBlank()) continue
+        rows = null
         if (isStep(p)) cur.add(p)
         else {
             if (cur.isNotEmpty()) { out.add(cur); cur = ArrayList() }
-            if (p.type == "reasoning" && p.text.isBlank()) continue
             out.add(listOf(p))
         }
     }
@@ -535,9 +544,9 @@ private fun segment(parts: List<Part>): List<List<Part>> {
 }
 
 internal fun stepsSummary(parts: List<Part>): String {
-    var thought = false; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
+    var thought = false; var prefsSeen = false; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
     // count distinct files: two edits of one file are "edited a file"
-    val reads = HashSet<String>(); val edits = HashSet<String>()
+    val reads = HashSet<String>(); val edits = HashSet<String>(); val made = HashSet<String>()
     parts.forEach { p ->
         if (p.type == "reasoning") { thought = true; return@forEach }
         val t = p.raw.str("tool").orEmpty()
@@ -546,9 +555,11 @@ internal fun stepsSummary(parts: List<Part>): String {
             t == "bash" -> cmd++
             t == "task" -> team++
             t == "read" -> reads += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
+            t == "write" && p.raw.obj("state")?.obj("metadata")?.str("exists") != "true" -> made += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t in setOf("edit", "write", "patch", "multiedit", "apply_patch") -> edits += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t in setOf("grep", "glob", "list", "codesearch") -> search++
             t.startsWith("web") -> web++
+            app.ocmobile.ui.components.appTool(t) != null -> prefsSeen = true
             else -> other++
         }
     }
@@ -558,9 +569,11 @@ internal fun stepsSummary(parts: List<Part>): String {
         if (team > 0) add(if (team == 1) "asked a helper" else "asked $team helpers")
         if (cmd > 0) add(if (cmd == 1) "ran a command" else "ran $cmd commands")
         if (reads.isNotEmpty()) add(if (reads.size == 1) "read a file" else "read ${reads.size} files")
-        if (edits.isNotEmpty()) add(if (edits.size == 1) "edited a file" else "edited ${edits.size} files")
+        if (made.isNotEmpty()) add(if (made.size == 1) "created a file" else "created ${made.size} files")
+        if ((edits - made).isNotEmpty()) (edits - made).let { edits -> add(if (edits.size == 1) "edited a file" else "edited ${edits.size} files") }
         if (search > 0) add(if (search == 1) "searched once" else "searched $search times")
         if (web > 0) add(if (web == 1) "browsed a page" else "browsed $web pages")
+        if (prefsSeen) add("looked at the settings")
         if (other > 0) add(if (other == 1) "used a tool" else "used $other tools")
         if (failed > 0) add("$failed failed")
     }.map { app.ocmobile.data.I18n.t(it) }
@@ -577,6 +590,7 @@ internal fun toolIcon(name: String): ImageVector = when {
     name.startsWith("web") -> Ic.Globe
     name == "task" -> Ic.Bot
     name.startsWith("todo") -> Ic.ListCheck
+    app.ocmobile.ui.components.appTool(name) != null -> Ic.Sliders
     else -> Ic.Wrench
 }
 
@@ -839,21 +853,25 @@ private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
  * within ~0.6 s, however much came at once, so a big chunk flows in instead of landing at once. Finished text (history) is shown at once,
  * a new reply ([live]) is typed from the first letter.
  * Words come out whole: a half-typed word never jumps to the next line, and the reply is laid out
- * once per word instead of on every frame.
+ * once per word instead of on every frame. The newest ones are pale and gain colour as the next come ([Typing]).
  */
 @Composable
-private fun smoothText(target: String, live: Boolean): String {
+private fun Typed(target: String, live: Boolean, content: @Composable (String) -> Unit) {
     val latest = androidx.compose.runtime.rememberUpdatedState(target)
     var shown by remember { androidx.compose.runtime.mutableIntStateOf(if (live) 0 else target.length) }
+    var flowing by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         var acc = 0f
         var lastT = 0L
         while (true) {
             if (shown >= latest.value.length) {
                 if (shown > latest.value.length) shown = latest.value.length   // the text was replaced entirely
-                androidx.compose.runtime.snapshotFlow { latest.value.length }.first { it > shown }
+                val more = androidx.compose.runtime.snapshotFlow { latest.value.length }
+                // a short wait for the next words: with none the last ones get their full colour
+                if (kotlinx.coroutines.withTimeoutOrNull(220) { more.first { it > shown } } == null) { flowing = false; more.first { it > shown } }
                 lastT = 0L; acc = 0f
             }
+            flowing = true
             val t = androidx.compose.runtime.withFrameNanos { it }
             val dt = if (lastT == 0L) 1f / 60 else ((t - lastT) / 1e9f).coerceAtMost(0.05f)
             lastT = t
@@ -873,7 +891,11 @@ private fun smoothText(target: String, live: Boolean): String {
             }
         }
     }
-    return words
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    val fresh = androidx.compose.animation.core.animateFloatAsState(if (flowing && motion) 1f else 0f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out), label = "fresh")
+    val going = live || words.length < target.length
+    val typing = remember(going, fresh) { app.ocmobile.ui.components.Typing(going, fresh) }
+    androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalTyping provides typing) { content(words) }
 }
 
 /** A file the agent put into its reply (not a picture): its name; a tap opens it in the app's viewer. */

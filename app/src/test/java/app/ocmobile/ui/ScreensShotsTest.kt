@@ -144,6 +144,71 @@ class ScreensShotsTest {
     @Test fun chatDark() = shot("chat-dark", before = ::chat) { ChatScreen("ses_1", Nav(), {}) }
     @Test fun chatLight() = shot("chat-light", "light", ::chat) { ChatScreen("ses_1", Nav(), {}) }
 
+    /** The agent changed and showed settings: rows with live switches in the reply. */
+    private fun appRows() {
+        chat()
+        val c = Graph.chats.chat("ses_1"); c.messages.clear()
+        fun part(id: String, tool: String, input: String, out: String, status: String = "completed") = Part(OcJson.parseToJsonElement(
+            """{"id":"$id","type":"tool","tool":"phone_$tool","callID":"$id","state":{"status":"$status","input":$input,"output":"$out","time":{"start":1,"end":2}}}""") as JsonObject)
+        fun msg(id: String, role: String, vararg parts: Part) = c.messages.add(ChatMessage(id, MessageInfo(id = id, sessionID = "ses_1", role = role, modelID = "deepseek-v4.1-flash", time = TimeInfo(created = 1_766_000_000_000, completed = 1_766_000_060_000))).also { m -> m.parts.addAll(parts) })
+        fun text(id: String, t: String) = Part(OcJson.parseToJsonElement("""{"id":"$id","type":"text","text":"$t"}""") as JsonObject)
+        Graph.prefs.textSize = "large"; Graph.prefs.amoled = true
+        msg("m1", "user", text("a1", "Сделай текст крупнее и чёрный фон, и где менять разрешения?"))
+        msg("m2", "assistant", part("t0", "app_settings", "{}", "list"),
+            part("t1", "app_change", """{"setting":"text_size","value":"large"}""", "Done: Medium is now Large."),
+            part("t2", "app_change", """{"setting":"amoled","value":"on"}""", "Done: Off is now On."),
+            part("t3", "app_show", """{"what":"permissions"}""", "Shown as a row"),
+            part("t4", "app_show", """{"what":"Storage"}""", "Shown as a row"),
+            part("t5", "app_change", """{"setting":"undo_history","value":"off"}""", "The user didn't agree, the setting stays as it was."),
+            text("a2", "Готово, текст крупнее, фон чёрный. Разрешения меняются прямо здесь."))
+    }
+    @Test fun appRowsDark() = shot("app-rows-dark", before = ::appRows) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun appRowsLight() = shot("app-rows-light", "light", ::appRows) { ChatScreen("ses_1", Nav(), {}) }
+
+    /** A long reply with everything in it: headings, lists, a table, a quote, code, and the files the agent wrote. */
+    private fun rich(live: Boolean = false) {
+        chat()
+        val c = Graph.chats.chat("ses_1"); c.messages.clear()
+        fun q(t: String) = kotlinx.serialization.json.JsonPrimitive(t).toString()
+        fun part(json: String) = Part(OcJson.parseToJsonElement(json) as JsonObject)
+        fun msg(id: String, role: String, done: Boolean, vararg parts: Part) = c.messages.add(ChatMessage(id, MessageInfo(id = id, sessionID = "ses_1", role = role, modelID = "deepseek-v4.1-flash", time = TimeInfo(created = 1_766_000_000_000, completed = if (done) 1_766_000_060_000 else null))).also { m -> m.parts.addAll(parts) })
+        val kt = "/** Цена с учётом скидки. */\nfun price(base: Int, off: Double = 0.1): Int {\n    // копейки не показываем\n    val sum = base * (1 - off)\n    return sum.toInt()\n}\n\nfun main() {\n    listOf(\"Латте\" to 240, \"Раф\" to 310).forEach { (name, p) ->\n        println(name + price(p))\n    }\n}"
+        msg("m1", "user", true, part("""{"id":"a1","type":"text","text":"Посчитай цены со скидкой и покажи код"}"""))
+        val write = """{"id":"w1","type":"tool","tool":"write","callID":"w1","state":{"status":"${if (live) "running" else "completed"}","input":{"filePath":"/root/chats/Price.kt","content":${q(kt)}},"output":"ok","time":{"start":1,"end":2}}}"""
+        if (live) {
+            Graph.chats.statuses.value = mapOf("ses_1" to "busy")
+            msg("m2", "assistant", false, part("""{"id":"r1","type":"reasoning","text":"Нужна функция цены.","time":{"start":1,"end":2}}"""), part("""{"id":"t1","type":"text","text":"Сейчас напишу функцию и проверю её на двух напитках."}"""),
+                part("""{"id":"w0","type":"tool","tool":"write","callID":"w0","state":{"status":"pending","input":{},"raw":""}}"""))
+        } else msg("m2", "assistant", true, part("""{"id":"r1","type":"reasoning","text":"Нужна функция цены.","time":{"start":1,"end":2}}"""), part(write), part("""{"id":"t1","type":"text","text":${q(
+            "Готово: функция считает цену и отбрасывает копейки.\n\n## Код\n\nСкидка по умолчанию **10%**, её можно передать в `off`.\n\n```kotlin\n$kt\n```\n\n## Что получилось\n\n| Напиток | Было | Стало |\n|---|---|---|\n| Латте | 240 ₽ | 216 ₽ |\n| Раф | 310 ₽ | 279 ₽ |\n\n1. Запусти `kotlinc Price.kt`\n2. Поменяй скидку, если нужно\n   - для своих 15%\n   - утром 20%\n\n> Цены округляются вниз, в пользу гостя.\n\n```bash\nkotlinc Price.kt -include-runtime -d price.jar && java -jar price.jar\n```")}}"""))
+    }
+    @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun richDark() = shot("rich-dark", before = { rich() }) { ChatScreen("ses_1", Nav(), {}) }
+    @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun richLight() = shot("rich-light", "light", { rich() }) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun writingDark() = shot("writing-dark", before = { rich(live = true) }) { ChatScreen("ses_1", Nav(), {}) }
+
+    /** Every family of languages in its colours, a long block while it is typed, a wide table, a diff. */
+    @Composable private fun Codes() = Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        app.ocmobile.ui.components.CodeBlock("<!-- меню -->\n<section class=\"menu\" id=\"top\">\n  <h1>Кофе</h1>\n  <script>\n    const n = document.querySelector('.menu');\n    n.addEventListener('click', () => open(1200));\n  </script>\n</section>", "html")
+        app.ocmobile.ui.components.CodeBlock(".menu a:hover {\n  color: #4a7dfb; /* акцент */\n  padding: 12px 1.5rem;\n  background: var(--paper);\n}\n@media (max-width: 600px) { .menu { display: grid } }", "css")
+        app.ocmobile.ui.components.CodeBlock("{\n  \"name\": \"Латте\",\n  \"price\": 240,\n  \"hot\": true\n}", "json")
+        app.ocmobile.ui.components.CodeBlock("# собрать и запустить\ncd ~/site && npm run build -- --minify\nPORT=3000 node server.js | tee \"\$HOME/log.txt\"", "bash")
+        app.ocmobile.ui.components.CodeBlock("@dataclass\nclass Drink:\n    \"\"\"Напиток.\"\"\"\n    name: str\n\ndef price(d: Drink, off=0.1) -> int:\n    # без копеек\n    return round(d.price * (1 - off))", "python")
+        app.ocmobile.ui.components.DiffView("--- a/menu.css\n+++ b/menu.css\n@@ -3,3 +3,3 @@\n .menu {\n-  color: red;\n+  color: #141413;\n }")
+        app.ocmobile.ui.components.CodeBlock((1..57).joinToString("\n") { "val line$it = price($it)" }, "kotlin", live = true)
+    }
+    @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun codesDark() = shot("codes-dark") { Codes() }
+    @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun codesLight() = shot("codes-light", "light") { Codes() }
+
+    /** The card of a file being written: nothing yet, the text running through, and an edit. */
+    @Composable private fun Writing() = Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        fun part(id: String, tool: String, status: String, input: String) = Part(OcJson.parseToJsonElement("""{"id":"$id","type":"tool","tool":"$tool","callID":"$id","state":{"status":"$status","input":$input}}""") as JsonObject)
+        val body = (1..60).joinToString("\\n") { "val line$it = price($it)" }
+        app.ocmobile.ui.components.WritingCard(part("w1", "write", "pending", "{}"), null) {}
+        app.ocmobile.ui.components.WritingCard(part("w2", "write", "running", """{"filePath":"/a/Price.kt","content":"$body"}"""), "Price.kt") {}
+        app.ocmobile.ui.components.WritingCard(part("w3", "edit", "running", """{"filePath":"/a/menu.css","oldString":"color: red;","newString":"color: #141413;\\npadding: 12px;"}"""), "menu.css") {}
+    }
+    @Test fun writingCards() { shot("writing-cards", "light", then = { compose.mainClock.advanceTimeBy(4_000) }) { Writing() } }
+
     /** ⋯, "Find in chat", a word: the newest place is lit and counted. */
     private fun find(mode: String) = shot("chat-find-$mode", mode, ::chat, then = {
         compose.onNodeWithContentDescription("Меню чата").performClick(); compose.mainClock.advanceTimeBy(600)
