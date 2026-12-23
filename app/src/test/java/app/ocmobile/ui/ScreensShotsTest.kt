@@ -13,7 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import app.ocmobile.Graph
 import app.ocmobile.api.EventHub
@@ -52,6 +57,7 @@ import app.ocmobile.ui.theme.OcTheme
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,6 +72,9 @@ import org.robolectric.annotation.GraphicsMode
 class ScreensShotsTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** The language and the tasks are the whole app's, and other tests run in the same process. */
+    @After fun back() { I18n.lang = "system"; Scheduler.tasks.value = emptyList() }
 
     private fun wire(mode: String) {
         val a = compose.activity.application
@@ -130,6 +139,16 @@ class ScreensShotsTest {
     }
     @Test fun chatDark() = shot("chat-dark", before = ::chat) { ChatScreen("ses_1", Nav(), {}) }
     @Test fun chatLight() = shot("chat-light", "light", ::chat) { ChatScreen("ses_1", Nav(), {}) }
+
+    /** ⋯, "Find in chat", a word: the newest place is lit and counted. */
+    private fun find(mode: String) = shot("chat-find-$mode", mode, ::chat, then = {
+        compose.onNodeWithContentDescription("Меню чата").performClick(); compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithText("Найти в чате").performClick(); compose.mainClock.advanceTimeBy(600)
+        compose.onNode(hasSetTextAction()).performTextInput("меню"); compose.mainClock.advanceTimeBy(1_500)
+        compose.onNodeWithText("3 / 3").assertExists()
+    }) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun findDark() = find("dark")
+    @Test fun findLight() = find("light")
 
     @Composable private fun Parts() = Column(Modifier.padding(vertical = 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FindBar("меню", {}, 2, 3, {}, {})

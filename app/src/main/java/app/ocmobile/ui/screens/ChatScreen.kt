@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
@@ -416,7 +418,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
                         // our own bubble already appeared as a draft (zzzz-local-…); the real one from the server replaces it without appearing twice
                         Appear(animate = chat.live && head.id !in chat.initialIds && !(m.info.isUser && !m.id.startsWith("zzzz-local")), modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
-                            val found by androidx.compose.animation.core.animateFloatAsState(if (turn.any { it.id == lit || it.id == foundIn }) 1f else 0f, tween(if (lit != null || foundIn != null) 150 else 600), label = "found")
+                            val found by androidx.compose.animation.core.animateFloatAsState(if (turn.any { it.id == lit }) 1f else 0f, tween(if (lit != null) 150 else 600), label = "found")
+                            val mark = find?.takeIf { it.trim().length >= 2 }?.let { q -> app.ocmobile.ui.components.FindMark(q, turn.any { it.id == foundIn }) }
+                            androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalFind provides mark) {
                             Column(if (found > 0f) Modifier.background(Oc.c.accent.copy(alpha = 0.12f * found), Oc.round(16.dp)) else Modifier) {
                             ChapterLine(id, head.id)
                             if (head !== m) ChapterLine(id, m.id)
@@ -431,6 +435,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 parts = if (turn.size == 1) m.parts else turn.flatMap { it.parts },
                                 onRetry = if (m === chat.messages.lastOrNull() && !busy && m.info.time.completed != null) ({ retry(m) }) else null,
                             )
+                            }
                             }
                         }
                     }
@@ -525,12 +530,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     if (!incognito) {
                         // no title over the chat: rename, pin, memory, changes, fork, compact, archive and delete live here
                         Box {
-                            if (joined) Box(Modifier.size(48.dp).clip(CircleShape).tap { menu = true }, contentAlignment = Alignment.Center) { Ico(Ic.More, size = 22.dp) }
+                            if (joined) Box(Modifier.size(48.dp).clip(CircleShape).tap { menu = true }.semantics { contentDescription = app.ocmobile.data.I18n.t("Chat menu") }, contentAlignment = Alignment.Center) { Ico(Ic.More, size = 22.dp) }
                             // the same round button as the usage ring next to it, so the two sit as a pair
                             else if (Oc.look.id == "kimi" || Oc.look.id == "cloud") {
                                 Spacer(Modifier.width(8.dp))
                                 Box(
-                                    Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
+                                    Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true }.semantics { contentDescription = app.ocmobile.data.I18n.t("Chat menu") },
                                     contentAlignment = Alignment.Center,
                                 ) { Ico(Ic.More, size = 22.dp) }
                             } else IconBtn(Ic.More, { menu = true })

@@ -145,13 +145,13 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                 // like in the TUI: a full-width dark block with a blue bar on the left
                 Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).background(c.userBubble).longPressAnchored(onLong)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(c.link))
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
                 }
             } else when (Oc.look.user) {
                 // Messenger: a bubble with a tail and the time inside
                 "tail" -> Box(Modifier.widthIn85().clip(TailShape(right = true)).background(c.userBubble).longPressAnchored(onLong).padding(start = 14.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
+                        Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
                         Txt(hhmm(m.info.time.created), size = 11.sp, color = c.text.copy(alpha = 0.55f))
                     }
                 }
@@ -160,7 +160,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     Txt("YOU, " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
                     Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                         Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
-                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                        Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                     }
                 }
                 // Cards: a card with a header
@@ -169,14 +169,14 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent)); Spacer(Modifier.width(8.dp))
                         Txt("You", size = 13.sp, color = c.textDim, weight = FontWeight.Medium); Spacer(Modifier.width(6.dp)); Txt(hhmm(m.info.time.created), size = 12.sp, color = c.textDim)
                     }
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
                 }
                 // Hairline: a 1px frame, no fill
                 "line" -> Box(Modifier.widthIn85().clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).longPressAnchored(onLong).padding(horizontal = 16.dp, vertical = 11.dp)) {
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
                 else -> Box(Modifier.widthIn85().clip(Oc.round(22.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
             }
             // the same floating card as the reply's ⋯, right at the bubble

@@ -259,9 +259,30 @@ private fun MdText(
     }
     val dir = remember(text) { if (isRtl(text.text)) androidx.compose.ui.text.style.TextDirection.Rtl else androidx.compose.ui.text.style.TextDirection.Ltr }
     Text(
-        text, color = color, fontSize = fontSize, lineHeight = lineHeight, fontFamily = fontFamily, fontWeight = fontWeight, modifier = draw,
+        marked(text), color = color, fontSize = fontSize, lineHeight = lineHeight, fontFamily = fontFamily, fontWeight = fontWeight, modifier = draw,
         style = androidx.compose.ui.text.TextStyle(textDirection = dir), onTextLayout = { layout = it },
     )
+}
+
+/** What "Find in chat" looks for, for the texts under it to mark; [here]: in the message being shown the marks are stronger. */
+data class FindMark(val q: String, val here: Boolean)
+val LocalFind = androidx.compose.runtime.compositionLocalOf<FindMark?> { null }
+
+/** The text with every place of the words marked as with a highlighter; the letters stay as they are. */
+@Composable
+fun marked(text: androidx.compose.ui.text.AnnotatedString): androidx.compose.ui.text.AnnotatedString {
+    val m = LocalFind.current ?: return text
+    val ink = Oc.c.text
+    return remember(text, m, ink) {
+        val needle = app.ocmobile.data.Search.fold(m.q.trim())
+        if (needle.length < 2) return@remember text
+        val folded = app.ocmobile.data.Search.fold(text.text)
+        val style = androidx.compose.ui.text.SpanStyle(background = ink.copy(alpha = if (m.here) 0.26f else 0.13f))
+        androidx.compose.ui.text.AnnotatedString.Builder(text).apply {
+            var i = folded.indexOf(needle)
+            while (i >= 0) { addStyle(style, i, i + needle.length); i = folded.indexOf(needle, i + needle.length) }
+        }.toAnnotatedString()
+    }
 }
 
 /**
