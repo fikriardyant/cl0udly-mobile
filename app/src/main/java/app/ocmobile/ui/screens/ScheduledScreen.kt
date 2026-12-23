@@ -40,6 +40,7 @@ import app.ocmobile.Graph
 import app.ocmobile.data.ScheduledTask
 import app.ocmobile.data.Scheduler
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.components.sheetCard
 import app.ocmobile.ui.components.EmptyState
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.OcSheet
@@ -73,7 +74,7 @@ fun ScheduledScreen(nav: Nav, onMenu: () -> Unit) {
             } else LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(tasks, key = { it.id }) { t -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     Row(
-                        Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
+                        Modifier.fillMaxWidth().sheetCard()
                             .tap(scale = 0.985f) { edit = t }.padding(20.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

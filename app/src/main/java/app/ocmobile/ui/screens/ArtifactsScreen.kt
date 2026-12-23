@@ -46,6 +46,7 @@ import app.ocmobile.api.long
 import app.ocmobile.api.obj
 import app.ocmobile.api.str
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.components.sheetCard
 import app.ocmobile.ui.components.CodeBlock
 import app.ocmobile.ui.components.DiffView
 import app.ocmobile.ui.components.EmptyState
@@ -146,7 +147,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
             else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(list, key = { it.key }) { a -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     Row(
-                        Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
+                        Modifier.fillMaxWidth().sheetCard()
                             .tap(scale = 0.985f) { open = a }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

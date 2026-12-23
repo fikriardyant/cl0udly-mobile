@@ -1,6 +1,5 @@
 package app.ocmobile.ui.screens
 
-import app.ocmobile.ui.openLink
 import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.screenBackdrop
 import android.content.Intent
@@ -400,68 +399,6 @@ fun ProfileScreen(nav: Nav) {
 }
 
 // ---------- About ----------
-
-/** The project's own places on the web. */
-object Links {
-    const val ALMOST = "https://almost-apps.vercel.app/en"
-    const val SITE = "$ALMOST/download/cl0udly"
-    const val TELEGRAM = "https://t.me/almost_offi"
-}
-
-@Composable
-fun AboutScreen(nav: Nav) {
-    val c = Oc.c
-    val ctx = LocalContext.current
-    fun open(u: String) = ctx.openLink(u)
-    Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens5")) {
-        TopBar("About", left = { IconBtn(Ic.Back, { nav.pop() }) })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
-            // who made it and where to follow it; a row without a link yet stays hidden
-            SettingsGroup {
-                SettingsRow("cl0udly on the web", subtitle = "almost-apps.vercel.app", icon = Ic.Globe, onClick = { open(Links.SITE) })
-                SettingsRow("Made by almost", subtitle = "Other apps from the same hands", icon = Ic.Cloud, onClick = { open(Links.ALMOST) })
-                if (Links.TELEGRAM.isNotBlank()) SettingsRow("Telegram channel", subtitle = "almost_offi: news and test builds", icon = Ic.Chat, onClick = { open(Links.TELEGRAM) })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("cl0udly", subtitle = "v${BuildConfig.VERSION_NAME}", icon = Ic.Info)
-                SettingsRow("What's new", subtitle = "What the newest version brought", icon = Ic.Sparkle, onClick = { app.ocmobile.ui.components.WhatsNewUi.open = true })
-                SettingsRow("cl0udly", subtitle = Graph.prefs.petCount.let { "Petted $it ${if (it == "1") "time" else "times"}" }, icon = Ic.Cloud, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.MascotSettings) })
-                SettingsRow("Source on GitHub", subtitle = "mistqkw/cl0udly-mobile", icon = Ic.GitHub, onClick = { open("https://github.com/mistqkw/cl0udly-mobile") })
-                SettingsRow("OpenCode (in container)", subtitle = Graph.prefs.opencodeVersion.ifBlank { "not installed" }, icon = Ic.Terminal)
-                SettingsRow("OpenCode documentation", icon = Ic.External, onClick = { open("https://opencode.ai/docs") })
-                SettingsRow("OpenCode Go console", icon = Ic.External, onClick = { open("https://opencode.ai/console") })
-            }
-            // Updates from GitHub releases
-            val upd by app.ocmobile.data.Updater.state.collectAsState()
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow(
-                    "Check for updates", icon = Ic.Download, chevron = true,
-                    subtitle = when (val u = upd) {
-                        is app.ocmobile.data.Updater.State.Checking -> "Checking GitHub…"
-                        is app.ocmobile.data.Updater.State.UpToDate -> "You're on the newest version"
-                        is app.ocmobile.data.Updater.State.Available -> "${u.r.name} is out. Tap to install"
-                        is app.ocmobile.data.Updater.State.Downloading -> "Downloading ${(u.progress * 100).toInt()}%"
-                        is app.ocmobile.data.Updater.State.Installing -> "Installing…"
-                        is app.ocmobile.data.Updater.State.Failed -> u.message
-                        else -> "From releases of ${app.ocmobile.data.Updater.REPO}"
-                    },
-                    onClick = {
-                        if (upd !is app.ocmobile.data.Updater.State.Available) app.ocmobile.data.Updater.check()
-                        app.ocmobile.ui.components.UpdateUi.open.value = true
-                    },
-                )
-                SettingsRow("Check automatically", subtitle = "Looks for a new version when the app starts", icon = Ic.Refresh,
-                    trailing = { OcSwitch(Graph.prefs.updateAuto) { Graph.prefs.updateAuto = it } })
-            }
-            Txt(
-                "Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.",
-                size = 13.sp, color = c.textDim, modifier = Modifier.padding(20.dp), lineHeight = 19.sp,
-            )
-        }
-    }
-}
 
 /** "310 MB", "1.2 GB". */
 private fun mbs(n: Long) = if (n >= 1_000_000_000) String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9) else "${n / 1_000_000} MB"

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -311,15 +312,23 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
                 Column(
                     (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, c.border, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
                         .then(if (i == sections.lastIndex) Modifier.animateContentSize(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) else Modifier),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) { sec.forEachIndexed { j, b -> MdBlock(b, chat, family, mono, headTop = !(boxed && j == 0)) } }
+                ) { sec.forEachIndexed { j, b -> Box(Modifier.padding(top = gap(sec.getOrNull(j - 1), b))) { MdBlock(b, chat, family, mono) } } }
             }
         }
         return
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        blocks.forEach { b -> MdBlock(b, chat, family, mono) }
+    Column(modifier.fillMaxWidth()) {
+        blocks.forEachIndexed { i, b -> Box(Modifier.padding(top = gap(blocks.getOrNull(i - 1), b))) { MdBlock(b, chat, family, mono) } }
     }
+}
+
+/** The room over a block: a list stays together, a paragraph after it stands apart, a heading holds to its own text. */
+private fun gap(before: Block?, b: Block): androidx.compose.ui.unit.Dp = when {
+    before == null -> 0.dp
+    before is Block.Item && b is Block.Item -> 6.dp
+    b is Block.Head -> 22.dp
+    before is Block.Head -> 8.dp
+    else -> 14.dp
 }
 
 /** A paragraph that is one bold phrase and nothing else, as a level 3 heading. */
@@ -345,14 +354,13 @@ private fun sections(blocks: List<Block>): List<List<Block>> {
 }
 
 @Composable
-private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.font.FontFamily, mono: androidx.compose.ui.text.font.FontFamily, headTop: Boolean = true) {
+private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.font.FontFamily, mono: androidx.compose.ui.text.font.FontFamily) {
     val c = Oc.c
     when (b) {
         is Block.Para -> MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 28.sp) * Oc.lineK, fontFamily = family)
         is Block.Head -> MdText(
             remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text,
             fontSize = when (b.level) { 1 -> if (chat) 26.sp else 24.sp; 2 -> if (chat) 23.sp else 21.sp; else -> if (chat) 20.sp else 18.sp }, fontWeight = FontWeight.SemiBold, fontFamily = family,
-            modifier = Modifier.padding(top = if (headTop) 6.dp else 0.dp),
         )
         is Block.Code -> when (b.lang.lowercase()) {
             "plot" -> PlotBlock(b.code)
@@ -365,8 +373,9 @@ private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.fo
             androidx.compose.foundation.text.selection.DisableSelection { Text(if (b.marker[0].isDigit()) b.marker else "•", color = c.text, fontSize = 18.sp, fontFamily = family, modifier = Modifier.width(26.dp)) }
             MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 27.sp) * Oc.lineK, fontFamily = family, modifier = Modifier.weight(1f))
         } }
-        is Block.Quote -> Dir(b.text) { Row(Modifier.fillMaxWidth()) {
-            Box(Modifier.width(3.dp).height(24.dp).background(c.border))
+        is Block.Quote -> Dir(b.text) { Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+            // as tall as the quote: it used to stand beside the first line only
+            Box(Modifier.width(2.dp).fillMaxHeight().background(c.border))
             Spacer(Modifier.width(12.dp))
             MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.textDim, fontSize = 18.sp, lineHeight = 27.sp * Oc.lineK, fontFamily = family)
         } }
