@@ -7,7 +7,7 @@
   <a href="../../releases"><img src="https://img.shields.io/github/downloads/mistqkw/cl0udly-mobile/total?style=flat-square&label=downloads&labelColor=141413&color=3fb98b" alt="Downloads"></a>
   <a href="../../stargazers"><img src="https://img.shields.io/github/stars/mistqkw/cl0udly-mobile.svg?style=flat-square&label=stars&labelColor=141413&color=e0a33a" alt="Stars"></a>
   <img src="https://img.shields.io/badge/Android-8%2B-F0EEE6?style=flat-square&labelColor=141413" alt="Android 8+">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/mistqkw/cl0udly-mobile?style=flat-square&labelColor=141413&color=F0EEE6" alt="GPL-3.0 license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-F0EEE6?style=flat-square&labelColor=141413" alt="GPL-3.0 license"></a>
 </p>
 
 <p align="center">
