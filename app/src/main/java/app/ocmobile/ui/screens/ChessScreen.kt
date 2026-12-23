@@ -66,8 +66,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -114,26 +113,18 @@ fun ChessScreen(start: String? = null) {
     val v = ChessGame.version
 
     Box(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 8.dp)) {
-            val density = LocalDensity.current
-            // The rows around the board report their height, so the board is a square no wider than the screen
-            // and no taller than what they leave: upright, sideways or on a tablet, the whole game fits.
-            var topStrip by remember { mutableIntStateOf(with(density) { 56.dp.roundToPx() }) }
-            var bottomStrip by remember { mutableIntStateOf(with(density) { 56.dp.roundToPx() }) }
-            var moves by remember { mutableIntStateOf(with(density) { 26.dp.roundToPx() }) }
-            var controls by remember { mutableIntStateOf(with(density) { 58.dp.roundToPx() }) }
-            val side = with(density) {
-                minOf(constraints.maxWidth, (constraints.maxHeight - topStrip - bottomStrip - moves - controls).coerceAtLeast(0)).toDp()
-            }
+        Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 8.dp)) {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().onSizeChanged { topStrip = it.height }) { PlayerStrip(you = false) }
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { Board(Modifier.size(side)) }
-                Box(Modifier.fillMaxWidth().onSizeChanged { bottomStrip = it.height }) { PlayerStrip(you = true) }
-                Box(Modifier.fillMaxWidth().onSizeChanged { moves = it.height }) { MoveList(v) }
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.fillMaxWidth().onSizeChanged { controls = it.height }) {
-                    Controls(onNew = { page = "new" }, onHistory = { page = "history" })
+                PlayerStrip(you = false)
+                // the board gets the room the strips, moves and buttons leave: a square no wider than the
+                // screen and no taller than that room, so the rows keep their full height in every pose
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val side = minOf(maxWidth, maxHeight)
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Board(Modifier.size(side)) }
                 }
+                PlayerStrip(you = true)
+                MoveList(v)
+                Controls(onNew = { page = "new" }, onHistory = { page = "history" })
             }
         }
         AnimatedVisibility(result && ChessGame.finished, enter = fadeIn(tween(160)), exit = fadeOut(tween(120))) {
@@ -468,6 +459,7 @@ private fun ControlBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     val fg = when { primary -> c.bg; enabled -> c.text; else -> c.textDim.copy(alpha = 0.5f) }
     Column(
         modifier.clip(Oc.round(14.dp)).background(if (primary) c.accent else c.surface).border(1.dp, if (primary) c.accent else c.border, Oc.round(14.dp))
+            .testTag("chess-control:$label")
             .tap(enabled = enabled, onClick = onClick).padding(vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
