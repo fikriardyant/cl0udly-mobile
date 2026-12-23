@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -42,10 +43,13 @@ import app.ocmobile.runtime.RuntimePaths
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.components.ChoiceRow
 import app.ocmobile.ui.components.DrawnCheck
+import app.ocmobile.ui.components.OcDialog
 import app.ocmobile.ui.components.OcSwitch
+import app.ocmobile.ui.components.OcTextField
 import app.ocmobile.ui.components.Segmented
 import app.ocmobile.ui.components.SettingsGroup
 import app.ocmobile.ui.components.SettingsRow
+import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.screens.AboutScreen
 import app.ocmobile.ui.screens.ChatScreen
 import app.ocmobile.ui.screens.FindBar
@@ -149,6 +153,28 @@ class ScreensShotsTest {
     }) { ChatScreen("ses_1", Nav(), {}) }
     @Test fun findDark() = find("dark")
     @Test fun findLight() = find("light")
+
+    /** Dialogs are windows of their own: the picture is of that window. */
+    private fun dialog(name: String, mode: String, content: @Composable () -> Unit) {
+        wire(mode)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { OcTheme { content() } }
+        compose.mainClock.advanceTimeBy(1_500)
+        val dir = File("build/shots").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun dialogDelete() = dialog("dialog-delete", "dark") {
+        OcDialog("Delete this set?", {}, "Delete", {}, danger = true) { Txt("Nothing after it is lost.") }
+    }
+    @Test fun dialogSave() = dialog("dialog-save", "light") {
+        OcDialog("Rename session", {}, "Save", {}) { OcTextField("Сайт для кофейни", {}) }
+    }
+    @Test fun dialogLong() = dialog("dialog-long", "light") {
+        OcDialog("cl0udly closed unexpectedly", {}, "Copy details for a bug report", {}) { Txt("Nothing after it is lost.") }
+    }
+    @Test fun dialogInfo() = dialog("dialog-info", "dark") {
+        OcDialog("How this is counted", {}) { Txt("Nothing after it is lost.") }
+    }
 
     @Composable private fun Parts() = Column(Modifier.padding(vertical = 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FindBar("меню", {}, 2, 3, {}, {})
