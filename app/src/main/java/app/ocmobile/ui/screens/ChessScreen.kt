@@ -508,11 +508,17 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
     }
     val yourKing = Chess.KING or (if (ChessGame.youBlack) Chess.BLACK else 0)
     val theirKing = Chess.KING or (if (ChessGame.youBlack) 0 else Chess.BLACK)
-    Column(
-        Modifier.fillMaxSize().background(c.bg).tap(scale = 1f) {}.navigationBarsPadding().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Canvas(Modifier.size(width = 240.dp, height = 120.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).tap(scale = 1f) {}.navigationBarsPadding()) {
+        val tight = maxHeight < 560.dp
+        val gap = if (tight) 14.dp else 28.dp
+        val room = maxHeight
+        // centered while it fits; on a short screen (landscape, split screen) it scrolls instead of cutting the buttons
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = room).padding(horizontal = 24.dp, vertical = if (tight) 12.dp else 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        ) {
+        Canvas(Modifier.size(width = 240.dp, height = if (tight) 88.dp else 120.dp)) {
             val s = size.height * 0.9f
             val floor = size.height
             drawLine(c.border, Offset(0f, floor - 1f), Offset(size.width, floor - 1f), 1.dp.toPx())
@@ -526,13 +532,13 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
                 rotate(-90f * tip.value, pivot = Offset(x + s * 0.2f, floor)) { drawPiece(fallen, Offset(x, floor - s), s) }
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(gap))
         Box(Modifier.graphicsLayer { alpha = rise.value; translationY = (1f - rise.value) * 24.dp.toPx() }) {
             Txt(title, size = 40.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
         }
         Spacer(Modifier.height(4.dp))
         Txt(why, size = 15.sp, color = c.textDim, align = TextAlign.Center)
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(gap))
 
         // the game in three numbers
         val entry = ChessGame.games.firstOrNull { it.id == ChessGame.current }
@@ -541,14 +547,14 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
         fun material(black: Boolean) = board.sumOf { if (it != 0 && Chess.isBlack(it) == black) Chess.worth(Chess.kind(it)) else 0 }
         val lead = material(ChessGame.youBlack) - material(!ChessGame.youBlack)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp))) {
-            ResultStat("${(ChessGame.moves.size + 1) / 2}", "moves", Modifier.weight(1f))
+            ResultStat("${(ChessGame.moves.size + 1) / 2}", "moves", Modifier.weight(1f), tight)
             Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
-            ResultStat("$minutes", "minutes", Modifier.weight(1f))
+            ResultStat("$minutes", "minutes", Modifier.weight(1f), tight)
             Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
-            ResultStat(if (lead > 0) "+$lead" else "$lead", "material", Modifier.weight(1f))
+            ResultStat(if (lead > 0) "+$lead" else "$lead", "material", Modifier.weight(1f), tight)
         }
         if (ChessGame.talk && ChessGame.line.isNotEmpty()) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(if (tight) 8.dp else 14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val face = if (outcome == "win") CloudMood.Angry else if (outcome == "draw") CloudMood.Idle else CloudMood.Happy
                 Canvas(Modifier.size(width = 34.dp, height = 20.dp)) { drawIconCloud(0f, 0f, size.width, face, 0f, 0f, INK, outline = if (c.isDark) null else INK) }
@@ -556,14 +562,14 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
                 Txt(ChessGame.line, size = 14.sp, color = c.textDim, raw = true, maxLines = 2)
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(gap))
         Box(
             Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.accent).tap {
                 ChessGame.newGame(ChessGame.youBlack, ChessGame.rival, ChessGame.level); onBoard()
-            }.padding(vertical = 15.dp),
+            }.padding(vertical = if (tight) 12.dp else 15.dp),
             contentAlignment = Alignment.Center,
         ) { Txt("Rematch", size = 16.sp, color = c.bg, weight = FontWeight.SemiBold) }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if (tight) 6.dp else 8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f).clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).tap { onNew() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                 Txt("New game", size = 14.sp)
@@ -572,12 +578,14 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
                 Txt("Look at the board", size = 14.sp)
             }
         }
+        }
+        }
     }
 }
 
 @Composable
-private fun ResultStat(value: String, label: String, modifier: Modifier) {
-    Column(modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun ResultStat(value: String, label: String, modifier: Modifier, tight: Boolean = false) {
+    Column(modifier.padding(vertical = if (tight) 7.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Txt(value, size = 22.sp, weight = FontWeight.SemiBold, raw = true)
         Txt(label, size = 12.sp, color = Oc.c.textDim)
     }

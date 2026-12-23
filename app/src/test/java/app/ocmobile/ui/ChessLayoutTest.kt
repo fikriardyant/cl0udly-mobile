@@ -4,7 +4,11 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,4 +100,34 @@ class ChessLayoutTest {
 
     @Test @Config(qualifiers = "w800dp-h600dp-land-mdpi")
     fun smallLandscape() = shot("chess-small-landscape")
+
+    /** The end-of-game page in landscape with the room's top bar and the phone's bottom bar over it. */
+    @Test @Config(qualifiers = "w960dp-h600dp-land-mdpi")
+    fun resultLandscape() {
+        wire()
+        ChessGame.talkOn(true)
+        ChessGame.newGame(false, "engine", 3)
+        compose.setContent {
+            OcTheme {
+                Box(Modifier.fillMaxSize().background(Oc.c.bg), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
+                        Spacer(Modifier.fillMaxWidth().height(56.dp))
+                        Box(Modifier.weight(1f).fillMaxWidth()) { ChessScreen() }
+                        Spacer(Modifier.fillMaxWidth().height(48.dp))
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.activity.runOnUiThread { ChessGame.resign() }
+        compose.waitForIdle()
+        val dir = File("build/shots").apply { mkdirs() }
+        File(dir, "chess-result-landscape.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val root = compose.onRoot().getUnclippedBoundsInRoot()
+        for (label in listOf("Rematch", "Look at the board")) {
+            val button = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
+            assertTrue("$label is squeezed to ${button.bottom - button.top}", button.bottom - button.top > 10.dp)
+            assertTrue("$label ends at ${button.bottom} below the screen ${root.bottom}", button.bottom <= root.bottom)
+        }
+    }
 }
