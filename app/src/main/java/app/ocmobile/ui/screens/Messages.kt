@@ -544,7 +544,7 @@ private fun segment(parts: List<Part>): List<List<Part>> {
 }
 
 internal fun stepsSummary(parts: List<Part>): String {
-    var thought = false; var prefsSeen = false; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
+    var thought = false; var prefsSeen = false; var skills = 0; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
     // count distinct files: two edits of one file are "edited a file"
     val reads = HashSet<String>(); val edits = HashSet<String>(); val made = HashSet<String>()
     parts.forEach { p ->
@@ -554,6 +554,7 @@ internal fun stepsSummary(parts: List<Part>): String {
         when {
             t == "bash" -> cmd++
             t == "task" -> team++
+            t == "skill" -> skills++
             t == "read" -> reads += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t == "write" && p.raw.obj("state")?.obj("metadata")?.str("exists") != "true" -> made += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t in setOf("edit", "write", "patch", "multiedit", "apply_patch") -> edits += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
@@ -566,6 +567,7 @@ internal fun stepsSummary(parts: List<Part>): String {
     // each piece is translated on its own (the whole line has too many combinations for the dictionary), then joined
     val bits = buildList {
         if (thought) add("thought")
+        if (skills > 0) add(if (skills == 1) "loaded a skill" else "loaded $skills skills")
         if (team > 0) add(if (team == 1) "asked a helper" else "asked $team helpers")
         if (cmd > 0) add(if (cmd == 1) "ran a command" else "ran $cmd commands")
         if (reads.isNotEmpty()) add(if (reads.size == 1) "read a file" else "read ${reads.size} files")

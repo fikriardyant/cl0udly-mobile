@@ -670,8 +670,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
                 app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->
                     val tps = app.ocmobile.data.Speed.tps(a[1])
+                    // it stands over the chat's own text: only at the end of the chat is the place under it free
+                    val seen by androidx.compose.animation.core.animateFloatAsState(if (stick) 1f else 0f, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "speed")
                     Txt(if (a[2] >= 0) "Average $tps tok/s, first token in ${app.ocmobile.data.Speed.sec(a[2])} s" else "Average $tps tok/s",
-                        Modifier.fillMaxWidth().padding(bottom = 4.dp), size = 12.sp, color = Oc.c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
+                        Modifier.fillMaxWidth().graphicsLayer { alpha = seen }.padding(bottom = 4.dp), size = 12.sp, color = Oc.c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {

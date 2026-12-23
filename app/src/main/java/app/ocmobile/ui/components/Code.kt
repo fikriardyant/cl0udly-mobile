@@ -57,7 +57,7 @@ import kotlinx.coroutines.delay
  * going up, so the writing is seen and the chat doesn't run away; done, it opens from its first line.
  */
 @Composable
-fun CodeBlock(code: String, lang: String = "", modifier: Modifier = Modifier, file: String? = null, live: Boolean = false) {
+fun CodeBlock(code: String, lang: String = "", modifier: Modifier = Modifier, file: String? = null, live: Boolean = false, start: Int = 1) {
     val c = Oc.c
     val wrap = Graph.prefs.wrapLines
     val text = code.trimEnd('\n')
@@ -90,7 +90,7 @@ fun CodeBlock(code: String, lang: String = "", modifier: Modifier = Modifier, fi
         else Row(Modifier.padding(top = 2.dp, bottom = if (all || live) 16.dp else 4.dp).then(if (window) Modifier.fadeTop(c.codeBg) else Modifier)) {
             // numbers stay put while the code scrolls sideways
             if (numbers) Text(
-                (from + 1..from + shown.count { it == '\n' } + 1).joinToString("\n"), color = c.textDim.copy(alpha = 0.4f), fontFamily = Oc.mono, fontSize = blockSp(-2), lineHeight = blockLh(),
+                (from + start until from + start + 1 + shown.count { it == '\n' }).joinToString("\n"), color = c.textDim.copy(alpha = 0.4f), fontFamily = Oc.mono, fontSize = blockSp(-2), lineHeight = blockLh(),
                 textAlign = TextAlign.End, softWrap = false, modifier = Modifier.padding(start = 12.dp, end = 12.dp).widthIn(min = 16.dp),
             )
             val body = @Composable {

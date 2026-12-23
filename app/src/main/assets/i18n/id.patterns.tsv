@@ -208,3 +208,7 @@ Already saved: (.+)	Sudah disimpan: $1
 Delete (\d+) items\?	Hapus $1 item?
 created (\d+) files	membuat $1 file
 (\d+) s	$1 dtk
+loaded (\d+) skills	memuat $1 skill
+Thought for (\d+) s	Berpikir $1 dtk
+Exit code (-?\d+)	Kode keluar $1
+Preview (.+\..+)	Pratinjau $1

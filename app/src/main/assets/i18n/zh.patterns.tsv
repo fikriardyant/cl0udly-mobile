@@ -210,3 +210,7 @@ Already saved: (.+)	已保存过：$1
 Delete (\d+) items\?	删除 $1 项？
 created (\d+) files	创建了 $1 个文件
 (\d+) s	$1 秒
+loaded (\d+) skills	加载了 $1 个技能
+Thought for (\d+) s	思考了 $1 秒
+Exit code (-?\d+)	退出码 $1
+Preview (.+\..+)	预览 $1

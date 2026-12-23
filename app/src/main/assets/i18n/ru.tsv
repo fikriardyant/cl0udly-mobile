@@ -2336,3 +2336,9 @@ Ask for a setting	Попроси поменять настройку
 "Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	«Сделай текст крупнее», «включи тёмную тему»: cl0udly сам меняет свои настройки, а переключатель появляется прямо в чате
 Watch it write	Видно, как он пишет
 A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	Файл появляется строка за строкой, пока агент его пишет. У кода понятные цвета, а таблицы помещаются на экран
+Loading the skill	Берёт скилл
+Loaded the skill	Взял скилл
+loaded a skill	взял скилл
+Nothing printed	Ничего не вывел
+Show all	Показать всё
+Show	Показать

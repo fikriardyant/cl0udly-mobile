@@ -211,3 +211,7 @@ Already saved: (.+)	Já salvo: $1
 Delete (\d+) items\?	Excluir $1 itens?
 created (\d+) files	criou $1 arquivos
 (\d+) s	$1 s
+loaded (\d+) skills	carregou $1 skills
+Thought for (\d+) s	Pensou por $1 s
+Exit code (-?\d+)	Código de saída $1
+Preview (.+\..+)	Prévia de $1

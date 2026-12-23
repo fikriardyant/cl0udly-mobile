@@ -186,6 +186,40 @@ class ScreensShotsTest {
     @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun richLight() = shot("rich-light", "light", { rich() }) { ChatScreen("ses_1", Nav(), {}) }
     @Test fun writingDark() = shot("writing-dark", before = { rich(live = true) }) { ChatScreen("ses_1", Nav(), {}) }
 
+    /** The steps opened, and every one of them opened by hand: the code behind a step crashed the app on a phone. */
+    private fun steps(live: Boolean = false) {
+        chat()
+        val c = Graph.chats.chat("ses_1"); c.messages.clear()
+        fun q(s: String) = kotlinx.serialization.json.JsonPrimitive(s).toString()
+        fun tool(id: String, tool: String, input: String, out: String = "", meta: String = "{}", status: String = "completed", end: Int = 400) =
+            """{"id":"$id","type":"tool","tool":"$tool","callID":"$id","state":{"status":"$status","input":$input,"output":${q(out)},"metadata":$meta,"time":{"start":1000,"end":${1000 + end}}}}"""
+        fun msg(id: String, role: String, done: Boolean, vararg parts: String) = c.messages.add(ChatMessage(id, MessageInfo(id = id, sessionID = "ses_1", role = role, modelID = "deepseek-v4.1-flash", time = TimeInfo(created = 1_766_000_000_000, completed = if (done) 1_766_000_060_000 else null))).also { m ->
+            parts.forEach { m.parts.add(Part(OcJson.parseToJsonElement(it) as JsonObject)) } })
+        val thought = "Сайт для проверки двигателя: одна страница, тёмный фон, крупные цифры. " .repeat(9)
+        val html = "<!doctype html>\n<html lang=\"ru\">\n<head>\n  <title>Двигатель</title>\n  <style>\n    body { color: #141413; padding: 12px }\n  </style>\n</head>\n<body>\n  <script>const on = document.querySelector('.go');</script>\n</body>\n</html>"
+        msg("m1", "user", true, """{"id":"u","type":"text","text":"Сделай сайт для проверки двигателя"}""")
+        msg("m2", "assistant", !live,
+            """{"id":"s1","type":"reasoning","text":${q(thought)},"time":{"start":1000,"end":9200}}""",
+            tool("s2", "skill", """{"name":"frontend-design"}""", "# Frontend design\nPick one display font."),
+            tool("s3", "read", """{"filePath":"/a/price.py"}""", "<path>/a/price.py</path>\n<content>\n41: def price(d, off=0.1):\n42:     # без копеек\n43:     return round(d * (1 - off))\n\n(End of file)\n</content>"),
+            tool("s4", "bash", """{"command":"cd ~/site && npm run build -- --minify","description":"Собирает сайт"}""", meta = """{"output":"vite v6.0.1 building for production...\n✓ 12 modules transformed.\ndist/index.html  4.10 kB","exit":0}""", end = 7300),
+            tool("s5", "bash", """{"command":"node check.js","description":"Проверяет страницу"}""", meta = """{"output":"Error: Cannot find module './engine'","exit":1}"""),
+            tool("s6", "write", """{"filePath":"/a/index.html","content":${q(html)}}"""),
+            tool("s7", "edit", """{"filePath":"/a/menu.css"}""", meta = """{"diff":${q("--- a/menu.css\n+++ b/menu.css\n@@ -3,3 +3,3 @@\n .menu {\n-  color: red;\n+  color: #141413;\n }")}}"""),
+            tool("s8", "phone_notify", """{"title":"Готово"}""", "Shown."),
+            if (live) """{"id":"s9","type":"reasoning","text":${q(thought)},"time":{"start":1000}}""" else """{"id":"t","type":"text","text":"Сайт лежит в `index.html`."}""",
+        )
+        Graph.chats.statuses.value = if (live) mapOf("ses_1" to "busy") else emptyMap()
+    }
+    private fun openSteps(vararg rows: String) {
+        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("взял скилл", substring = true))[0].performClick(); compose.mainClock.advanceTimeBy(800)
+        rows.forEach { r -> compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText(r, substring = true)).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick(); compose.mainClock.advanceTimeBy(700) }
+    }
+    @Test @Config(qualifiers = "ru-w411dp-h1000dp-xxhdpi") fun stepsDark() = shot("steps-dark", before = { steps() }, then = { openSteps() }) { ChatScreen("ses_1", Nav(), {}) }
+    @Test @Config(qualifiers = "ru-w411dp-h2600dp-xxhdpi") fun stepsOpenDark() = shot("steps-open-dark", before = { steps() }, then = { openSteps("Думал 8", "frontend-design", "price.py", "Собирает", "Проверяет", "Создал", "menu.css", "Уведомление") }) { ChatScreen("ses_1", Nav(), {}) }
+    @Test @Config(qualifiers = "ru-w411dp-h2600dp-xxhdpi") fun stepsOpenLight() = shot("steps-open-light", "light", { steps() }, then = { openSteps("Думал 8", "frontend-design", "price.py", "Собирает", "Проверяет", "Создал", "menu.css", "Уведомление") }) { ChatScreen("ses_1", Nav(), {}) }
+    @Test @Config(qualifiers = "ru-w411dp-h1000dp-xxhdpi") fun stepsLive() = shot("steps-live", before = { steps(live = true) }, then = { openSteps("Думает") }) { ChatScreen("ses_1", Nav(), {}) }
+
     /** Every family of languages in its colours, a long block while it is typed, a wide table, a diff. */
     @Composable private fun Codes() = Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         app.ocmobile.ui.components.CodeBlock("<!-- меню -->\n<section class=\"menu\" id=\"top\">\n  <h1>Кофе</h1>\n  <script>\n    const n = document.querySelector('.menu');\n    n.addEventListener('click', () => open(1200));\n  </script>\n</section>", "html")
