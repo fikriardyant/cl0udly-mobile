@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -71,13 +75,16 @@ class ChessLayoutTest {
         ChessGame.newGame(false, "engine", 3)
     }
 
-    private fun shot(name: String) {
+    private fun shot(name: String, fontScale: Float = 1f) {
         wire()
         compose.setContent {
             OcTheme {
-                // the same frame the app puts every screen in: at most 720 dp wide, centered
-                Box(Modifier.fillMaxSize().background(Oc.c.bg), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { ChessScreen() }
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    // the same frame the app puts every screen in: at most 720 dp wide, centered
+                    Box(Modifier.fillMaxSize().background(Oc.c.bg), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { ChessScreen() }
+                    }
                 }
             }
         }
@@ -86,8 +93,11 @@ class ChessLayoutTest {
         File(dir, "$name.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
         val root = compose.onRoot().getUnclippedBoundsInRoot()
         for (label in listOf("New game", "Undo", "Resign", "Quiet", "History")) {
-            val button = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
-            assertTrue("$label is squeezed to ${button.bottom - button.top}", button.bottom - button.top > 10.dp)
+            val text = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
+            val button = compose.onNodeWithTag("chess-control:$label").getUnclippedBoundsInRoot()
+            assertTrue("$label is squeezed to ${text.bottom - text.top}", text.bottom - text.top > 10.dp)
+            assertTrue("$label button is clipped to ${button.bottom - button.top}", button.bottom > button.top + 40.dp)
+            assertTrue("$label is cut by its button: $text not inside $button", text.top >= button.top && text.bottom <= button.bottom && text.left >= button.left && text.right <= button.right)
             assertTrue("$label ends at ${button.bottom} below the screen ${root.bottom}", button.bottom <= root.bottom)
         }
     }
@@ -100,6 +110,10 @@ class ChessLayoutTest {
 
     @Test @Config(qualifiers = "w800dp-h600dp-land-mdpi")
     fun smallLandscape() = shot("chess-small-landscape")
+
+    /** Large system text on a tablet on its side: the buttons keep their full height and labels. */
+    @Test @Config(qualifiers = "w1280dp-h800dp-mdpi")
+    fun tabletLandscapeLargeText() = shot("chess-tablet-landscape-large-text", fontScale = 1.35f)
 
     /** The end-of-game page in landscape with the room's top bar and the phone's bottom bar over it. */
     @Test @Config(qualifiers = "w960dp-h600dp-land-mdpi")
