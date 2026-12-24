@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
 import app.ocmobile.data.ChatGroup
+import app.ocmobile.data.NewChatTarget
 import app.ocmobile.data.folderGroups
 import app.ocmobile.ui.components.tap
 import app.ocmobile.api.Session
@@ -75,6 +78,9 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
     val rest = sessions.count { !prefs.drawerPinned || it.id !in pinnedIds }
     val recent = sessions.filter { !showPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it + more) } ?: l }
     fun go(r: Route) { close(); nav.root(r) }
+    var newChatPicker by remember { mutableStateOf(false) }
+    fun newChat() { NewChatTarget.set(null); go(Route.Home) }
+    fun pickNewChatFolder() { newChatPicker = true }
 
     Box(Modifier.fillMaxSize().screenBackdrop("DrawerContent1")) {
         // the last row has to clear the bottom panel and the gesture bar
@@ -84,7 +90,7 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
         // a new grouping starts the list from the top, so its first heading isn't scrolled away
         androidx.compose.runtime.key(prefs.group()) {
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 112.dp + navBar)) {
-            if (prefs.drawerHeader) item { DrawerHeader { go(it) } }
+            if (prefs.drawerHeader) item { DrawerHeader({ go(it) }, ::newChat, ::pickNewChatFolder) }
             item {
                 // the same sections in every look: a look changes how the app looks, never what it can do
                 // the sections, in the order and with the ones picked in Settings → Side menu
@@ -136,7 +142,7 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) { Ico(Ic.Search, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(12.dp)); Txt("Search", size = 17.sp, color = c.textDim) }
                 if (prefs.drawerSearch) Spacer(Modifier.width(10.dp)) else Spacer(Modifier.weight(1f))
-                if (Oc.look.id == "cloud") app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 52.dp)
+                if (Oc.look.id == "cloud") app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, { newChat() }, size = 52.dp, onLongClick = { pickNewChatFolder() })
                 else app.ocmobile.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 52.dp)
             } else if (Oc.look.id == "claude") {
                 // as in Claude: settings, a search field and a white new chat button
@@ -148,14 +154,15 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) { Txt("Search", size = 17.sp, color = c.textDim) }
                 Spacer(Modifier.width(10.dp))
-                Box(Modifier.size(48.dp).clip(CircleShape).background(c.text).tap { go(Route.Home) }, contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.bg, size = 22.dp) }
+                Box(Modifier.size(48.dp).clip(CircleShape).background(c.text).tap(onLongClick = { pickNewChatFolder() }) { newChat() }, contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.bg, size = 22.dp) }
             } else {
             Avatar(52.dp) { go(Route.Profile) }
             Spacer(Modifier.weight(1f))
-            Pill("New chat", { go(Route.Home) }, icon = Ic.Plus)
+            Pill("New chat", { newChat() }, icon = Ic.Plus, onLongClick = { pickNewChatFolder() })
             }
         }
     }
+    if (newChatPicker) NewChatFolderPicker({ newChatPicker = false }) { f -> NewChatTarget.set(f); newChatPicker = false; go(Route.Home) }
 }
 
 @Composable
@@ -170,7 +177,7 @@ fun Avatar(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
 
 /** Drawer header: each look has its own. */
 @Composable
-private fun DrawerHeader(go: (Route) -> Unit) {
+private fun DrawerHeader(go: (Route) -> Unit, onNewChat: () -> Unit, onNewChatLong: () -> Unit) {
     val c = Oc.c
     when (Oc.look.id) {
         // ChatGPT: a search bar at the top
@@ -187,7 +194,7 @@ private fun DrawerHeader(go: (Route) -> Unit) {
             Txt(Graph.prefs.userName.ifBlank { "OpenCode" }, Modifier.weight(1f), size = 19.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
             // cl0udly: settings at the top, new chat at the bottom by the search
             if (Oc.look.id == "cloud") app.ocmobile.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 48.dp)
-            else app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 48.dp)
+            else app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, onNewChat, size = 48.dp, onLongClick = onNewChatLong)
         }
         // Alternative Claude: just the name in serif; search and settings live at the bottom
         "claude" -> Heading("Alternative Claude", Modifier.padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 10.dp), size = 26.sp)

@@ -5,9 +5,11 @@ import app.ocmobile.data.BugReport
 import app.ocmobile.data.CHAT_DIR
 import app.ocmobile.data.CHATS_FOLDER_KEY
 import app.ocmobile.data.LangMaker
+import app.ocmobile.data.NewChatTarget
 import app.ocmobile.data.folderBadgeName
 import app.ocmobile.data.folderGroups
 import app.ocmobile.data.isFolderCollapsed
+import app.ocmobile.data.newChatProjects
 import app.ocmobile.data.toggleFolderCollapsed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +65,27 @@ class ChatFoldersTest {
         assertNull(folderBadgeName(""))
         assertNull(folderBadgeName(null))
         assertEquals("Proyek", folderBadgeName("/root/work/Proyek/"))
+    }
+
+    @Test fun newChatProjectsDropsServiceAndChatDirs() {
+        val input = listOf(
+            CHAT_DIR to 2,
+            BugReport.CHAT_DIR to 3,
+            LangMaker.DIR to 1,
+            "   " to 1,
+            "/root/work/Proyek" to 4,
+            "/root/work/Proyek/" to 5,
+        )
+        assertEquals(listOf("/root/work/Proyek" to 4), newChatProjects(input))
+    }
+
+    @Test fun newChatTargetTrimsAndClears() {
+        NewChatTarget.set("/root/work/Proyek///")
+        assertEquals("/root/work/Proyek", NewChatTarget.folder)
+        NewChatTarget.set(null)
+        assertNull(NewChatTarget.folder)
+        NewChatTarget.set("   ")
+        assertNull(NewChatTarget.folder)
     }
 
     @Test fun collapseTokensRoundTripAndAreLineSeparated() {

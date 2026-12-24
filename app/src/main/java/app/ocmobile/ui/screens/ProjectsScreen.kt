@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
+import app.ocmobile.data.NewChatTarget
+import app.ocmobile.data.newChatProjects
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.components.ChoiceRow
 import app.ocmobile.ui.components.EmptyState
@@ -100,6 +102,26 @@ fun NewProjectDialog(onDone: () -> Unit) {
             error?.let { Txt(it, size = 14.sp, color = Oc.c.danger, modifier = Modifier.padding(top = 8.dp)) }
         }
     }
+}
+
+/** Picker for the folder the next new chat starts in; null picks a normal chat. */
+@Composable
+fun NewChatFolderPicker(onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+    var create by remember { mutableStateOf(false) }
+    OcSheet(onDismiss, "New chat in", skipHalf = false) {
+        LazyColumn(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            item(key = "chats") {
+                ChoiceRow("Chats", selected = NewChatTarget.folder == null, onClick = { onPick(null) }, icon = Ic.Chat, subtitle = "A regular chat")
+            }
+            items(newChatProjects(knownProjects()), key = { it.first }) { (dir, n) ->
+                ChoiceRow(dir.removePrefix("/root/").ifBlank { "/" }, selected = NewChatTarget.folder == dir, onClick = { onPick(dir) }, icon = Ic.Folder, subtitle = "$n sessions")
+            }
+            item(key = "new") {
+                ChoiceRow("New project…", selected = false, onClick = { create = true }, icon = Ic.Plus)
+            }
+        }
+    }
+    if (create) NewProjectDialog { create = false; onPick(Graph.prefs.currentDir.ifBlank { null }) }
 }
 
 /** Pick the working directory right from the home screen. */

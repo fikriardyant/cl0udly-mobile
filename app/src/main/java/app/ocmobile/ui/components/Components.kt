@@ -328,14 +328,14 @@ internal fun ClaudeCircleBtn(icon: ImageVector, onClick: () -> Unit, tint: Color
 }
 
 @Composable
-fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, icon: ImageVector? = null, enabled: Boolean = true) {
+fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, icon: ImageVector? = null, enabled: Boolean = true, onLongClick: (() -> Unit)? = null) {
     val c = Oc.c
     val bg = if (filled) c.text else Color.Transparent
     val fg = if (filled) c.bg else c.text
     Row(
         modifier.clip(Oc.pill)
             .then(if (filled) Modifier.background(bg) else Modifier.border(1.dp, c.border, Oc.pill))
-            .tap(enabled = enabled, onClick = onClick)
+            .tap(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
             .height(48.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

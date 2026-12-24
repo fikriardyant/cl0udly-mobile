@@ -89,10 +89,10 @@ val LocalInTopBar = compositionLocalOf { false }
 
 /** Kimi round button: a dark circle with a thin outline. */
 @Composable
-fun KimiCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = app.ocmobile.ui.theme.iconLabel(icon)) {
+fun KimiCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = app.ocmobile.ui.theme.iconLabel(icon), onLongClick: (() -> Unit)? = null) {
     val c = Oc.c
     Box(
-        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick)
+        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick, onLongClick = onLongClick)
             .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) { TopBarIcon(icon, tint, 22.dp) }

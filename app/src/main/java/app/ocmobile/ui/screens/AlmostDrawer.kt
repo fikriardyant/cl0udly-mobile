@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
 import app.ocmobile.api.Session
 import app.ocmobile.data.ChatKind
+import app.ocmobile.data.NewChatTarget
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
 import app.ocmobile.ui.components.CloudMark
@@ -80,6 +81,7 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
     val rest = sessions.count { !prefs.drawerPinned || it.id !in pinnedIds }
     val recent = sessions.filter { !prefs.drawerPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it + more) } ?: l }
     fun go(r: Route) { nav.root(r); closeAfterSwap(close) }
+    var newChatPicker by remember { mutableStateOf(false) }
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // settings live in the header, so the list doesn't repeat them
     val sections = DrawerSections.shown().filter { it.key != "settings" }
@@ -159,7 +161,7 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
         ) {
             // as in ChatGPT: a new chat on the left under the thumb, search and settings together on the right
             Row(
-                Modifier.height(56.dp).clip(CircleShape).background(c.text).tap { go(Route.Home) }.padding(start = 18.dp, end = 22.dp),
+                Modifier.height(56.dp).clip(CircleShape).background(c.text).tap(onLongClick = { newChatPicker = true }) { NewChatTarget.set(null); go(Route.Home) }.padding(start = 18.dp, end = 22.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Edit, tint = c.bg, size = 21.dp)
@@ -177,6 +179,7 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
             }
         }
     }
+    if (newChatPicker) NewChatFolderPicker({ newChatPicker = false }) { f -> NewChatTarget.set(f); newChatPicker = false; go(Route.Home) }
 }
 
 /**

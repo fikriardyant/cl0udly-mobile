@@ -67,6 +67,7 @@ import app.ocmobile.api.arr
 import app.ocmobile.api.long
 import app.ocmobile.api.str
 import app.ocmobile.data.ChatMessage
+import app.ocmobile.data.NewChatTarget
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.components.ComposerHost
 import app.ocmobile.ui.components.DiffView
@@ -122,6 +123,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     LaunchedEffect(pickReq) { if (pickReq > pickStart) state.showModel = true }
     var viewer by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     var menu by remember { mutableStateOf(false) }
+    var newChatFolder by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showDiff by remember { mutableStateOf(false) }
@@ -549,7 +551,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 onDismiss = { menu = false },
                                 items = listOfNotNull(
                                     // asked for by people: a fresh chat in one tap, set apart at the top
-                                    MenuItem("New chat", Ic.Plus, group = QUICK) { nav.root(app.ocmobile.ui.Route.Home) },
+                                    MenuItem("New chat", Ic.Plus, group = QUICK, long = { newChatFolder = true }) { NewChatTarget.set(null); nav.root(app.ocmobile.ui.Route.Home) },
                                     MenuItem("Rename", Ic.Edit, group = QUICK) { rename = true },
                                     MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin, group = QUICK) { Graph.prefs.togglePin(id) },
                                     if (!Graph.prefs.memoryEnabled) null else Graph.prefs.memoryOn(id).let { on ->
@@ -748,6 +750,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     )
     }
 
+    if (newChatFolder) NewChatFolderPicker({ newChatFolder = false }) { f -> NewChatTarget.set(f); newChatFolder = false; nav.root(app.ocmobile.ui.Route.Home) }
     viewer?.let { (urls, i) -> ImageViewer(urls, i) { viewer = null } }
     if (voice) VoiceMode(id) { voice = false }
 
@@ -947,7 +950,7 @@ private const val QUICK = 0
 private const val MAIN = 1
 private const val MORE = 2
 
-private class MenuItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val danger: Boolean = false, val group: Int = MAIN, val act: () -> Unit)
+private class MenuItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val danger: Boolean = false, val group: Int = MAIN, val long: (() -> Unit)? = null, val act: () -> Unit)
 
 /**
  * The chat's menu, kept short: three quick actions as small tiles on top, the everyday ones as a list,
@@ -985,7 +988,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                         quick.forEach { item ->
                             Column(
                                 Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(c.text.copy(alpha = 0.05f))
-                                    .tap(scale = 0.96f) { onDismiss(); item.act() }.padding(vertical = 10.dp),
+                                    .tap(scale = 0.96f, onLongClick = item.long?.let { long -> { onDismiss(); long() } }) { onDismiss(); item.act() }.padding(vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Ico(item.icon, tint = c.text, size = 20.dp)

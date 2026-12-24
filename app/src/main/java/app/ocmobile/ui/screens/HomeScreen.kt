@@ -17,7 +17,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import app.ocmobile.data.CHAT_DIR
+import app.ocmobile.data.NewChatTarget
+import app.ocmobile.data.folderBadgeName
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +56,7 @@ import app.ocmobile.ui.Route
 import app.ocmobile.ui.components.ComposerHost
 import app.ocmobile.ui.components.Heading
 import app.ocmobile.ui.components.Ico
+import app.ocmobile.ui.components.tap
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.Logo
 import app.ocmobile.ui.components.TopBar
@@ -204,6 +208,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         ) {
             // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean.
             // A code chat shows its folder and branch here, as in the chat; a tap picks another folder.
+            val pendingFolder = NewChatTarget.folder
+            if (!code && pendingFolder != null) Box(Modifier.padding(bottom = 6.dp)) { NewChatFolderChip(pendingFolder) }
             if (code && Graph.prefs.composerChips) Box(Modifier.padding(bottom = 6.dp)) { ComposerChips(Graph.prefs.currentDir, git = !Graph.devices.isRemote) { picker = true } }
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
@@ -217,7 +223,13 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                     scope.launch {
                         var gone = false
                         try {
-                            val dir = if (code || Graph.devices.isRemote) Graph.prefs.currentDir else CHAT_DIR
+                            val pending = NewChatTarget.folder
+                            val dir = when {
+                                code -> Graph.prefs.currentDir
+                                pending != null -> pending
+                                Graph.devices.isRemote -> Graph.prefs.currentDir
+                                else -> CHAT_DIR
+                            }
                             if (!Graph.devices.isRemote) Graph.paths.host(dir).mkdirs()
                             // right after setup OpenCode may still be starting: the message waits on the home screen
                             // (the input shows it's busy) instead of flying off into an empty chat that hangs
@@ -228,6 +240,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                             if (!app.ocmobile.data.MegaSearch.ready(null)) throw app.ocmobile.data.MegaSearch.Cancelled()
                             val s = kotlinx.coroutines.withTimeoutOrNull(30_000) { Graph.chats.createSession(dir) }
                                 ?: throw IllegalStateException(app.ocmobile.data.I18n.t("OpenCode didn't answer, try again in a moment"))
+                            if (!code && pending != null && dir.trimEnd('/') != CHAT_DIR) Graph.prefs.markFolderChat(s.id)
+                            if (pending != null) NewChatTarget.set(null)
                             flightText = text
                             val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) }
                             if (ghost) Graph.chats.markIncognito(s.id)
@@ -318,6 +332,23 @@ private val tips = listOf(
     "Switch the model right from the composer.",
     "Attach screenshots and photos: OpenCode can read them.",
 )
+
+/** Pending target of the next new chat; a tap starts normally in [CHAT_DIR]. */
+@Composable
+private fun NewChatFolderChip(dir: String) {
+    val c = Oc.c
+    Row(
+        Modifier.clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape)
+            .tap(scale = 0.98f) { NewChatTarget.set(null) }.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Ico(Ic.Folder, tint = c.textDim, size = 14.dp)
+        Spacer(Modifier.width(6.dp))
+        Txt("New chat in ${folderBadgeName(dir) ?: dir}", size = 13.sp, color = c.textDim, maxLines = 1)
+        Spacer(Modifier.width(6.dp))
+        Ico(Ic.Close, tint = c.textDim, size = 14.dp)
+    }
+}
 
 private val codeTips = listOf(
     "Pick the project in the corner before you start.",

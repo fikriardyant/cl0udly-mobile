@@ -55,3 +55,13 @@ fun toggleFolderCollapsed(value: String, key: String): String {
     if (!keys.remove(key)) keys += key
     return keys.joinToString("\n")
 }
+
+/** Project folders a new chat can be started in: service folders, chats and blanks dropped, trimmed and deduplicated. */
+fun newChatProjects(projects: List<Pair<String, Int>>): List<Pair<String, Int>> {
+    val seen = mutableSetOf<String>()
+    return projects.mapNotNull { (dir, n) ->
+        val d = dir.trim().trimEnd('/')
+        if (d.isBlank() || d == CHAT_DIR || d == BugReport.CHAT_DIR || d == LangMaker.DIR) null
+        else if (seen.add(d)) d to n else null
+    }
+}

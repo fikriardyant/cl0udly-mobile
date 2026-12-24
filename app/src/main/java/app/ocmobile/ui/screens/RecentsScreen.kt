@@ -45,6 +45,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
+import app.ocmobile.data.NewChatTarget
 import app.ocmobile.ui.components.tap
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
@@ -84,6 +85,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
     var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<String>() }
     var confirm by remember { mutableStateOf(false) }
+    var newChatPicker by remember { mutableStateOf(false) }
     val pinned = Graph.prefs.pinnedSet()
 
     LaunchedEffect(Unit) { Graph.chats.refreshSessions() }
@@ -223,11 +225,12 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             }
         }
-        Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)) { Pill("New session", { nav.root(Route.Home) }, icon = Ic.Plus) }
+        Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)) { Pill("New session", { NewChatTarget.set(null); nav.root(Route.Home) }, icon = Ic.Plus, onLongClick = { newChatPicker = true }) }
     }
     if (confirm) {
         LaunchedEffect(Unit) { val ids = selected.toList(); confirm = false; selecting = false; selected.clear(); Graph.chats.deleteWithUndo(ids) }
     }
+    if (newChatPicker) NewChatFolderPicker({ newChatPicker = false }) { f -> NewChatTarget.set(f); newChatPicker = false; nav.root(Route.Home) }
 }
 
 /**
