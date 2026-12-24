@@ -59,11 +59,12 @@ import java.io.File
 fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
     if (Oc.almost) return AlmostDrawer(nav, shown, close)
     val c = Oc.c
-    val sessions = Graph.chats.chatsOnly(Graph.chats.sessions.collectAsState().value)
+    val prefs = Graph.prefs
+    val allSessions = Graph.chats.sessions.collectAsState().value
+    val sessions = if (prefs.group() == "folder") Graph.chats.folderOnly(allSessions) else Graph.chats.chatsOnly(allSessions)
     val statuses by Graph.chats.statuses.collectAsState()
     val pinnedIds = Graph.prefs.pinnedSet()
     val pinned = if (Graph.prefs.drawerPinned) sessions.filter { it.id in pinnedIds } else emptyList()
-    val prefs = Graph.prefs
     val showPinned = prefs.drawerPinned
     // "Show more" adds 20 at a time, for as long as the menu stays open
     var more by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(0) }

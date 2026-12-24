@@ -68,7 +68,8 @@ import app.ocmobile.ui.theme.rememberMotionEnabled
 fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
-    val sessions = Graph.chats.chatsOnly(Graph.chats.sessions.collectAsState().value)
+    val allSessions = Graph.chats.sessions.collectAsState().value
+    val sessions = if (prefs.group() == "folder") Graph.chats.folderOnly(allSessions) else Graph.chats.chatsOnly(allSessions)
     val statuses by Graph.chats.statuses.collectAsState()
     val loaded = Graph.chats.loaded.collectAsState().value
     val pinnedIds = prefs.pinnedSet()

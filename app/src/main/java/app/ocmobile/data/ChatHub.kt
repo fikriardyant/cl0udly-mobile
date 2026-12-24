@@ -475,6 +475,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     fun isChat(s: Session) = s.directory.trimEnd('/') == CHAT_DIR
     /** Regular chats go to the menu and "Recents"; project ones to the Code tab. A remote device has no such split. */
     fun chatsOnly(l: List<Session>) = if (Graph.devices.isRemote) l else l.filter { isChat(it) || isService(it) }
+    /** By folder: regular chats and project sessions together, each under its own folder. */
+    fun folderOnly(l: List<Session>) = if (Graph.devices.isRemote) l else l.filter { s ->
+        isChat(s) || isService(s) || (s.directory.isNotBlank() && s.parentID.isNullOrBlank() && !isIncognito(s.id))
+    }
     /** "Report a bug" and "make your language" work in folders of their own, but to people they are ordinary chats. */
     private fun isService(s: Session) = s.directory.trimEnd('/').let { it == BugReport.CHAT_DIR || it == LangMaker.DIR }
     /**
