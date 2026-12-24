@@ -312,7 +312,6 @@ class ScreensShotsTest {
         p.color = 0xFFE5604D.toInt(); k.drawRect(560f, 340f, 600f, 380f, p)
         val shots = app.ocmobile.ui.components.PageShots::class.java.getDeclaredField("shots").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST") (shots.get(app.ocmobile.ui.components.PageShots) as MutableMap<String, androidx.compose.ui.graphics.ImageBitmap>)[Integer.toHexString(f.path.hashCode()) + "-" + f.lastModified()] = b.asImageBitmap()
-        Graph.prefs.lastPage = "ses_1\t${f.path}\t1"
         val sess = ChatHub::class.java.getDeclaredField("sessions").apply { isAccessible = true }
         runCatching { @Suppress("UNCHECKED_CAST") (sess.get(Graph.chats) as MutableStateFlow<List<Session>>).value = Graph.chats.allSessions.value.values.toList() }
         val c = Graph.chats.chat("ses_1"); c.messages.clear()

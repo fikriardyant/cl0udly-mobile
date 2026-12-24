@@ -167,8 +167,6 @@ fun ComposerHost(
     /** What the cloud on the input offers to send next, dim in the empty field; a tap on the cloud shows the next one. */
     suggestions: List<String> = emptyList(),
     onSuggest: (String) -> Unit = {},
-    /** The cloud sits on the input even with nothing to offer. */
-    perch: Boolean = false,
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -306,7 +304,7 @@ fun ComposerHost(
     val offered = suggestions.getOrNull(offer)?.takeIf { look == "cloud" && !busy && !dashed && !dict.active && state.text.isEmpty() && state.attachments.isEmpty() }
     Column(modifier) {
     SlashMenu(state, nav)
-    if (look == "cloud") Perch((offered != null || perch) && !busy && !dict.active && !dashed) { if (suggestions.size > 1) { haptic(); offer = (offer + 1) % suggestions.size } }
+    if (look == "cloud") Perch(offered != null && !busy && !dict.active && !dashed) { if (suggestions.size > 1) { haptic(); offer = (offer + 1) % suggestions.size } }
     // skills and commands in the text in the accent color (dim blue in cl0udly)
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }

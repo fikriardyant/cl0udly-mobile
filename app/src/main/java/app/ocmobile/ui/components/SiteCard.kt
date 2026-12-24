@@ -125,13 +125,6 @@ internal fun SiteCard(f: File, sessionId: String?, ready: Boolean) {
     val guest = remember(f.path) { "/" + f.relativeTo(Graph.paths.rootfs).path }
     val open = { NavMemory.nav?.push(Route.Preview(PhoneBridge.previewUrl(guest), sessionId)); Unit }
     val game by produceState(false, f.path, stamp) { value = withContext(Dispatchers.IO) { runCatching { f.length() < 3_000_000 && isGame(f.readText()) }.getOrDefault(false) } }
-    // the last page made stands on the home screen, to go on from there
-    LaunchedEffect(f.path, stamp, ready) {
-        if (ready && sessionId != null && !Graph.chats.isIncognito(sessionId)) {
-            val was = Graph.prefs.lastPage.split('\t')
-            if (was.size < 3 || (was[2].toLongOrNull() ?: 0) < stamp) Graph.prefs.lastPage = "$sessionId\t${f.path}\t$stamp"
-        }
-    }
     Column(
         Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(shape).background(c.surface)
             .tap(scale = 0.98f, onLongClick = { menu = true }, onClick = open),
