@@ -68,7 +68,9 @@ import app.ocmobile.api.long
 import app.ocmobile.api.str
 import app.ocmobile.data.ChatMessage
 import app.ocmobile.data.NewChatTarget
+import app.ocmobile.data.folderBadgeName
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.components.ChatFolderBadge
 import app.ocmobile.ui.components.ComposerHost
 import app.ocmobile.ui.components.DiffView
 import app.ocmobile.ui.components.Ico
@@ -520,13 +522,27 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     )
                 },
         ) {
+            val folderName = folderBadgeName(chat.directory)
             if (find != null) FindBar(
                 find.orEmpty(), { find = it; findBack = 0 }, at = found.lastIndex - findBack, total = found.size,
                 onStep = { d -> if (found.isNotEmpty()) findBack = (findBack - d).mod(found.size) },
                 onClose = { find = null; foundIn = null },
             ) else TopBar(
                 title = null,
-                left = { Row(verticalAlignment = Alignment.CenterVertically) { if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state, title = if (Oc.almost) hub.session(id)?.displayTitle?.takeIf { it.isNotBlank() } else null) } },
+                left = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu)
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f, fill = false)) {
+                                app.ocmobile.ui.components.TopModelPill(state, title = if (Oc.almost) hub.session(id)?.displayTitle?.takeIf { it.isNotBlank() } else null)
+                            }
+                            if (folderName != null) {
+                                Spacer(Modifier.width(6.dp))
+                                ChatFolderBadge(folderName)
+                            }
+                        }
+                    }
+                },
                 right = {
                     // cl0udly: the ring and ⋯ share one pill, as ChatGPT groups its top right buttons
                     val joined = Oc.almost && !megaLive && !incognito

@@ -50,7 +50,7 @@ data class Todo(val content: String, val status: String, val priority: String)
 
 /** State of an open chat. All changes come from the main thread (SSE events and loading). */
 class Chat(val id: String, private val api: OpenCodeApi) {
-    var directory: String? = null
+    var directory: String? by mutableStateOf(null)
     val messages = mutableStateListOf<ChatMessage>()
     var loading by mutableStateOf(true)
     var loadError by mutableStateOf<String?>(null)
