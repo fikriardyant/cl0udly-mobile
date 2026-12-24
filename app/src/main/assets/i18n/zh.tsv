@@ -2391,3 +2391,21 @@ Go and Zen in Providers open the guided sign-in, and one key turns on both	在�
 A crash while the server was still starting. If the app does close, it opens again by itself	服务器启动过程中的崩溃。如果应用仍然关闭，它会自动重新打开
 Starts faster	启动更快
 Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	打开应用即可看到聊天和模型，服务器也更快就绪。启动卡住会在一分钟内被发现
+Add to home screen	添加到主屏幕
+Ask cl0udly for a widget	向 cl0udly 要一个小组件
+Ask for a widget	要一个小组件
+Change my widget	修改我的小组件
+Delete this widget?	删除这个小组件？
+Hold an empty spot on your home screen, tap Widgets and pick cl0udly there	长按主屏幕空白处，点“小组件”，然后选择 cl0udly
+Home screen widget	主屏幕小组件
+If it is on your home screen, its spot there becomes empty.	如果它在主屏幕上，那里的位置会变空。
+Make me a home screen widget: 	给我做一个主屏幕小组件：
+Making the widget	正在制作小组件
+No widgets yet	还没有小组件
+On the home screen	已在主屏幕
+Say what you want on your home screen: the weather, a habit to tick off, days until something. The agent makes it.	说说你想在主屏幕上看到什么：天气、打卡习惯、倒数日。智能体来做。
+The agent makes them for your home screen	智能体为你的主屏幕制作
+This widget was deleted	这个小组件已删除
+Widgets	小组件
+Widgets for your home screen	主屏幕小组件
+Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen	说出你想看到的内容，智能体就会做出来：打卡习惯、天气、倒数日。点一下就能放到主屏幕

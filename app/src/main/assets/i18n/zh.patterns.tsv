@@ -216,3 +216,5 @@ Exit code (-?\d+)	退出码 $1
 Preview (.+\..+)	预览 $1
 Open (localhost:\d+)	打开 $1
 The model isn't answering, switched to (.+)	模型没有响应，已切换到 $1
+Updates every (\d+) h	每 $1 小时更新
+Updates every (\d+) min	每 $1 分钟更新

@@ -50,7 +50,8 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
-            "0.0.4 beta-5" to listOf(
+            "0.0.4 beta-6" to listOf(
+                Feature(Ic.Sections, "Widgets for your home screen", "Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen"),
                 Feature(Ic.Wrench, "It fixes itself", "When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay"),
                 Feature(Ic.Zap, "Starts faster", "Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute"),
                 Feature(Ic.Refresh, "Free models step in for each other", "When one runs out or doesn't answer, the next one goes on from the same place"),

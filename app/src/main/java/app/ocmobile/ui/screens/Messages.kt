@@ -280,6 +280,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         segments.forEachIndexed { si, seg ->
           // a piece that turns up while the reply runs fades in, instead of popping into place and shoving the rest
           androidx.compose.runtime.key(seg[0].id) { SoftIn(running) {
+            if (app.ocmobile.ui.components.isWidget(seg[0])) { app.ocmobile.ui.components.WidgetPart(seg[0]); return@SoftIn }
             if (app.ocmobile.ui.components.isAppRow(seg[0])) { app.ocmobile.ui.components.AppSettingsCard(seg); return@SoftIn }
             if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@SoftIn }
             val p = seg[0]
@@ -509,7 +510,7 @@ private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
 /** A step is a thought or a tool call (except questions: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
-    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p)
+    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p) && !app.ocmobile.ui.components.isWidget(p)
     else -> false
 }
 
@@ -524,7 +525,10 @@ private fun segment(parts: List<Part>): List<List<Part>> {
     val out = ArrayList<List<Part>>()
     var cur = ArrayList<Part>()
     var rows: ArrayList<Part>? = null // settings the agent changed one after another share a card
+    // a widget made again in the same reply (the agent put something right) is one card, the last
+    val widgets = parts.filter { app.ocmobile.ui.components.isWidget(it) }.associateBy { app.ocmobile.ui.components.widgetPath(it) }.values
     for (p in parts) {
+        if (app.ocmobile.ui.components.isWidget(p) && p !in widgets) continue
         // service parts (step start/end, snapshots, patch summary) are invisible and must not break a group
         if (p.type in setOf("step-start", "step-finish", "snapshot", "patch") || (p.type == "text" && p.text.isBlank())) continue
         if (app.ocmobile.ui.components.isAppRow(p)) {

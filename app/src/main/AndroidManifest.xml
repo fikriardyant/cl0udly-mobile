@@ -392,6 +392,20 @@
         <receiver android:name=".data.Scheduler$Receiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
+        <!-- widgets the agent makes (Widgets.kt) -->
+        <receiver android:name=".data.Widgets$Small" android:exported="false" android:label="@string/widget_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small" />
+        </receiver>
+        <receiver android:name=".data.Widgets$Wide" android:exported="false" android:label="@string/widget_wide">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_wide" />
+        </receiver>
+        <receiver android:name=".data.Widgets$Large" android:exported="false" android:label="@string/widget_large">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large" />
+        </receiver>
+        <receiver android:name=".data.Widgets$Tick" android:exported="false" />
         <receiver android:name=".data.Updater$Receiver" android:exported="false" />
         <receiver android:name=".data.LiveNotify$Action" android:exported="false" />
 

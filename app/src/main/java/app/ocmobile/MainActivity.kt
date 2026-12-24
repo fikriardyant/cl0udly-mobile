@@ -26,6 +26,8 @@ class MainActivity : ComponentActivity() {
     private fun handle(i: android.content.Intent?) {
         // cl0udly://connect?… — a QR code from a computer, opened by the camera or as a link
         if (i?.action == android.content.Intent.ACTION_VIEW) i.dataString?.let { app.ocmobile.data.ConnectLink.offer(it) }
+        // a widget's button that asks the agent: its words wait in the input of a new chat, nothing is sent by itself
+        i?.getStringExtra("ask")?.let { app.ocmobile.data.ShareInbox.pending.value = app.ocmobile.data.ShareInbox.Shared(it, emptyList()); Graph.chats.openRequest.value = "route:home" }
         i?.getStringExtra("session")?.let { Graph.chats.openRequest.value = it }
         if (i?.action == android.content.Intent.ACTION_SEND || i?.action == android.content.Intent.ACTION_SEND_MULTIPLE) {
             app.ocmobile.data.ShareInbox.take(this, i)

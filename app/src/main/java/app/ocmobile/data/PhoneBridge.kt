@@ -233,7 +233,7 @@ object PhoneBridge {
                 put("protocolVersion", params["protocolVersion"] ?: JsonPrimitive("2025-03-26"))
                 putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
                 putJsonObject("serverInfo") { put("name", "opencode-mobile-phone"); put("version", "1.0") }
-                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site; and for the settings of cl0udly, the app they talk to you in.")
+                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site; to put a widget on the home screen; and for the settings of cl0udly, the app they talk to you in.")
             })
             "ping" -> rpcResult(id, JsonObject(emptyMap()))
             "tools/list" -> rpcResult(id, buildJsonObject {
@@ -322,6 +322,11 @@ object PhoneBridge {
                 val url = if (t.startsWith("http")) t.replace("://localhost", "://127.0.0.1").replace("://0.0.0.0", "://127.0.0.1") else previewUrl(t)
                 Graph.chats.openRequest.value = "route:preview:$url"
                 "The preview is open in the app."
+            },
+            Tool(Widgets.TOOL, Widgets.TITLE, "Make or update a widget for the phone's home screen: any idea, drawn by a web page you write. Read the home-widget skill first. Write the page to /root/widgets/<name>/index.html, then call this. The user gets it in the chat with a button that puts it on the home screen. The same path again updates the widget.",
+                schema(listOf("path", "title"), "path" to ("string" to "Absolute path of the .html file"), "title" to ("string" to "Its name for the user, two or three words"),
+                    "size" to ("string" to "small (2x2 cells), wide (4x2, the default) or large (4x4)"), "refresh_minutes" to ("integer" to "Draw it again this often, 15 at least; 0 (the default) when nothing on it changes by itself"))) { a ->
+                Widgets.make(a.s("path") ?: error("path is required"), a.s("title").orEmpty(), a.s("size").orEmpty(), a.i("refresh_minutes") ?: 0)
             },
             Tool("share", "Share", "Open Android's share sheet with text so the user can send it to any app (Telegram, mail…).",
                 schema(listOf("text"), "text" to ("string" to "Text to share"))) { a ->

@@ -595,6 +595,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Connectors -> ConnectorsScreen(nav)
         Route.Agents -> AgentsScreen(nav)
         Route.Skills -> SkillsScreen(nav)
+        Route.Widgets -> app.ocmobile.ui.screens.WidgetsScreen(nav)
         is Route.SkillEdit -> app.ocmobile.ui.screens.SkillEditScreen(r.name, nav)
         Route.Server -> ServerScreen(nav)
         Route.ConfigEditor -> ConfigEditorScreen(nav)
