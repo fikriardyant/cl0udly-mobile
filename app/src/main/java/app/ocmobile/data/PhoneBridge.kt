@@ -323,11 +323,13 @@ object PhoneBridge {
                 Graph.chats.openRequest.value = "route:preview:$url"
                 "The preview is open in the app."
             },
-            Tool(Widgets.TOOL, Widgets.TITLE, "Make or update a widget for the phone's home screen: any idea, drawn by a web page you write. Read the home-widget skill first. Write the page to /root/widgets/<name>/index.html, then call this. The user gets it in the chat with a button that puts it on the home screen. The same path again updates the widget.",
+            Tool(Widgets.TOOL, Widgets.TITLE, "Make or update a widget for the phone's home screen: any idea, drawn by a web page you write. Read the home-widget skill first. Write the page to /root/widgets/<name>/index.html, then call this. The user gets it in the chat with a button that puts it on the home screen. To change a widget, edit its file and call this again with the same path: it changes on the home screen by itself. Find widgets from other chats with home_widgets.",
                 schema(listOf("path", "title"), "path" to ("string" to "Absolute path of the .html file"), "title" to ("string" to "Its name for the user, two or three words"),
-                    "size" to ("string" to "small (2x2 cells), wide (4x2, the default) or large (4x4)"), "refresh_minutes" to ("integer" to "Draw it again this often, 15 at least; 0 (the default) when nothing on it changes by itself"))) { a ->
-                Widgets.make(a.s("path") ?: error("path is required"), a.s("title").orEmpty(), a.s("size").orEmpty(), a.i("refresh_minutes") ?: 0)
+                    "size" to ("string" to "small (2x2 cells), wide (4x2, the default) or large (4x4)"), "refresh_minutes" to ("integer" to "Draw it again this often, 15 at least; 0 (the default) when nothing on it changes by itself"),
+                    "pack" to ("string" to "Only for a set of widgets made together: the set's name, the same for each"))) { a ->
+                Widgets.make(a.s("path") ?: error("path is required"), a.s("title").orEmpty(), a.s("size"), a.i("refresh_minutes"), a.s("pack"))
             },
+            Tool(Widgets.LIST, "Your widgets", "List the home screen widgets made so far: name, path of the page, size, pack, settings. Call it first when the user wants a widget changed.", schema()) { Widgets.describe() },
             Tool("share", "Share", "Open Android's share sheet with text so the user can send it to any app (Telegram, mail…).",
                 schema(listOf("text"), "text" to ("string" to "Text to share"))) { a ->
                 needOpen()

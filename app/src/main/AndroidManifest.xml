@@ -392,6 +392,10 @@
         <receiver android:name=".data.Scheduler$Receiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
+        <!-- a widget's settings, from the pencil on the home screen or its own button -->
+        <activity android:name=".ui.WidgetSetup" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/widget_setup" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
         <!-- widgets the agent makes (Widgets.kt) -->
         <receiver android:name=".data.Widgets$Small" android:exported="false" android:label="@string/widget_small">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

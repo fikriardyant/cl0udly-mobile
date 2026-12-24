@@ -751,6 +751,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private val stopping = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private fun finished(id: String) {
+        if (!Graph.devices.isRemote) Graph.scope.launch { Widgets.catchUp() }
         if (stoppedByHand(id)) { stoppedAt.remove(id); return }
         // a failed reply also ends with "idle": don't let it turn the sad reaction into a happy one
         val was = app.ocmobile.ui.components.MascotSignals.outcome

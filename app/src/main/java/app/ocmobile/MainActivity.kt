@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onPause() { super.onPause(); app.ocmobile.data.Widgets.resumed.value = false }
+
     override fun onStart() {
         super.onStart(); Graph.chats.foreground = true; app.ocmobile.data.LiveNotify.onForeground()
         // back to the chat that was open: what finished meanwhile in it is seen now
@@ -50,6 +52,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        app.ocmobile.data.Widgets.resumed.value = true
         // Android may have killed the server in the background: start it again unless it was stopped by hand.
         val s = Graph.runtime.state.value
         if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()

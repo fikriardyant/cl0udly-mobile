@@ -280,7 +280,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         segments.forEachIndexed { si, seg ->
           // a piece that turns up while the reply runs fades in, instead of popping into place and shoving the rest
           androidx.compose.runtime.key(seg[0].id) { SoftIn(running) {
-            if (app.ocmobile.ui.components.isWidget(seg[0])) { app.ocmobile.ui.components.WidgetPart(seg[0]); return@SoftIn }
+            if (app.ocmobile.ui.components.isWidget(seg[0])) { app.ocmobile.ui.components.WidgetPart(seg); return@SoftIn }
             if (app.ocmobile.ui.components.isAppRow(seg[0])) { app.ocmobile.ui.components.AppSettingsCard(seg); return@SoftIn }
             if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@SoftIn }
             val p = seg[0]
@@ -528,7 +528,14 @@ private fun segment(parts: List<Part>): List<List<Part>> {
     // a widget made again in the same reply (the agent put something right) is one card, the last
     val widgets = parts.filter { app.ocmobile.ui.components.isWidget(it) }.associateBy { app.ocmobile.ui.components.widgetPath(it) }.values
     for (p in parts) {
-        if (app.ocmobile.ui.components.isWidget(p) && p !in widgets) continue
+        if (app.ocmobile.ui.components.isWidget(p)) {
+            if (p !in widgets) continue
+            if (cur.isNotEmpty()) { out.add(cur); cur = ArrayList() }
+            // a pack is one card, where its last widget was made
+            val set = app.ocmobile.ui.components.widgetPack(p).takeIf { it.isNotBlank() }?.let { n -> widgets.filter { app.ocmobile.ui.components.widgetPack(it) == n } } ?: listOf(p)
+            if (set.last() === p) out.add(set)
+            continue
+        }
         // service parts (step start/end, snapshots, patch summary) are invisible and must not break a group
         if (p.type in setOf("step-start", "step-finish", "snapshot", "patch") || (p.type == "text" && p.text.isBlank())) continue
         if (app.ocmobile.ui.components.isAppRow(p)) {

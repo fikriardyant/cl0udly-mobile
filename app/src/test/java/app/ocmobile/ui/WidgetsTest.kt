@@ -81,7 +81,10 @@ class WidgetsTest {
         val root = File(Graph.app.filesDir, "widgets")
         File(root, id).mkdirs()
         File(root, "$id/shot.png").outputStream().use { sample.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        File(root, "state.json").writeText("""{"widgets":[{"id":"$id","title":"Reading","size":"wide","path":"/root/widgets/habit/index.html","version":1}]}""")
+        for ((n, r) in listOf("a" to R.drawable.widget_sample_small, "b" to R.drawable.widget_sample_small, "d" to R.drawable.widget_sample_wide)) {
+            File(root, n).mkdirs(); File(root, "$n/shot.png").outputStream().use { BitmapFactory.decodeResource(Graph.app.resources, r).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        File(root, "state.json").writeText("""{"widgets":[{"id":"$id","title":"Reading","size":"wide","path":"/root/widgets/habit/index.html","version":1,"settings":[{"id":"goal","title":"Goal","type":"number","value":"7"},{"id":"w","title":"Show weekends","type":"switch","value":"true"},{"id":"c","title":"Color","type":"color","value":"#3f8f6b"}]},{"id":"a","title":"A","size":"small","pack":"Calm","path":"/root/widgets/a/index.html"},{"id":"b","title":"B","size":"small","pack":"Calm","path":"/root/widgets/b/index.html"},{"id":"d","title":"D","size":"wide","pack":"Calm","path":"/root/widgets/d/index.html"}]}""")
         // the object outlives a test: it reads its file once
         Widgets::class.java.getDeclaredField("read").apply { isAccessible = true }.setBoolean(Widgets, false)
         Widgets.load()
@@ -142,10 +145,39 @@ class WidgetsTest {
 
     private fun look(dark: Boolean, name: String, full: Boolean) {
         wire(dark); seed()
-        compose.setContent { OcTheme { if (full) WidgetsScreen(Nav()) else Column(Modifier.fillMaxSize().background(Oc.c.bg).padding(16.dp)) { WidgetCard(null, "wide", true); WidgetCard(Widgets.byId(id), "wide", false) } } }
-        compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("Reading").assertExists() }.isSuccess }
+        compose.setContent { OcTheme { if (full) WidgetsScreen(Nav()) else Column(Modifier.fillMaxSize().background(Oc.c.bg).padding(16.dp)) { WidgetCard(null, "wide", true); app.ocmobile.ui.components.WidgetPack("Calm", Widgets.list.value.filter { it.pack == "Calm" }, false, false) } } }
+        compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("Reading").assertExists() }.isSuccess || !full }
         Thread.sleep(300); compose.waitForIdle()
         save(name, compose.onRoot().captureToImage().asAndroidBitmap())
+    }
+
+    @Test
+    fun readsSettingsHoweverTheyAreWritten() {
+        val (l, wrong) = Widgets.settingsOf("""<body><script type="application/json" id="settings">[{"id":"u","options":[{"value":"c","label":"C"},"f"],"value":"c"},{"id":"on","title":"On","type":"toggle","value":true},{"id":"n","type":"number","value":8}]</script>""")
+        assertEquals(null, wrong)
+        assertEquals(listOf("choice", "switch", "number"), l.map { it.type }); assertEquals(listOf("C", "f"), l[0].labels)
+        val w = app.ocmobile.data.HomeWidget("x", "X", "wide", settings = l, values = mapOf("n" to "9,5"))
+        assertEquals("""{"u":"c","on":true,"n":9.5}""", Widgets.settingsJson(w))
+        assertTrue(Widgets.settingsOf("<script id=settings>[{oops</script>").second != null)
+        assertEquals(0, Widgets.settingsOf("<p>").first.size)
+    }
+
+    /** A new chat may write the page elsewhere: by its name it is still the same widget. */
+    @Test
+    fun findsAWidgetByPathOrName() {
+        wire(); seed()
+        assertEquals(id, Widgets.find("/root/widgets/habit/index.html", "")?.id)
+        assertEquals(id, Widgets.find("/root/other/page.html", "reading")?.id)
+        assertEquals(null, Widgets.find("/root/other/page.html", "Else"))
+        assertTrue("/root/widgets/habit/index.html" in Widgets.describe())
+    }
+
+    @Test
+    fun setupScreen() {
+        wire(); seed()
+        compose.setContent { OcTheme { WidgetSetupScreen(5, id, {}, {}) } }
+        compose.waitForIdle(); Thread.sleep(400); compose.waitForIdle()
+        save("widget-setup", compose.onRoot().captureToImage().asAndroidBitmap())
     }
 
     @Test fun card() = look(true, "widget-card", false)

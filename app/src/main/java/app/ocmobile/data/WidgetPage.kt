@@ -59,13 +59,13 @@ object WidgetPage {
     fun host(id: String) = "$id.widget.invalid"
 
     /** The page of [dir] at [w] by [h] pixels; [tap] is pressed first. */
-    suspend fun shoot(ctx: Context, id: String, dir: File, w: Int, h: Int, tap: Target? = null, limit: Long = 8_000): Shot = turn.withLock {
+    suspend fun shoot(ctx: Context, id: String, dir: File, w: Int, h: Int, tap: Target? = null, settings: String = "{}", limit: Long = 8_000): Shot = turn.withLock {
         withContext(Dispatchers.Main) {
             val old = live[id]
             // taps in a row go to the page that is still open; anything else starts it afresh
             val page = if (tap != null && old != null && old.w == w && old.h == h) old else {
                 close(id)
-                val p = Live(open(ctx, id, dir, w, h), w, h, 0)
+                val p = Live(open(ctx, id, dir, w, h, settings), w, h, 0)
                 live[id] = p
                 p
             }
@@ -97,7 +97,7 @@ object WidgetPage {
     fun close(id: String) { live.remove(id)?.web?.let { it.stopLoading(); it.destroy() } }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun open(ctx: Context, id: String, dir: File, w: Int, h: Int): WebView {
+    private fun open(ctx: Context, id: String, dir: File, w: Int, h: Int, settings: String): WebView {
         val web = WebView(ctx)
         web.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true
@@ -108,7 +108,7 @@ object WidgetPage {
         // a page off the screen has no window to be composed in: drawn by the processor it still can be photographed
         web.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         web.isVerticalScrollBarEnabled = false; web.isHorizontalScrollBarEnabled = false
-        val boot = boot(ctx)
+        val boot = boot(ctx, settings)
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? {
                 if (req.url.host != host(id)) return null
@@ -124,17 +124,20 @@ object WidgetPage {
         return web
     }
 
+    /** The files change under the same names when the agent edits them. */
+    private val FRESH = mapOf("Cache-Control" to "no-store")
+
     internal fun serve(dir: File, path: String, boot: String): WebResourceResponse {
         val root = dir.canonicalFile
         val f = File(root, path.trimStart('/').ifBlank { "index.html" }).canonicalFile
-        if (!f.path.startsWith(root.path + File.separator) || !f.isFile) return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), "".byteInputStream()) // i18n-ignore
+        if (!f.path.startsWith(root.path + File.separator) || !f.isFile) return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", FRESH, "".byteInputStream()) // i18n-ignore
         val type = when (f.extension.lowercase()) {
             "html", "htm" -> "text/html"; "css" -> "text/css"; "js", "mjs" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"
             "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"; "webp" -> "image/webp"; "gif" -> "image/gif"; "woff2" -> "font/woff2"; "woff" -> "font/woff"; "ttf" -> "font/ttf"
             else -> "application/octet-stream"
         }
         val data = if (f.name == "index.html") withBoot(f.readText(), boot).toByteArray() else f.readBytes()
-        return WebResourceResponse(type, if (type.startsWith("text") || "json" in type) "utf-8" else null, data.inputStream())
+        return WebResourceResponse(type, if (type.startsWith("text") || "json" in type) "utf-8" else null, 200, "OK", FRESH, data.inputStream()) // i18n-ignore
     }
 
     /** Our script goes before the page's own, but after the doctype: ahead of it the browser would switch to its old rules. */
@@ -144,11 +147,11 @@ object WidgetPage {
     }
 
     /** What the page may know about the phone, and what makes a still picture of it possible. */
-    private fun boot(ctx: Context): String {
+    private fun boot(ctx: Context, settings: String): String {
         val b = ctx.getSystemService(BatteryManager::class.java)
         val dark = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val phone = "{battery:${b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)},charging:${b.isCharging},dark:$dark,hour24:${android.text.format.DateFormat.is24HourFormat(ctx)},lang:${Json.encodeToString(I18n.code)}}"
-        return "<meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}[data-clock]{font-family:sans-serif!important;white-space:nowrap}*{transition:none!important;caret-color:transparent!important}</style><script>window.phone=$phone;$BOOT</script>"
+        return "<meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}[data-clock]{font-family:sans-serif!important;white-space:nowrap}*{transition:none!important;caret-color:transparent!important}</style><script>window.phone=$phone;window.settings=${settings.replace("</", "<\\/")};$BOOT</script>"
     }
 
     private suspend fun WebView.js(code: String): String {
@@ -209,9 +212,9 @@ function seen(e){var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.
 function name(e){return(e.dataset.tap||e.id||e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,60)}
 window.__look=function(){
 (document.getAnimations?document.getAnimations():[]).forEach(function(a){try{a.finish()}catch(x){a.pause()}});
-T=[].slice.call(document.querySelectorAll('a[href],[data-ask],[data-tap],button,[onclick],input,label')).filter(seen).slice(0,30);
+T=[].slice.call(document.querySelectorAll('a[href],[data-ask],[data-settings],[data-tap],button,[onclick],input,label')).filter(seen).slice(0,30);
 var t=T.map(function(e,i){var o=box(e);o.i=i;o.label=name(e);
-if(e.dataset.ask){o.kind='ask';o.value=e.dataset.ask}else if(e.tagName=='A'&&/^(https?|tel|mailto|geo):/.test(e.href)&&e.host!=location.host){o.kind='link';o.value=e.href}else o.kind='tap';return o});
+if(e.dataset.ask){o.kind='ask';o.value=e.dataset.ask}else if('settings' in e.dataset)o.kind='settings';else if(e.tagName=='A'&&/^(https?|tel|mailto|geo):/.test(e.href)&&e.host!=location.host){o.kind='link';o.value=e.href}else o.kind='tap';return o});
 var c=[].slice.call(document.querySelectorAll('[data-clock]')).filter(seen).slice(0,4).map(function(e){var o=box(e),s=getComputedStyle(e);
 o.format=e.dataset.clock||'HH:mm';o.color=(s.color.match(/[\d.]+/g)||[0,0,0]).map(function(x,i){return Math.round(i==3?x*255:+x)});if(o.color.length<4)o.color.push(255);
 o.size=parseFloat(s.fontSize)*devicePixelRatio;o.weight=+s.fontWeight||400;o.align=s.textAlign;return o});

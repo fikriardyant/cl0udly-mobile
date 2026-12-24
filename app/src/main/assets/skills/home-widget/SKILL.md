@@ -1,6 +1,6 @@
 ---
 name: home-widget
-description: "Make a widget for the phone's home screen in cl0udly. Use when the user wants a widget, something on their home screen or desktop of the phone: weather, a clock, a counter, habits, a countdown, a quote, a tracker, prices, a note, a tiny game, or wants to change one made before."
+description: "Make a widget for the phone's home screen in cl0udly. Use when the user wants a widget, something on their home screen or desktop of the phone: weather, a clock, a counter, habits, a countdown, a quote, a tracker, prices, a note, a tiny game; a pack of widgets in one style; or wants to change one made before or give it settings."
 ---
 
 # Home screen widgets
@@ -13,7 +13,43 @@ none, pick one that fits them and make it, don't question them.
 3. Read the answer. If it names a problem, fix the page and call it again. If you can see images, look at the picture.
 4. Say in one short sentence what the widget does. The button that adds it is already in the chat.
 
-To change a widget, edit its file and call the tool again with the same path: the one on the home screen updates too.
+## Changing one
+
+You **can** change a widget that is already on the home screen, and the user has nothing to do for it:
+
+1. Don't know its file? Call `phone_home_widgets`: it lists every widget with its path. Never make a second copy.
+2. Edit that file.
+3. Call `phone_home_widget` with the same `path` and `title`. Leave out `size` and `refresh_minutes` to keep them.
+
+The answer says whether it changed on the home screen. What the user ticked or typed stays: it lives in `localStorage` under
+the same path, so keep the keys you used.
+
+## Settings
+
+Give a widget settings when there is something the user may want their own way: a city, a goal, a color, a unit. Declare
+them in the page, and cl0udly draws the settings screen itself (never draw a form):
+
+```html
+<script type="application/json" id="settings">[
+ {"id":"city","title":"City","type":"text","value":"Warsaw"},
+ {"id":"goal","title":"Goal","type":"number","value":"8"},
+ {"id":"unit","title":"Unit","type":"choice","options":[{"value":"c","label":"°C"},{"value":"f","label":"°F"}],"value":"c"},
+ {"id":"weekend","title":"Show weekends","type":"switch","value":"true"},
+ {"id":"accent","title":"Color","type":"color","options":["#4a7dfb","#3f8f6b","#e5a93d"],"value":"#4a7dfb"}
+]</script>
+```
+
+In your script the values are in `window.settings`: `settings.city` (text), `settings.goal` (a number), `settings.weekend` (true or false).
+Read them on load; after a change the page is opened again. The user finds them with a tap on the widget's card in the
+app, or by holding the widget on the home screen and tapping the pencil. An element with `data-settings` opens them with a tap.
+Titles are in the user's language.
+
+## Packs
+
+Asked for a pack or a set, make 3 to 6 widgets that belong together: one palette, one typeface, one corner radius, one way
+of drawing icons, different ideas and mixed sizes (two small ones stand side by side). Each has its own folder,
+`/root/widgets/<pack>-<name>/index.html`, and its own title. Call `phone_home_widget` for each with the same `pack`. The
+chat shows them as one card with a button that adds them all.
 
 ## How it lives
 
