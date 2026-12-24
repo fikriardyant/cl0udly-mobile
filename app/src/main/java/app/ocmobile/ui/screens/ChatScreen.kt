@@ -641,7 +641,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.HelperClouds(id)
             // folder · branch of a code chat, a tap opens Git (Settings → Layout)
             val dir = chat.directory
-            if (myQuestion == null && myPerm == null && Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != app.ocmobile.data.CHAT_DIR)
+            if (myQuestion == null && myPerm == null && Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != app.ocmobile.data.CHAT_DIR && !Graph.prefs.isFolderChat(id))
                 ComposerChips(dir, git = !Graph.devices.isRemote) { showGit = true }
             // the agent's plan, right over the input while it works
             // the plan was written after the last message of yours: it is this reply's, done or not

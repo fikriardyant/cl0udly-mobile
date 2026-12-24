@@ -1,5 +1,6 @@
 package app.ocmobile.data
 
+import app.ocmobile.Graph
 import app.ocmobile.api.Session
 import java.util.Calendar
 
@@ -56,7 +57,7 @@ object Reflect {
             peakHour = hours.indices.maxByOrNull { hours[it] }?.takeIf { hours[it] > 0 },
             longestStreak = streak,
             kinds = list.groupingBy { ChatKind.of(it) }.eachCount().toList().sortedByDescending { it.second },
-            projects = list.filter { it.directory.isNotBlank() && it.directory.trimEnd('/') != CHAT_DIR }
+            projects = list.filter { it.directory.isNotBlank() && it.directory.trimEnd('/') != CHAT_DIR && !runCatching { Graph.prefs.isFolderChat(it.id) }.getOrDefault(false) }
                 .groupingBy { it.directory.trimEnd('/').substringAfterLast('/') }.eachCount().toList().sortedByDescending { it.second }.take(5),
             titles = list.map { it.displayTitle }.filter { it.isNotBlank() },
         )

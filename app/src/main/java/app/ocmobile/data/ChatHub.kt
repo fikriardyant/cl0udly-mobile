@@ -235,7 +235,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     fun workspace(id: String): String? {
         if (Graph.devices.isRemote) return null
         val s = session(id) ?: return null
-        if (!isChat(s)) return null
+        if (s.directory.trimEnd('/') != CHAT_DIR) return null
         return "$CHAT_DIR/$id".also { Graph.paths.host("$it/outbox").mkdirs() }
     }
 
@@ -472,7 +472,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         return if (all.isEmpty()) null else buildJsonArray { all.forEach { add(it) } }
     }
 
-    fun isChat(s: Session) = s.directory.trimEnd('/') == CHAT_DIR
+    fun isChat(s: Session) = s.directory.trimEnd('/') == CHAT_DIR || prefs.isFolderChat(s.id)
     /** Regular chats go to the menu and "Recents"; project ones to the Code tab. A remote device has no such split. */
     fun chatsOnly(l: List<Session>) = if (Graph.devices.isRemote) l else l.filter { isChat(it) || isService(it) }
     /** By folder: regular chats and project sessions together, each under its own folder. */
@@ -487,7 +487,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
      * and anonymous chats are left out.
      */
     fun codeOnly(l: List<Session>) = if (Graph.devices.isRemote) l
-        else l.filter { s -> s.parentID.isNullOrBlank() && !isIncognito(s.id) && !isService(s) && (!isChat(s) || ChatKind.of(s) == ChatKind.Code) }
+        else l.filter { s -> s.parentID.isNullOrBlank() && !isIncognito(s.id) && !isService(s) && !prefs.isFolderChat(s.id) && (!isChat(s) || ChatKind.of(s) == ChatKind.Code) }
 
     private fun rule(permission: String, action: String, pattern: String = "*") = buildJsonObject {
         put("permission", permission); put("pattern", pattern); put("action", action)
