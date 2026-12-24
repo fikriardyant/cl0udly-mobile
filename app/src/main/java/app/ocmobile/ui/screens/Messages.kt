@@ -218,7 +218,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(14.dp)
         else -> Modifier.fillMaxWidth().padding(horizontal = 20.dp)
     }
-    val textAll = parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }
+    val textAll = app.ocmobile.ui.components.NextSteps.strip(parts.filter { it.type == "text" }.joinToString("\n\n") { it.text })
     val boxed = look.reply != "plain"
     @Composable fun Actions() {
         // the buttons under a reply slide out smoothly instead of jerking the chat when the reply ends
@@ -302,7 +302,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         val outFiles = remember(parts.size, parts.lastOrNull()?.text?.length, info.time.completed) {
             app.ocmobile.ui.components.OutFiles.find(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
-        if (outFiles.isNotEmpty()) app.ocmobile.ui.components.FileCards(outFiles)
+        if (outFiles.isNotEmpty()) app.ocmobile.ui.components.FileCards(outFiles, info.sessionID, ready = info.time.completed != null)
         val remoteFiles = remember(parts.size, info.time.completed) {
             if (info.time.completed == null) emptyList() else app.ocmobile.ui.components.OutFiles.findRemote(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }

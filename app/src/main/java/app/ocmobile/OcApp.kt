@@ -104,7 +104,7 @@ object Graph {
         // the server is up: connect the "phone" MCP to it (the config entry changes only when needed)
         scope.launch { runtime.state.collect { if (it is app.ocmobile.runtime.RuntimeState.Running) PhoneBridge.register() } }
         Memory.sync()
-        Brain.install()
+        if (paths.rootfsReady) Brain.install()
         Vault.restore()
         Vault.reconcileAccount()
         scope.launch(Dispatchers.IO) { while (true) { Vault.save(); Vault.reconcileAccount(); delay(30_000) } }

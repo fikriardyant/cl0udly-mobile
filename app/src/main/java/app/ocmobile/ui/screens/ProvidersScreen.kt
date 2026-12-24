@@ -122,7 +122,14 @@ fun ProvidersScreen(nav: Nav) {
         }
     }
 
-    suspend fun load() { all = runCatching { Graph.api.allProviders().all }.getOrDefault(emptyList()); loading = false }
+    // a server still starting refuses the first tries: an empty list here read as "no providers at all" (#43)
+    suspend fun load() {
+        while (true) {
+            runCatching { Graph.api.allProviders().all }.onSuccess { all = it; loading = false; return }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            kotlinx.coroutines.delay(2_000)
+        }
+    }
     LaunchedEffect(Unit) { load() }
 
     val shown = connected.filter { it.id !in gone }

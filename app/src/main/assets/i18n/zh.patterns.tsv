@@ -214,3 +214,4 @@ loaded (\d+) skills	加载了 $1 个技能
 Thought for (\d+) s	思考了 $1 秒
 Exit code (-?\d+)	退出码 $1
 Preview (.+\..+)	预览 $1
+Open (localhost:\d+)	打开 $1

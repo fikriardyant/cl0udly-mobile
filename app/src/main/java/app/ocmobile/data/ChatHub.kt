@@ -502,7 +502,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     suspend fun send(ctx: Context, sessionId: String, text: String, atts: List<Attachment>, keepParts: List<JsonObject> = emptyList(), internal: Boolean = false) {
         // a new message makes an undo final (OpenCode drops the reverted messages then)
         Rewind.undone.remove(sessionId)
-        if (!internal) { ChatModels.sent(sessionId); continued.remove(sessionId); shrunk.remove(sessionId); resumed.remove(sessionId) }
+        if (!internal) { resent.remove(sessionId); ChatModels.sent(sessionId); continued.remove(sessionId); shrunk.remove(sessionId); resumed.remove(sessionId) }
         val typed = text
         stalled.update { it - sessionId }
         lastError.remove(sessionId)
@@ -558,9 +558,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), AppControl.INSTRUCTION.takeIf { PhoneBridge.appTools() }, team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), AppControl.INSTRUCTION.takeIf { PhoneBridge.appTools() }, team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, app.ocmobile.ui.components.NextSteps.INSTRUCTION.takeIf { prefs.nextSteps && !internal }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
-            if (!internal) {
+            if (!internal || sessionId in resent) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
                 Graph.scope.launch { watchStart(sessionId, dir, replies, typed, atts) }
             }
@@ -587,7 +587,26 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             runCatching { chat(id).load() }
             if (started()) return
         }
+        if (resend(id, dir, typed, atts)) return
         stalled.update { it + (id to Stall(typed, atts, lastError[id])) }
+    }
+
+    /** Chats whose last message was already sent a second time by the app. */
+    private val resent = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /**
+     * The server was reloading or its first load was cut off, and the message died in it: that is nobody's fault but
+     * ours, so it is loaded again and the message goes out once more by itself. Only a second failure is shown.
+     */
+    private suspend fun resend(id: String, dir: String?, typed: String, atts: List<Attachment>): Boolean {
+        if (lastError[id]?.contains("fibers interrupted", ignoreCase = true) != true || Graph.devices.isRemote || !resent.add(id)) return false // i18n-ignore
+        return runCatching {
+            // a reload ends the replies of the other chats in this folder: with one running, only ask again
+            if (statuses.value.keys.none { it != id && session(it)?.directory == dir }) api.disposeInstance(dir)
+            api.messages(id, dir, 2).lastOrNull()?.takeIf { it.info.isUser }?.let { api.deleteMessage(id, dir, it.info.id) }
+            chat(id).load()
+            send(Graph.app, id, typed, atts, internal = true)
+        }.isSuccess
     }
 
     /**

@@ -469,6 +469,18 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 stick = true
                                 Graph.scope.launch { runCatching { hub.send(ctx, id, stall.text, stall.atts) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } }
                             }, onHide = { Graph.chats.stalled.value = Graph.chats.stalled.value - id })
+                            // the work is done: the cloud offers what could come next, one tap sends it
+                            val lastReply = chat.messages.lastOrNull()?.takeIf { !it.info.isUser && it.info.time.completed != null && it.info.error == null }
+                            if (Graph.prefs.nextSteps && lastReply != null && stall == null && !busy && !sendingNow && !reacting && editing == null) {
+                                val steps = remember(lastReply.id, lastReply.parts.size, lastReply.info.time.completed) { app.ocmobile.ui.components.NextSteps.of(lastReply.parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }) }
+                                if (steps.isNotEmpty()) app.ocmobile.ui.components.NextStepsRow(steps) { t ->
+                                    stick = true; sendingNow = true
+                                    Graph.scope.launch {
+                                        runCatching { hub.send(ctx, id, t, emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") }
+                                        sendingNow = false
+                                    }
+                                }
+                            }
                         }
                     }
                 }

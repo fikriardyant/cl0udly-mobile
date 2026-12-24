@@ -2343,3 +2343,15 @@ Nothing printed	没有输出
 Show all	显示全部
 Show	显示
 updated the plan	更新了计划
+Empty answer from the server	服务器返回了空响应
+The server is taking too long to answer	服务器响应时间过长
+Suggest what to do next	建议下一步
+Buttons under a reply when a piece of work is done	工作完成后在回复下方显示按钮
+Turn on Autostart for cl0udly, or this phone stops it in the background	请为 cl0udly 开启自启动，否则手机会在后台将其停止
+Autostart	自启动
+This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	这款手机有自己的后台限制开关，请为 cl0udly 打开它
+This phone stops apps by itself. Turn the switch on for cl0udly	这款手机会自行停止应用，请为 cl0udly 打开开关
+Reload	重新加载
+Publish on the web	发布到网上
+Something broke on this page	此页面出错了
+The page shows an error, fix it:	页面出现错误，请修复：

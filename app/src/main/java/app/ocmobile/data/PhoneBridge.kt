@@ -121,8 +121,23 @@ object PhoneBridge {
             put("type", "remote"); put("url", url); put("enabled", on)
             putJsonObject("headers") { put("Authorization", "Bearer $token") }
         }
-        runCatching { Graph.api.patchGlobalConfig(buildJsonObject { putJsonObject("mcp") { put(NAME, block) } }) }
+        if (!Graph.api.patchWhenQuiet(buildJsonObject { putJsonObject("mcp") { put(NAME, block) } })) return
         runCatching { if (on) Graph.api.mcpConnect(NAME) else Graph.api.mcpDisconnect(NAME) }
+    }
+
+    /**
+     * A fresh install: the phone tools are in the config before the server first reads it. Added after, they made it
+     * reload in its first seconds, right when the first message goes out.
+     */
+    fun seedConfig() {
+        runCatching {
+            val f = Graph.paths.host("/root/.config/opencode/opencode.jsonc")
+            if (f.exists() || File(f.parentFile, "opencode.json").exists() || !Graph.prefs.phoneTools) return
+            f.parentFile?.mkdirs()
+            f.writeText(org.json.JSONObject().put("\$schema", "https://opencode.ai/config.json").put("mcp", org.json.JSONObject().put(NAME,
+                org.json.JSONObject().put("type", "remote").put("url", "http://127.0.0.1:$PORT/mcp").put("enabled", true)
+                    .put("headers", org.json.JSONObject().put("Authorization", "Bearer $token")))).toString(2))
+        }
     }
 
     // ---------- HTTP ----------

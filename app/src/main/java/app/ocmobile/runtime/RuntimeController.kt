@@ -2,6 +2,9 @@ package app.ocmobile.runtime
 
 import app.ocmobile.BuildConfig
 import app.ocmobile.data.Vault
+import app.ocmobile.data.Brain
+import app.ocmobile.data.CHAT_DIR
+import app.ocmobile.data.PhoneBridge
 import app.ocmobile.Graph
 import android.app.Application
 import android.content.Intent
@@ -35,6 +38,14 @@ class RuntimeController(
         // Pin a tested version: the client is written against its API.
         const val OC_VERSION = "1.19.4"
         const val OC_SHA = "8568230ccd847dc93e95b9f6894379077d3e014a16b48040743573e77c23e85f"
+        /** The same Ubuntu archive elsewhere (one checksum for all), for networks where Canonical's server is slow or closed. */
+        val ROOTFS_MIRRORS = listOf(
+            "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-cdimage/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
+            "https://mirrors.aliyun.com/ubuntu-cdimage/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
+        )
+        /** OpenCode's own npm package of the same version: GitHub is closed or crawls in some countries. */
+        const val OC_NPM_SUM = "sha512-bA/QpgwRgv20xVay0b4EGo3IjMQQl4GbODjhXWGUvovoJYYyFosueox2aLASxTbHK6oP1zpUxaZRFhgNrhhfgA=="
+        fun ocNpm(v: String) = listOf("https://registry.npmjs.org", "https://registry.npmmirror.com").map { "$it/opencode-linux-arm64/-/opencode-linux-arm64-$v.tgz" }
         const val OC_BIN = "/usr/local/bin/opencode"
         fun ocUrl(v: String) = "https://github.com/anomalyco/opencode/releases/download/v$v/opencode-linux-arm64.tar.gz"
     }
@@ -64,7 +75,7 @@ class RuntimeController(
             if (!paths.rootfsReady) {
                 val tgz = File(paths.downloads, "ubuntu-base.tar.gz")
                 step("Downloading Ubuntu", 0f)
-                Downloader.fetch(ROOTFS_URL, tgz, ROOTFS_SHA) { d, t -> step("Downloading Ubuntu", frac(d, t), mb(d, t)) }
+                Downloader.fetchAny((listOf(ROOTFS_URL) + ROOTFS_MIRRORS).map { Downloader.Source(it, ROOTFS_SHA) }, tgz) { d, t -> step("Downloading Ubuntu", frac(d, t), mb(d, t)) }
                 step("Unpacking Ubuntu", 0f)
                 paths.rootfs.deleteRecursively()
                 val r = TarExtractor.extract(tgz, paths.rootfs) { d, t -> step("Unpacking Ubuntu", frac(d, t)) }
@@ -116,7 +127,7 @@ class RuntimeController(
     private fun installOpencode(version: String, url: String, sha: String?) {
         val tgz = File(paths.downloads, "opencode-$version.tar.gz")
         step("Downloading OpenCode $version", 0f)
-        Downloader.fetch(url, tgz, sha) { d, t -> step("Downloading OpenCode $version", frac(d, t), mb(d, t)) }
+        Downloader.fetchAny(listOf(Downloader.Source(url, sha)) + (if (version == "1.19.4") ocNpm(version).map { Downloader.Source(it, OC_NPM_SUM) } else emptyList()), tgz) { d, t -> step("Downloading OpenCode $version", frac(d, t), mb(d, t)) }
         step("Installing OpenCode", 0f)
         val tmp = File(paths.downloads, "oc-extract")
         tmp.deleteRecursively()
@@ -189,18 +200,27 @@ class RuntimeController(
         runCatching { Storage.tidy(paths) }
         Dns.watch(app, paths)
         var failures = 0
+        var neverUp = 0
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {
             state.value = RuntimeState.Starting
             runCatching { killStray() }
+            paths.host(CHAT_DIR).mkdirs()
+            Brain.install()
+            Brain.skipNpm()
+            PhoneBridge.seedConfig()
+            var cameUp = false
             val cmd = proot.build(
                 listOf(OC_BIN, "serve", "--hostname", "127.0.0.1", "--port", prefs.serverPort),
-                cwd = "/root/work",
+                // the chats' folder: what the app asks without naming one loads once, together with the chats, not twice
+                cwd = CHAT_DIR,
                 extraEnv = mapOf(
                     "OPENCODE_SERVER_PASSWORD" to prefs.serverPassword,
                     // the past-chats skill reads old chats through the server's own API
                     "OPENCODE_URL" to "http://127.0.0.1:${prefs.serverPort}",
                     "OPENCODE_DISABLE_AUTOUPDATE" to "true",
+                    // no language servers fetched behind the user's back: hundreds of megabytes of storage and memory
+                    "OPENCODE_DISABLE_LSP_DOWNLOAD" to "true",
                     // two minutes by default: on a phone unpacking an app or a build takes longer and was cut off midway
                     "OPENCODE_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS" to "900000",
                 ),
@@ -224,6 +244,7 @@ class RuntimeController(
                     if (version == null) delay(250)
                 }
                 if (version != null) {
+                    cameUp = true
                     state.value = RuntimeState.Running(version)
                     prefs.opencodeVersion = version
                     failures = 0
@@ -239,7 +260,7 @@ class RuntimeController(
                         val v = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }
                         val ok = v.isSuccess
                         // it came up after the start wait ran out: the app said "Starting…" forever over a working server (#35)
-                        v.getOrNull()?.let { ver -> if (state.value !is RuntimeState.Running) { state.value = RuntimeState.Running(ver); prefs.opencodeVersion = ver; failures = 0 } }
+                        v.getOrNull()?.let { ver -> cameUp = true; if (state.value !is RuntimeState.Running) { state.value = RuntimeState.Running(ver); prefs.opencodeVersion = ver; failures = 0 } }
                         // not answering but computing: it is chewing on something big (compacting a long chat, a huge file),
                         // and a restart would throw that away and start it over. Ten minutes of that is a hang after all
                         val working = !ok && cpuTicks() - cpu > 100
@@ -268,6 +289,11 @@ class RuntimeController(
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
             recentCrashes = failures
+            // it died three times before it ever answered: on some kernels (older Xiaomi, MediaTek) proot's fast mode
+            // passes the short check at install and fails under the server, so the other mode gets its turn
+            neverUp = if (cameUp) 0 else neverUp + 1
+            if (neverUp == 3) { prefs.noSeccomp = !prefs.noSeccomp; logLine("Never came up, trying PROOT_NO_SECCOMP=${if (prefs.noSeccomp) 1 else 0}") } // i18n-ignore
+            if (neverUp >= 6) neverUp = 0
             state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")
             // don't give up: restart with a growing pause (up to 30 s) until the user stops the server
             delay((1500L * failures).coerceAtMost(30_000))

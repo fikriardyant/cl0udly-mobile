@@ -212,7 +212,7 @@ class ScreensShotsTest {
         Graph.chats.statuses.value = if (live) mapOf("ses_1" to "busy") else emptyMap()
     }
     private fun openSteps(vararg rows: String) {
-        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("взял скилл", substring = true))[0].performClick(); compose.mainClock.advanceTimeBy(800)
+        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("взял скилл", substring = true))[0].performClick(); androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeBy(800)
         rows.forEach { r -> compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText(r, substring = true)).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick(); compose.mainClock.advanceTimeBy(700) }
     }
     @Test @Config(qualifiers = "ru-w411dp-h1000dp-xxhdpi") fun stepsDark() = shot("steps-dark", before = { steps() }, then = { openSteps() }) { ChatScreen("ses_1", Nav(), {}) }
