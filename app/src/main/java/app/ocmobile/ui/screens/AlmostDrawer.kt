@@ -2,13 +2,19 @@ package app.ocmobile.ui.screens
 
 import app.ocmobile.ui.theme.Mo
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -133,9 +139,22 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
                             if (g.folder) FolderHeader(g.label, g.sessions.size, folded, Modifier.rise(headIndex, shown)) { prefs.toggleFolder(g.key) }
                             else Label(g.label, Modifier.rise(headIndex, shown))
                         }
-                        if (!folded) {
+                        if (g.folder) {
                             val start = slot
-                            itemsIndexed(g.sessions, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(start + k, shown)) }}
+                            item(key = "g" + g.key) {
+                                AnimatedVisibility(
+                                    visible = !folded,
+                                    enter = expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.SMALL, easing = Mo.Out)),
+                                    exit = shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out)),
+                                ) {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        g.sessions.forEachIndexed { k, it -> ChatLine(it, statuses[it.id], nav, close, Modifier.rise(start + k, shown)) }
+                                    }
+                                }
+                            }
+                            slot += g.sessions.size
+                        } else {
+                            itemsIndexed(g.sessions, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(slot + k, shown)) }}
                             slot += g.sessions.size
                         }
                     }
@@ -208,6 +227,7 @@ private fun Modifier.rise(index: Int, shown: Boolean): Modifier = composed {
 @Composable
 private fun FolderHeader(label: String, count: Int, collapsed: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Oc.c
+    val turn by animateFloatAsState(if (collapsed) -90f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "folderTurn")
     Row(
         modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(38.dp)
             .clip(RoundedCornerShape(12.dp)).background(c.surfaceHigh.copy(alpha = 0.5f))
@@ -220,7 +240,7 @@ private fun FolderHeader(label: String, count: Int, collapsed: Boolean, modifier
         Txt(label, Modifier.weight(1f), size = 15.sp, color = c.text, weight = FontWeight.Medium, maxLines = 1)
         Txt("$count", size = 12.sp, color = c.textDim)
         Spacer(Modifier.width(4.dp))
-        Ico(Ic.ChevronDown, Modifier.graphicsLayer { rotationZ = if (collapsed) -90f else 0f }, tint = c.textDim, size = 16.dp)
+        Ico(Ic.ChevronDown, Modifier.graphicsLayer { rotationZ = turn }, tint = c.textDim, size = 16.dp)
     }
 }
 
