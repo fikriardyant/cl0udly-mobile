@@ -37,10 +37,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
+import app.ocmobile.data.ChatGroup
+import app.ocmobile.data.folderGroups
 import app.ocmobile.ui.components.tap
 import app.ocmobile.api.Session
 import app.ocmobile.ui.Nav
@@ -97,9 +101,13 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
             } else if (prefs.group() != "none") {
                 // by day, by state or by folder (Settings → Layout)
                 val needIds = (Graph.chats.questions.value.map { it.sessionID } + Graph.chats.permissions.value.map { it.sessionID }).toSet()
-                listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { (label, list) ->
-                    item(key = "h$label") { Txt(label, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 13.sp, color = c.textDim) }
-                    items(list, key = { "r" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
+                listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { g ->
+                    val folded = g.folder && prefs.folderCollapsed(g.key)
+                    item(key = "h" + g.key) {
+                        if (g.folder) FolderHeader(g.label, g.sessions.size, folded, { prefs.toggleFolder(g.key) })
+                        else Txt(g.label, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 13.sp, color = c.textDim)
+                    }
+                    if (!folded) items(g.sessions, key = { "r" + it.id }) { s ->  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(s, statuses[s.id], nav, close) }}
                 }
             } else {
                 item { Txt(if (Oc.look.id.kimiLike) "Chat history" else "Recents", Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 16.sp, color = c.textDim) }
@@ -254,19 +262,35 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
     }
 }
 
+/** A folder group in "By folder": tap to fold or unfold the chats under it. */
+@Composable
+private fun FolderHeader(label: String, count: Int, collapsed: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Oc.c
+    Row(
+        modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(38.dp)
+            .clip(RoundedCornerShape(12.dp)).background(c.surfaceHigh.copy(alpha = 0.55f))
+            .tap(scale = 0.98f, onClick = onToggle).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Ico(Ic.Folder, tint = c.textDim, size = 16.dp)
+        Spacer(Modifier.width(8.dp))
+        Txt(label, Modifier.weight(1f), size = 13.sp, color = c.text, weight = FontWeight.Medium, maxLines = 1)
+        Txt("$count", size = 12.sp, color = c.textDim)
+        Spacer(Modifier.width(4.dp))
+        Ico(Ic.ChevronDown, Modifier.graphicsLayer { rotationZ = if (collapsed) -90f else 0f }, tint = c.textDim, size = 15.dp)
+    }
+}
+
 /** Chats split the way Settings → Layout says: by day, by state (needs you, working, done) or by folder. */
-fun listGroups(list: List<Session>, mode: String, working: Set<String>, needs: Set<String>, unseen: Set<String>): List<Pair<String, List<Session>>> = when (mode) {
+fun listGroups(list: List<Session>, mode: String, working: Set<String>, needs: Set<String>, unseen: Set<String>): List<ChatGroup> = when (mode) {
     "status" -> listOf(
         "Needs you" to list.filter { it.id in needs },
         "Working" to list.filter { it.id in working && it.id !in needs },
         "New replies" to list.filter { it.id in unseen && it.id !in working && it.id !in needs },
         "Other" to list.filter { it.id !in needs && it.id !in working && it.id !in unseen },
-    ).filter { it.second.isNotEmpty() }
-    "folder" -> list.groupBy { s ->
-        val d = s.directory.trimEnd('/')
-        if (d.isBlank() || d == app.ocmobile.data.CHAT_DIR) "Chats" else d.substringAfterLast('/')
-    }.toList()
-    else -> dayGroups(list)
+    ).filter { it.second.isNotEmpty() }.map { ChatGroup(it.first, it.first, it.second) }
+    "folder" -> folderGroups(list)
+    else -> dayGroups(list).map { ChatGroup(it.first, it.first, it.second) }
 }
 
 /** Chats split into Today, Yesterday, This week and Earlier by when they last changed; empty groups are left out. */

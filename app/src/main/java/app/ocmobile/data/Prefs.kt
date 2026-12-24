@@ -81,6 +81,9 @@ class Prefs(ctx: Context) {
     var drawerCompact by bool("drawer_compact", false)
     var drawerSearch by bool("drawer_search", true)
     var drawerHeader by bool("drawer_header", true)
+    var drawerCollapsedFolders by str("drawer_collapsed_folders", "")  // group keys folded in "By folder", one per line
+    fun folderCollapsed(key: String) = isFolderCollapsed(drawerCollapsedFolders, key)
+    fun toggleFolder(key: String) { drawerCollapsedFolders = toggleFolderCollapsed(drawerCollapsedFolders, key) }
 
     // Layout (Settings → Layout): each piece taken from the new Claude app can be turned off or changed
     var tabBar by bool("tab_bar", false)                  // tabs at the bottom of the main screens, off unless turned on in Appearance

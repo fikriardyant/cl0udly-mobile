@@ -123,9 +123,19 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
                     item(key = "loading") { app.ocmobile.ui.components.Skeleton(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = null, fadeOutSpec = tween(Mo.TAP, easing = Mo.Out)).padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 16.dp) }
                 } else if (prefs.group() != "none") {
                     val needIds = (Graph.chats.questions.value.map { it.sessionID } + Graph.chats.permissions.value.map { it.sessionID }).toSet()
-                    listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { (label, list) ->
-                        item(key = "h$label") { Label(label, Modifier.rise(after, shown)) }
-                        itemsIndexed(list, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }}
+                    var slot = after
+                    listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { g ->
+                        val folded = g.folder && prefs.folderCollapsed(g.key)
+                        val headIndex = slot++
+                        item(key = "h" + g.key) {
+                            if (g.folder) FolderHeader(g.label, g.sessions.size, folded, Modifier.rise(headIndex, shown)) { prefs.toggleFolder(g.key) }
+                            else Label(g.label, Modifier.rise(headIndex, shown))
+                        }
+                        if (!folded) {
+                            val start = slot
+                            itemsIndexed(g.sessions, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(start + k, shown)) }}
+                            slot += g.sessions.size
+                        }
                     }
                 } else {
                     item { Label("Chats", Modifier.rise(after, shown)) }
@@ -189,6 +199,26 @@ private fun Modifier.rise(index: Int, shown: Boolean): Modifier = composed {
     )
     val dy = with(LocalDensity.current) { 8.dp.toPx() }
     graphicsLayer { alpha = p; translationY = (1f - p) * dy }
+}
+
+/** A folder group in "By folder": tap to fold or unfold the chats under it. */
+@Composable
+private fun FolderHeader(label: String, count: Int, collapsed: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = Oc.c
+    Row(
+        modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(38.dp)
+            .clip(RoundedCornerShape(12.dp)).background(c.surfaceHigh.copy(alpha = 0.5f))
+            .border(1.dp, c.border, RoundedCornerShape(12.dp))
+            .tap(scale = 0.98f, onClick = onClick).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Ico(Ic.Folder, tint = c.textDim, size = 17.dp)
+        Spacer(Modifier.width(10.dp))
+        Txt(label, Modifier.weight(1f), size = 15.sp, color = c.text, weight = FontWeight.Medium, maxLines = 1)
+        Txt("$count", size = 12.sp, color = c.textDim)
+        Spacer(Modifier.width(4.dp))
+        Ico(Ic.ChevronDown, Modifier.graphicsLayer { rotationZ = if (collapsed) -90f else 0f }, tint = c.textDim, size = 16.dp)
+    }
 }
 
 @Composable
