@@ -587,7 +587,6 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Recents -> RecentsScreen(nav, open)
         Route.Projects -> ProjectsScreen(nav, open)
         Route.Settings -> SettingsScreen(nav, open)
-        is Route.SettingsPart -> SettingsScreen(nav, open, r.key)
         Route.Usage -> UsageScreen(nav)
         Route.Profile -> ProfileScreen(nav)
         Route.Providers -> ProvidersScreen(nav)

@@ -324,8 +324,5 @@ class ScreensShotsTest {
     @Test fun calmHome() = shot("calm-home", before = ::game) { HomeScreen(Nav(), {}) }
     @Test fun calmHomeLight() = shot("calm-home-light", "light", ::game) { HomeScreen(Nav(), {}) }
     @Test fun calmGame() = shot("calm-game", before = ::game) { ChatScreen("ses_1", Nav(), {}) }
-    @Test fun calmLook() = shot("calm-look") { SettingsScreen(Nav(), {}, "look") }
-    @Test fun calmAccount() = shot("calm-account") { SettingsScreen(Nav(), {}, "account") }
-    @Test fun calmModels() = shot("calm-models") { SettingsScreen(Nav(), {}, "models") }
     @Test fun calmMenu() = shot("calm-menu", before = ::game) { app.ocmobile.ui.screens.AlmostDrawer(Nav(), true) {} }
 }
