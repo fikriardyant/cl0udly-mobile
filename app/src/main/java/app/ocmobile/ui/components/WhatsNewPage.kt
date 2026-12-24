@@ -50,6 +50,15 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.4 beta-4" to listOf(
+                Feature(Ic.Sparkle, "What to do next", "When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own"),
+                Feature(Ic.Image, "Games and pages in the chat", "A picture, the name and one button: Play or Open"),
+                Feature(Ic.Eye, "A new preview", "The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it"),
+                Feature(Ic.Shield, "Replies start on more phones", "A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page"),
+                Feature(Ic.Check, "The plan in the chat", "While the agent works you see what is done, what it is on and what is left"),
+                Feature(Ic.Menu, "Shorter menus", "Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days"),
+                Feature(Ic.Wrench, "Fixed", "Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download"),
+            ),
             "0.0.4 beta-3" to listOf(
                 Feature(Ic.Sliders, "Ask for a setting", "\"Make the text bigger\", \"turn on the dark theme\": cl0udly changes its own settings, and the switch is right in the chat"),
                 Feature(Ic.Code, "Watch it write", "A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen"),

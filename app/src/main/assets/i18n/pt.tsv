@@ -2346,7 +2346,7 @@ updated the plan	atualizou o plano
 Empty answer from the server	Resposta vazia do servidor
 The server is taking too long to answer	O servidor está demorando demais para responder
 Suggest what to do next	Sugerir o próximo passo
-Buttons under a reply when a piece of work is done	Botões abaixo da resposta quando um trabalho termina
+In the input, when a piece of work is done	No campo de texto, quando um trabalho termina
 Turn on Autostart for cl0udly, or this phone stops it in the background	Ative o início automático do cl0udly, ou o celular vai pará-lo em segundo plano
 Autostart	Início automático
 This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	Este celular tem uma chave própria que para apps em segundo plano. Ative-a para o cl0udly
@@ -2361,3 +2361,16 @@ Page	Página
 Select words	Selecionar
 Listen	Ouvir
 Everything	Tudo
+What to do next	O que fazer agora
+When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own	Quando o trabalho termina, a nuvem senta no campo de texto e sugere o próximo passo. A seta envia, um toque na nuvem mostra outro, ou escreva o seu
+Games and pages in the chat	Jogos e páginas no chat
+A picture, the name and one button: Play or Open	Uma imagem, o nome e um botão: Jogar ou Abrir
+A new preview	Nova prévia
+The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it	A página ocupa a tela inteira. Se algo quebrar nela, um toque pede ao agente para corrigir
+Replies start on more phones	Respostas em mais celulares
+A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page	Um primeiro carregamento interrompido se recupera sozinho, e Xiaomi, Infinix e outros ganham um botão para a página de início automático
+The plan in the chat	O plano no chat
+While the agent works you see what is done, what it is on and what is left	Enquanto o agente trabalha, você vê o que está pronto, o que ele faz agora e o que falta
+Shorter menus	Menus mais curtos
+Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Copiar, selecionar e compartilhar lado a lado na mensagem, o resto em Mais. Os chats mostram a hora e vão por dias
+Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Respostas que nunca começavam, tela preta no lugar de um jogo, uma barra sobre o texto selecionado que cobria meia tela, Responder e Ler em voz alta apagando o que você copiou, o primeiro início esperando um download de 30 MB

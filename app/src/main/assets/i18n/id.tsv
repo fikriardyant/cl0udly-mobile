@@ -2346,7 +2346,7 @@ updated the plan	memperbarui rencana
 Empty answer from the server	Jawaban kosong dari server
 The server is taking too long to answer	Server terlalu lama menjawab
 Suggest what to do next	Sarankan langkah berikutnya
-Buttons under a reply when a piece of work is done	Tombol di bawah jawaban saat pekerjaan selesai
+In the input, when a piece of work is done	Di kolom ketik, saat pekerjaan selesai
 Turn on Autostart for cl0udly, or this phone stops it in the background	Aktifkan Mulai otomatis untuk cl0udly, atau ponsel ini menghentikannya di latar belakang
 Autostart	Mulai otomatis
 This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	Ponsel ini punya sakelar sendiri yang menghentikan aplikasi di latar belakang. Aktifkan untuk cl0udly
@@ -2361,3 +2361,16 @@ Page	Halaman
 Select words	Pilih teks
 Listen	Dengarkan
 Everything	Semua
+What to do next	Langkah berikutnya
+When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own	Saat pekerjaan selesai, awan duduk di kolom ketik dan menawarkan langkah berikutnya. Panah mengirimnya, ketuk awan untuk yang lain, atau tulis sendiri
+Games and pages in the chat	Game dan halaman di chat
+A picture, the name and one button: Play or Open	Gambar, nama, dan satu tombol: Main atau Buka
+A new preview	Pratinjau baru
+The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it	Halaman memenuhi layar. Jika ada yang rusak, satu ketukan meminta agen memperbaikinya
+Replies start on more phones	Balasan jalan di lebih banyak ponsel
+A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page	Pemuatan pertama yang terputus pulih sendiri, dan Xiaomi, Infinix, serta lainnya mendapat tombol ke halaman Autostart
+The plan in the chat	Rencana di chat
+While the agent works you see what is done, what it is on and what is left	Selama agen bekerja, terlihat apa yang selesai, sedang dikerjakan, dan tersisa
+Shorter menus	Menu lebih ringkas
+Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Salin, pilih, dan bagikan berdampingan pada pesan, yang jarang di Lainnya. Chat menampilkan waktu dan dikelompokkan per hari
+Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Balasan yang tak pernah mulai, layar hitam alih-alih game, bilah di atas teks terpilih yang menutupi separuh layar, Balas dan Baca menghapus salinan Anda, awal pertama menunggu unduhan 30 MB
