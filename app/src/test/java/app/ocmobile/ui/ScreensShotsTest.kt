@@ -324,4 +324,28 @@ class ScreensShotsTest {
     @Test fun calmHomeLight() = shot("calm-home-light", "light", ::game) { HomeScreen(Nav(), {}) }
     @Test fun calmGame() = shot("calm-game", before = ::game) { ChatScreen("ses_1", Nav(), {}) }
     @Test fun calmMenu() = shot("calm-menu", before = ::game) { app.ocmobile.ui.screens.AlmostDrawer(Nav(), true) {} }
+
+    /** The menu of a message: what is done to the text on top, the rare things one step in. */
+    private fun menu(name: String, mode: String = "dark", user: Boolean = false, more: Boolean = false) {
+        wire(mode); game()
+        val m = Graph.chats.chat("ses_1").messages.first { it.info.isUser == user }
+        app.ocmobile.ui.components.MenuAnchor.rect = androidx.compose.ui.geometry.Rect(500f, 900f, 620f, 1000f)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { OcTheme { Box(Modifier.fillMaxSize().background(Oc.c.bg)) {
+            app.ocmobile.ui.screens.MessageActionsSheet(m, {}, {}, if (user) ({}) else null, if (user) null else ({}), {}, {}, "ses_1", {}, if (user) null else ({}), if (user) null else ({}))
+        } } }
+        compose.mainClock.advanceTimeBy(1_000)
+        if (more) { compose.onNodeWithText("Ещё").performClick(); compose.mainClock.advanceTimeBy(600); compose.onNodeWithText("Ответвить отсюда").assertExists() }
+        else compose.onNodeWithText("Копировать").assertExists()
+        val roots = compose.onAllNodes(androidx.compose.ui.test.isRoot()); val last = roots.fetchSemanticsNodes().size - 1
+        File("build/shots").mkdirs()
+        // a popup is a window of its own: its view is drawn straight
+        val v = (roots.fetchSemanticsNodes()[last].root as androidx.compose.ui.platform.ViewRootForTest).view
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); compose.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
+        File("build/shots/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun menuReply() = menu("menu-reply")
+    @Test fun menuReplyLight() = menu("menu-reply-light", "light")
+    @Test fun menuUser() = menu("menu-user", user = true)
+    @Test fun menuMore() = menu("menu-more", more = true)
 }
