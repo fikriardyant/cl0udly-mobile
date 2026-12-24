@@ -213,3 +213,4 @@ Thought for (\d+) s	Думал $1 с
 Exit code (-?\d+)	Код выхода $1
 Preview (.+\..+)	Просмотр $1
 Open (localhost:\d+)	Открыть $1
+The model isn't answering, switched to (.+)	Модель не отвечает, переключил на $1

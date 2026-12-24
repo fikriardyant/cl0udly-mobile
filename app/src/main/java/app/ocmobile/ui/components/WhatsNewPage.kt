@@ -50,6 +50,14 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.4 beta-5" to listOf(
+                Feature(Ic.Wrench, "It fixes itself", "When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay"),
+                Feature(Ic.Zap, "Starts faster", "Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute"),
+                Feature(Ic.Refresh, "Free models step in for each other", "When one runs out or doesn't answer, the next one goes on from the same place"),
+                Feature(Ic.Plus, "Ask it to add things", "\"Add this connector\", \"make me a command for this\", \"the model is missing\": the agent sets it up in the chat, and it works from the next message"),
+                Feature(Ic.Key, "OpenCode Go in one sign-in", "Go and Zen in Providers open the guided sign-in, and one key turns on both"),
+                Feature(Ic.Check, "Fixed", "A crash while the server was still starting. If the app does close, it opens again by itself"),
+            ),
             "0.0.4 beta-4" to listOf(
                 Feature(Ic.Sparkle, "What to do next", "When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own"),
                 Feature(Ic.Image, "Games and pages in the chat", "A picture, the name and one button: Play or Open"),

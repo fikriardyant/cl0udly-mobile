@@ -216,3 +216,4 @@ Thought for (\d+) s	Pensou por $1 s
 Exit code (-?\d+)	Código de saída $1
 Preview (.+\..+)	Prévia de $1
 Open (localhost:\d+)	Abrir $1
+The model isn't answering, switched to (.+)	O modelo não está respondendo, mudei para $1

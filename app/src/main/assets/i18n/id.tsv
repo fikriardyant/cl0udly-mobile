@@ -2374,3 +2374,20 @@ While the agent works you see what is done, what it is on and what is left	Selam
 Shorter menus	Menu lebih ringkas
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Salin, pilih, dan bagikan berdampingan pada pesan, yang jarang di Lainnya. Chat menampilkan waktu dan dikelompokkan per hari
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Balasan yang tak pernah mulai, layar hitam alih-alih game, bilah di atas teks terpilih yang menutupi separuh layar, Balas dan Baca menghapus salinan Anda, awal pertama menunggu unduhan 30 MB
+OpenCode's settings had a mistake. It's fixed, the server starts again	Ada kesalahan di pengaturan OpenCode. Sudah diperbaiki, server dimulai lagi
+A helper's file was broken. It's set aside, the server starts again	Berkas sebuah pembantu rusak. Sudah disisihkan, server dimulai lagi
+The chat database was damaged. The server starts with a new one, the old one is kept	Basis data obrolan rusak. Server mulai dengan yang baru, yang lama disimpan
+The phone ran out of space. Download caches are cleared, the server starts again	Ruang ponsel habis. Cache unduhan dibersihkan, server dimulai lagi
+There is a newer version, and it may already have the fix.	Ada versi yang lebih baru, dan mungkin sudah berisi perbaikannya.
+The model isn't answering, switched to GitHub Copilot	Model tidak menjawab, beralih ke GitHub Copilot
+It fixes itself	Memperbaiki diri sendiri
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	Saat kesalahan pengaturan, berkas rusak, atau ruang penuh menghentikan server, cl0udly menemukan penyebabnya, memperbaikinya, dan mulai lagi. Obrolan dan berkas tetap ada
+Free models step in for each other	Model gratis saling menggantikan
+When one runs out or doesn't answer, the next one goes on from the same place	Saat satu model habis batasnya atau tidak menjawab, model berikutnya melanjutkan dari tempat yang sama
+Ask it to add things	Minta untuk menambahkan
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	"Tambahkan konektor ini", "buatkan perintah untuk ini", "modelnya tidak ada": agen mengaturnya di obrolan, dan langsung berfungsi mulai pesan berikutnya
+OpenCode Go in one sign-in	OpenCode Go dengan sekali masuk
+Go and Zen in Providers open the guided sign-in, and one key turns on both	Go dan Zen di Penyedia membuka proses masuk terpandu, dan satu kunci mengaktifkan keduanya
+A crash while the server was still starting. If the app does close, it opens again by itself	Aplikasi tertutup saat server masih dimulai. Jika tetap tertutup, aplikasi terbuka lagi sendiri
+Starts faster	Mulai lebih cepat
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	Obrolan dan model sudah ada begitu aplikasi dibuka, dan server siap lebih cepat. Proses mulai yang macet diketahui dalam satu menit

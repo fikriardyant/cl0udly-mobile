@@ -2374,3 +2374,20 @@ While the agent works you see what is done, what it is on and what is left	Enqua
 Shorter menus	Menus mais curtos
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Copiar, selecionar e compartilhar lado a lado na mensagem, o resto em Mais. Os chats mostram a hora e vão por dias
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Respostas que nunca começavam, tela preta no lugar de um jogo, uma barra sobre o texto selecionado que cobria meia tela, Responder e Ler em voz alta apagando o que você copiou, o primeiro início esperando um download de 30 MB
+OpenCode's settings had a mistake. It's fixed, the server starts again	As configurações do OpenCode tinham um erro. Foi corrigido, o servidor está reiniciando
+A helper's file was broken. It's set aside, the server starts again	O arquivo de um ajudante estava com defeito. Foi separado, o servidor está reiniciando
+The chat database was damaged. The server starts with a new one, the old one is kept	O banco de dados das conversas estava danificado. O servidor começa com um novo, o antigo foi guardado
+The phone ran out of space. Download caches are cleared, the server starts again	O celular ficou sem espaço. O cache de downloads foi limpo, o servidor está reiniciando
+There is a newer version, and it may already have the fix.	Há uma versão mais nova, e ela talvez já tenha a correção.
+The model isn't answering, switched to GitHub Copilot	O modelo não está respondendo, mudei para o GitHub Copilot
+It fixes itself	Ele se conserta sozinho
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	Quando um erro nas configurações, um arquivo com defeito ou a falta de espaço para o servidor, o cl0udly acha a causa, conserta e inicia de novo. Suas conversas e arquivos ficam
+Free models step in for each other	Modelos gratuitos se revezam
+When one runs out or doesn't answer, the next one goes on from the same place	Quando um chega ao limite ou não responde, o próximo continua do mesmo ponto
+Ask it to add things	Peça para adicionar
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	"Adicione este conector", "crie um comando para isso", "falta o modelo": o agente configura na conversa, e já funciona na próxima mensagem
+OpenCode Go in one sign-in	OpenCode Go em um só login
+Go and Zen in Providers open the guided sign-in, and one key turns on both	Go e Zen em Provedores abrem o login guiado, e uma chave ativa os dois
+A crash while the server was still starting. If the app does close, it opens again by itself	Uma falha enquanto o servidor ainda iniciava. Se o app fechar mesmo assim, ele abre de novo sozinho
+Starts faster	Inicia mais rápido
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	Suas conversas e modelos aparecem assim que o app abre, e o servidor fica pronto antes. Um início travado é percebido em um minuto

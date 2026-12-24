@@ -172,7 +172,10 @@ fun ProvidersScreen(nav: Nav) {
             item {
                 SettingsGroup {
                     available.take(60).forEach { p ->
-                        SettingsRow(p.name.ifBlank { p.id }, subtitle = p.id, leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, chevron = true, onClick = { connect = p })
+                        SettingsRow(p.name.ifBlank { p.id }, subtitle = p.id, leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, chevron = true, onClick = {
+                            // one console key opens both, and the guided sign-in saves it for both (#47)
+                            if ((p.id == "opencode" || p.id == "opencode-go") && !Graph.devices.isRemote) nav.push(app.ocmobile.ui.Route.ConsoleLogin("")) else connect = p
+                        })
                     }
                 }
             }

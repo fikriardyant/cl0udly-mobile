@@ -33,7 +33,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class ApiException(val code: Int, message: String) : IOException(message)
+/** [broken]: the whole answer, when OpenCode says its settings are wrong. */
+class ApiException(val code: Int, message: String, val broken: String? = null) : IOException(message)
 
 /** [have] already says everything [want] does. */
 internal fun covers(have: JsonObject, want: JsonObject): Boolean = want.all { (k, v) ->
@@ -85,11 +86,17 @@ class OpenCodeApi(private val prefs: Prefs) {
     private suspend fun Call.await(limit: Long = 90_000, hangUp: Boolean = false): Response =
         kotlinx.coroutines.withTimeoutOrNull(limit) { answer(hangUp) } ?: throw IOException("The server is taking too long to answer")
 
+    /** Waits for the answer and hands it to [block], both off the main thread, then closes it there too. */
+    private suspend fun <T> Call.read(limit: Long = 90_000, hangUp: Boolean = false, block: suspend (Response) -> T): T =
+        withContext(Dispatchers.IO) { await(limit, hangUp).use { block(it) } }
+
     private suspend fun Call.answer(hangUp: Boolean): Response = suspendCancellableCoroutine { c ->
         if (hangUp) c.invokeOnCancellation { cancel() }
         enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) { if (c.isActive) c.resumeWithException(e) }
-            override fun onResponse(call: Call, response: Response) { c.resume(response) { _, r, _ -> r.close() } }
+            // closing may read what is left from the network, and whoever gave up is often the main thread: Android
+            // closes the app for that (#46)
+            override fun onResponse(call: Call, response: Response) { c.resume(response) { _, r, _ -> http.dispatcher.executorService.execute { runCatching { r.close() } } } }
         })
     }
 
@@ -99,20 +106,31 @@ class OpenCodeApi(private val prefs: Prefs) {
         query: Map<String, String?> = emptyMap(),
         body: JsonElement? = null,
         limit: Long = 90_000,
-    ): JsonElement? = try { once(method, path, query, body, limit) } catch (e: ApiException) {
-        // 499: loading this folder was cut off earlier (another program hung up, a reload) and the failure stuck
-        // to it. Only a reload of that folder clears it, so do that and ask again.
-        if (e.code != 499 || method != "GET") throw e
-        runCatching { once("POST", "/instance/dispose", query.filterKeys { it == "directory" }, null, 60_000) }
-        once(method, path, query, body, limit)
+    ): JsonElement? {
+        val asked = System.currentTimeMillis()
+        return try { once(method, path, query, body, limit) } catch (e: ApiException) {
+            when {
+                // a mistake in OpenCode's settings, and it answers nothing else: repaired, restarted and asked again
+                e.broken != null -> if (Graph.devices.isRemote || !Graph.runtime.heal(e.broken, asked)) throw e
+                // 499: loading this folder was cut off earlier (another program hung up, a reload) and the failure stuck
+                // to it. Only a reload of that folder clears it, so do that and ask again.
+                e.code == 499 && method == "GET" -> runCatching { once("POST", "/instance/dispose", query.filterKeys { it == "directory" }, null, 60_000) }
+                else -> throw e
+            }
+            once(method, path, query, body, limit)
+        }
     }
 
     private suspend fun once(method: String, path: String, query: Map<String, String?>, body: JsonElement?, limit: Long): JsonElement? {
         val rb = body?.let { OcJson.encodeToString(JsonElement.serializer(), it).toRequestBody(jsonType) }
             ?: if (method == "GET" || method == "DELETE" && body == null) null else "{}".toRequestBody(jsonType)
+        if (!Graph.devices.isRemote) Graph.runtime.whenUp()
         val req = request(path, query).method(method, rb).build()
-        return patientHttp.newCall(req).await(limit).use { r ->
-            if (!r.isSuccessful) throw ApiException(r.code, errorText(withContext(Dispatchers.IO) { r.body.string() }, r.code))
+        return patientHttp.newCall(req).read(limit) { r ->
+            if (!r.isSuccessful) {
+                val text = r.body.string()
+                throw ApiException(r.code, errorText(text, r.code), text.takeIf { "ConfigInvalidError" in it || "ConfigJsonError" in it })
+            }
             // straight from the stream, huge strings cut: an old chat with photos was 200 MB and crashed the app
             withContext(Dispatchers.IO) { runCatching { r.body.charStream().use { SlimJson(it).parse() } }.getOrNull() }
         }
@@ -134,7 +152,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** A server that is busy (or a slow phone) answers in seconds, not in two: the watchdogs wait that long before calling it hung. */
     private val patientHealthHttp by lazy { http.newBuilder().callTimeout(10, TimeUnit.SECONDS).build() }
 
-    suspend fun healthVersionOrThrow(patient: Boolean = false): String? = (if (patient) patientHealthHttp else healthHttp).newCall(request("/global/health").build()).await().use { r ->
+    suspend fun healthVersionOrThrow(patient: Boolean = false): String? = (if (patient) patientHealthHttp else healthHttp).newCall(request("/global/health").build()).read { r ->
         val text = withContext(Dispatchers.IO) { r.body.string() }
         if (!r.isSuccessful) throw ApiException(r.code, "health ${r.code}")
         (runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull())?.takeIf { it.bool("healthy") == true }?.str("version")
@@ -143,7 +161,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** Checks another server before switching to it: does it answer and does the password fit. null means fine, otherwise the reason. */
     suspend fun reachable(url: String, password: String): String? = try {
         val req = Request.Builder().url("$url/global/health").header("Authorization", Credentials.basic("opencode", password)).build()
-        healthHttp.newBuilder().connectTimeout(4, TimeUnit.SECONDS).readTimeout(4, TimeUnit.SECONDS).build().newCall(req).await().use { r ->
+        healthHttp.newBuilder().connectTimeout(4, TimeUnit.SECONDS).readTimeout(4, TimeUnit.SECONDS).build().newCall(req).read { r ->
             when {
                 r.code == 401 -> "Wrong password"
                 !r.isSuccessful -> "Server answered ${r.code}"
@@ -159,7 +177,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** Checks a remote server's address and password before saving; returns the OpenCode version or throws with the reason. */
     suspend fun probe(url: String, password: String): String {
         val req = Request.Builder().url(url.trimEnd('/') + "/global/health").header("Authorization", Credentials.basic("opencode", password)).build()
-        return http.newCall(req).await().use { r ->
+        return http.newCall(req).read { r ->
             val text = withContext(Dispatchers.IO) { r.body.string() }
             when {
                 r.code == 401 -> throw ApiException(401, "Wrong password")
@@ -329,7 +347,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     suspend fun oauthCallback(providerId: String, method: Int, code: String?) {
         val body = OcJson.encodeToString(JsonElement.serializer(), buildJsonObject { put("method", method); code?.let { put("code", it) } }).toRequestBody(jsonType)
         val req = request("/provider/$providerId/oauth/callback").post(body).build()
-        longHttp.newCall(req).await(10 * 60_000L, hangUp = true).use { r ->
+        longHttp.newCall(req).read(10 * 60_000L, hangUp = true) { r ->
             val text = withContext(Dispatchers.IO) { r.body.string() }
             if (!r.isSuccessful) throw ApiException(r.code, errorText(text, r.code))
         }
@@ -351,6 +369,8 @@ class OpenCodeApi(private val prefs: Prefs) {
         // the server answers first and reloads in the background, and a message sent right after died in it:
         // this waits until the reload is over
         runCatching { call("POST", "/global/dispose") }
+        // the server wrote these itself and reads them: the copy to go back to when something breaks them later
+        runCatching { call("GET", "/config"); Graph.runtime.settingsWork() }
         r
     }
 

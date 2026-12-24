@@ -2374,3 +2374,20 @@ While the agent works you see what is done, what it is on and what is left	По�
 Shorter menus	Меню короче
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	У сообщения «Копировать», «Выделить» и «Поделиться» в ряд, редкое в «Ещё». Чаты идут по дням и со временем
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Ответы, которые не начинались, чёрный экран вместо игры, панель над выделенным текстом на пол-экрана, «Ответить» и «Прочитать вслух» стирали скопированное, первый запуск ждал загрузку 30 МБ
+OpenCode's settings had a mistake. It's fixed, the server starts again	В настройках OpenCode была ошибка. Она исправлена, сервер запускается снова
+A helper's file was broken. It's set aside, the server starts again	Файл помощника был испорчен. Он отложен в сторону, сервер запускается снова
+The chat database was damaged. The server starts with a new one, the old one is kept	База чатов повреждена. Сервер запускается с новой, старая сохранена
+The phone ran out of space. Download caches are cleared, the server starts again	На телефоне кончилось место. Кеш загрузок очищен, сервер запускается снова
+There is a newer version, and it may already have the fix.	Есть версия новее, и эта ошибка в ней, возможно, уже исправлена.
+The model isn't answering, switched to GitHub Copilot	Модель не отвечает, переключаюсь на GitHub Copilot
+It fixes itself	Чинит себя сам
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	Если сервер остановила ошибка в настройках, испорченный файл или нехватка места, cl0udly находит причину, исправляет её и запускается снова. Чаты и файлы остаются
+Free models step in for each other	Бесплатные модели подменяют друг друга
+When one runs out or doesn't answer, the next one goes on from the same place	Когда у одной кончился лимит или она не отвечает, следующая продолжает с того же места
+Ask it to add things	Попроси добавить
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	«Добавь этот коннектор», «сделай мне команду для этого», «нет модели»: агент настроит всё в чате, и со следующего сообщения это работает
+OpenCode Go in one sign-in	OpenCode Go за один вход
+Go and Zen in Providers open the guided sign-in, and one key turns on both	Go и Zen в Провайдерах открывают вход с подсказками, и один ключ включает оба
+A crash while the server was still starting. If the app does close, it opens again by itself	Вылет, пока сервер ещё запускался. А если приложение всё же закроется, оно откроется снова само
+Starts faster	Запускается быстрее
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	Чаты и модели на месте, как только открылось приложение, а сервер готов раньше. Зависший запуск ловится за минуту

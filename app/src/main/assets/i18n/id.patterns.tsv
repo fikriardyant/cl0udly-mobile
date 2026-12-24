@@ -213,3 +213,4 @@ Thought for (\d+) s	Berpikir $1 dtk
 Exit code (-?\d+)	Kode keluar $1
 Preview (.+\..+)	Pratinjau $1
 Open (localhost:\d+)	Buka $1
+The model isn't answering, switched to (.+)	Model tidak menjawab, beralih ke $1

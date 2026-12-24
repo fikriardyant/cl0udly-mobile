@@ -2374,3 +2374,20 @@ While the agent works you see what is done, what it is on and what is left	智�
 Shorter menus	更短的菜单
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	消息上复制、选择、分享并排，少用的放在更多里。聊天按天分组并显示时间
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	回复一直不开始、游戏显示黑屏、选中文字的工具栏盖住半个屏幕、回复和朗读会清掉已复制的内容、首次启动要等 30 MB 下载
+OpenCode's settings had a mistake. It's fixed, the server starts again	OpenCode 的设置有误，已修复，服务器正在重新启动
+A helper's file was broken. It's set aside, the server starts again	某个助手的文件已损坏，已移到一旁，服务器正在重新启动
+The chat database was damaged. The server starts with a new one, the old one is kept	聊天数据库已损坏。服务器将使用新的数据库启动，旧的已保留
+The phone ran out of space. Download caches are cleared, the server starts again	手机空间已满。下载缓存已清理，服务器正在重新启动
+There is a newer version, and it may already have the fix.	有更新的版本，其中可能已经修复了这个问题。
+The model isn't answering, switched to GitHub Copilot	模型没有响应，已切换到 GitHub Copilot
+It fixes itself	自动修复
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	设置出错、文件损坏或空间不足导致服务器停止时，cl0udly 会找出原因、修复并重新启动。聊天和文件都会保留
+Free models step in for each other	免费模型互相接替
+When one runs out or doesn't answer, the next one goes on from the same place	当一个模型额度用完或没有响应时，下一个会从同一处继续
+Ask it to add things	让它添加功能
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	“添加这个连接器”、“为此做一个命令”、“缺少模型”：智能体会在聊天中设置好，从下一条消息起即可使用
+OpenCode Go in one sign-in	一次登录 OpenCode Go
+Go and Zen in Providers open the guided sign-in, and one key turns on both	在提供商中点击 Go 或 Zen 会打开引导登录，一个密钥同时启用两者
+A crash while the server was still starting. If the app does close, it opens again by itself	服务器启动过程中的崩溃。如果应用仍然关闭，它会自动重新打开
+Starts faster	启动更快
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	打开应用即可看到聊天和模型，服务器也更快就绪。启动卡住会在一分钟内被发现
