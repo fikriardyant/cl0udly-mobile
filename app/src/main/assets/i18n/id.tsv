@@ -2283,7 +2283,7 @@ Hold a file in Files, pick more, then delete or share them together	Tahan sebuah
 Restart a bot	Mulai ulang bot
 One button in Integrations, and the agent restarts it itself after changing its code	Satu tombol di Integrasi, dan agen memulai ulang sendiri setelah mengubah kodenya
 Enter sends	Enter mengirim
-With a keyboard connected. Settings, Enter key changes it	Saat keyboard terhubung. Ubah di Pengaturan, Tombol Enter
+With a keyboard connected. Enter key in Settings → Appearance → Layout changes it	Saat keyboard terhubung. Tombol Enter di Pengaturan → Tampilan → Tata letak mengubahnya
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Server mulai ulang saat sibuk, Stop yang butuh beberapa detik, masuk ke OpenCode yang tak kunjung selesai, perintah lama terputus setelah dua menit, Penyimpanan menghitung bermenit-menit, crash di graf memori
 Attached	Terlampir
 A scheduled task didn't run	Tugas terjadwal tidak berjalan
@@ -2374,3 +2374,5 @@ While the agent works you see what is done, what it is on and what is left	Selam
 Shorter menus	Menu lebih ringkas
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Salin, pilih, dan bagikan berdampingan pada pesan, yang jarang di Lainnya. Chat menampilkan waktu dan dikelompokkan per hari
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Balasan yang tak pernah mulai, layar hitam alih-alih game, bilah di atas teks terpilih yang menutupi separuh layar, Balas dan Baca menghapus salinan Anda, awal pertama menunggu unduhan 30 MB
+New chat in	Chat baru di
+A regular chat	Chat biasa

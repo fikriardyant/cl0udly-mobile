@@ -2283,7 +2283,7 @@ Hold a file in Files, pick more, then delete or share them together	Удержи
 Restart a bot	Перезапуск бота
 One button in Integrations, and the agent restarts it itself after changing its code	Одна кнопка в «Интеграциях», а после правки кода агент перезапускает его сам
 Enter sends	Enter отправляет
-With a keyboard connected. Settings, Enter key changes it	Когда подключена клавиатура. Меняется в «Настройки», «Клавиша Enter»
+With a keyboard connected. Enter key in Settings → Appearance → Layout changes it	Когда подключена клавиатура. Меняется в «Настройки» → «Внешний вид» → «Раскладка», «Клавиша Enter»
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Перезапуск сервера, когда он занят, «Стоп» с задержкой, вход в OpenCode, который не заканчивался, долгие команды, обрывавшиеся через две минуты, подсчёт «Хранилища» по несколько минут, вылет в графе памяти
 Attached	Прикреплено
 A scheduled task didn't run	Задача по расписанию не запустилась
@@ -2374,3 +2374,5 @@ While the agent works you see what is done, what it is on and what is left	По�
 Shorter menus	Меню короче
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	У сообщения «Копировать», «Выделить» и «Поделиться» в ряд, редкое в «Ещё». Чаты идут по дням и со временем
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Ответы, которые не начинались, чёрный экран вместо игры, панель над выделенным текстом на пол-экрана, «Ответить» и «Прочитать вслух» стирали скопированное, первый запуск ждал загрузку 30 МБ
+New chat in	Новый чат в
+A regular chat	Обычный чат

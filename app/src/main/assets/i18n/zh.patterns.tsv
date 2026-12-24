@@ -215,3 +215,4 @@ Thought for (\d+) s	思考了 $1 秒
 Exit code (-?\d+)	退出码 $1
 Preview (.+\..+)	预览 $1
 Open (localhost:\d+)	打开 $1
+New chat in (.+)	在 $1 新建对话

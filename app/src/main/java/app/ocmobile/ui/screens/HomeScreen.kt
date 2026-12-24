@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -344,7 +345,7 @@ private fun NewChatFolderChip(dir: String) {
     ) {
         Ico(Ic.Folder, tint = c.textDim, size = 14.dp)
         Spacer(Modifier.width(6.dp))
-        Txt("New chat in ${folderBadgeName(dir) ?: dir}", size = 13.sp, color = c.textDim, maxLines = 1)
+        Txt("New chat in ${folderBadgeName(dir) ?: dir}", modifier = Modifier.widthIn(max = 160.dp), size = 13.sp, color = c.textDim, maxLines = 1)
         Spacer(Modifier.width(6.dp))
         Ico(Ic.Close, tint = c.textDim, size = 14.dp)
     }

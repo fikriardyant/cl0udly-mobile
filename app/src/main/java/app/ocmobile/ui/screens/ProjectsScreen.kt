@@ -108,12 +108,13 @@ fun NewProjectDialog(onDone: () -> Unit, onDismiss: () -> Unit = onDone) {
 @Composable
 fun NewChatFolderPicker(onDismiss: () -> Unit, onPick: (String?) -> Unit) {
     var create by remember { mutableStateOf(false) }
+    val projects = remember(create) { newChatProjects(knownProjects()) }
     OcSheet(onDismiss, "New chat in", skipHalf = false) {
         LazyColumn(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             item(key = "chats") {
                 ChoiceRow("Chats", selected = NewChatTarget.folder == null, onClick = { onPick(null) }, icon = Ic.Chat, subtitle = "A regular chat")
             }
-            items(newChatProjects(knownProjects()), key = { it.first }) { (dir, n) ->
+            items(projects, key = { it.first }) { (dir, n) ->
                 ChoiceRow(dir.removePrefix("/root/").ifBlank { "/" }, selected = NewChatTarget.folder == dir, onClick = { onPick(dir) }, icon = Ic.Folder, subtitle = "$n sessions")
             }
             item(key = "new") {

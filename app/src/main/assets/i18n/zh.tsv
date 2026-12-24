@@ -2283,7 +2283,7 @@ Hold a file in Files, pick more, then delete or share them together	在“文件
 Restart a bot	重启机器人
 One button in Integrations, and the agent restarts it itself after changing its code	在“集成”中一键重启，智能体修改代码后也会自行重启
 Enter sends	Enter 发送
-With a keyboard connected. Settings, Enter key changes it	连接键盘时生效。可在“设置”的“Enter 键”中更改
+With a keyboard connected. Enter key in Settings → Appearance → Layout changes it	连接键盘时生效。可在“设置 → 外观 → 布局”中更改“Enter 键”
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	服务器忙碌时被重启、停止要等几秒、登录 OpenCode 一直无法完成、长命令两分钟后被中断、存储统计要几分钟、记忆图谱崩溃
 Attached	附件
 A scheduled task didn't run	计划任务没有运行
@@ -2374,3 +2374,5 @@ While the agent works you see what is done, what it is on and what is left	智�
 Shorter menus	更短的菜单
 Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	消息上复制、选择、分享并排，少用的放在更多里。聊天按天分组并显示时间
 Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	回复一直不开始、游戏显示黑屏、选中文字的工具栏盖住半个屏幕、回复和朗读会清掉已复制的内容、首次启动要等 30 MB 下载
+New chat in	在何处新建对话
+A regular chat	普通对话
