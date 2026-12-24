@@ -62,6 +62,7 @@ import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
+import androidx.compose.ui.graphics.asImageBitmap
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -301,4 +302,30 @@ class ScreensShotsTest {
     }
     @Test fun partsDark() = shot("parts-dark") { Parts() }
     @Test fun partsLight() = shot("parts-light", "light") { Parts() }
+
+    /** The calm look: home with the last work, a finished game with the cloud's offer, settings by places. */
+    private fun game() {
+        chat()
+        val f = File(Graph.paths.rootfs, "root/chats/snake.html").apply { parentFile!!.mkdirs(); writeText("<title>Snake</title><canvas></canvas><script>addEventListener('keydown',go);requestAnimationFrame(go)</script>") }
+        val b = Bitmap.createBitmap(720, 1000, Bitmap.Config.ARGB_8888); val k = android.graphics.Canvas(b); val p = android.graphics.Paint()
+        k.drawColor(0xFF10261A.toInt()); p.color = 0xFF6FCF7C.toInt(); for (i in 0..6) k.drawRect(120f + i * 44, 240f, 160f + i * 44, 280f, p)
+        p.color = 0xFFE5604D.toInt(); k.drawRect(560f, 340f, 600f, 380f, p)
+        val shots = app.ocmobile.ui.components.PageShots::class.java.getDeclaredField("shots").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST") (shots.get(app.ocmobile.ui.components.PageShots) as MutableMap<String, androidx.compose.ui.graphics.ImageBitmap>)[Integer.toHexString(f.path.hashCode()) + "-" + f.lastModified()] = b.asImageBitmap()
+        Graph.prefs.lastPage = "ses_1\t${f.path}\t1"
+        val sess = ChatHub::class.java.getDeclaredField("sessions").apply { isAccessible = true }
+        runCatching { @Suppress("UNCHECKED_CAST") (sess.get(Graph.chats) as MutableStateFlow<List<Session>>).value = Graph.chats.allSessions.value.values.toList() }
+        val c = Graph.chats.chat("ses_1"); c.messages.clear()
+        fun msg(id: String, role: String, vararg parts: String) = c.messages.add(ChatMessage(id, MessageInfo(id = id, sessionID = "ses_1", role = role, modelID = "big-pickle", time = TimeInfo(created = 1_766_000_000_000, completed = 1_766_000_060_000))).also { m -> parts.forEach { m.parts.add(Part(OcJson.parseToJsonElement(it) as JsonObject)) } })
+        msg("m1", "user", """{"id":"u","type":"text","text":"Сделай игру змейка"}""")
+        msg("m2", "assistant", """{"id":"w","type":"tool","tool":"write","callID":"w","state":{"status":"completed","input":{"filePath":"/root/chats/snake.html","content":"x"},"output":"ok","time":{"start":1,"end":2}}}""",
+            """{"id":"t","type":"text","text":"Готово. Змейка ускоряется с каждым яблоком.\n\n```next\nДобавь звуки\nСохраняй рекорд\n```"}""")
+    }
+    @Test fun calmHome() = shot("calm-home", before = ::game) { HomeScreen(Nav(), {}) }
+    @Test fun calmHomeLight() = shot("calm-home-light", "light", ::game) { HomeScreen(Nav(), {}) }
+    @Test fun calmGame() = shot("calm-game", before = ::game) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun calmLook() = shot("calm-look") { SettingsScreen(Nav(), {}, "look") }
+    @Test fun calmAccount() = shot("calm-account") { SettingsScreen(Nav(), {}, "account") }
+    @Test fun calmModels() = shot("calm-models") { SettingsScreen(Nav(), {}, "models") }
+    @Test fun calmMenu() = shot("calm-menu", before = ::game) { app.ocmobile.ui.screens.AlmostDrawer(Nav(), true) {} }
 }

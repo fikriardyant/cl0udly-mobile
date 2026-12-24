@@ -60,29 +60,33 @@ internal val spots = listOf(
     Spot("Profile", "Account", "name photo avatar about me имя фото аватар обо мне профиль", Ic.User, Route.Profile), // i18n-ignore
     Spot("Usage", "Account", "limits billing tokens cost spend лимиты оплата токены расход", Ic.Chart, Route.Usage), // i18n-ignore
     Spot("GitHub", "Account", "repos repository git token репозиторий гит токен", Ic.GitHub, Route.GitHub), // i18n-ignore
-    Spot("Providers", "Account", "api key keys sign in login base url openai anthropic openrouter ollama server ключ ключи вход адрес провайдер сервер", Ic.Key, Route.Providers), // i18n-ignore
-    Spot("Capabilities", "App", "memory model default effort thinking память модель по умолчанию размышление", Ic.Sliders, Route.Capabilities), // i18n-ignore
+    Spot("Providers", "Models and agent", "api key keys sign in login base url openai anthropic openrouter ollama server ключ ключи вход адрес провайдер сервер", Ic.Key, Route.Providers), // i18n-ignore
+    Spot("Capabilities", "Models and agent", "memory model default effort thinking память модель по умолчанию размышление", Ic.Sliders, Route.Capabilities), // i18n-ignore
     Spot("Instructions", "Capabilities", "custom instructions system prompt character persona инструкции промпт характер", Ic.Edit, Route.Instructions), // i18n-ignore
     Spot("Skills", "Capabilities", "skill 3d website animation slash скиллы навыки 3д сайт анимация", Ic.Sparkle, Route.Skills), // i18n-ignore
     Spot("Models", "Capabilities", "model list hide pin модели список скрыть закрепить", Ic.Cpu, Route.Models), // i18n-ignore
     Spot("Agents", "Capabilities", "agent build plan helpers sub-agents агенты помощники план", Ic.Users, Route.Agents), // i18n-ignore
-    Spot("Permissions", "App", "ask auto edit allow approve разрешения спрашивать авто", Ic.Shield, Route.PermissionsCfg), // i18n-ignore
-    Spot("Phone tools", "App", "phone sms camera contacts act телефон смс камера контакты", Ic.Phone, Route.PhoneTools), // i18n-ignore
-    Spot("Connectors", "App", "mcp servers tools integrations коннекторы инструменты", Ic.Puzzle, Route.Connectors), // i18n-ignore
-    Spot("OpenCode", "App", "server local ubuntu update version log restart storage space terminal сервер убунту обновление версия лог перезапуск место память терминал", Ic.Terminal, Route.OcSettings), // i18n-ignore
-    Spot("Memory", "App", "remember facts память запомнить факты", Ic.Sparkle, Route.Memory), // i18n-ignore
-    Spot("Storage", "App", "space size gigabytes clean clear cache free memory disk место размер гигабайт очистить кэш освободить диск хранилище", Ic.Drive, Route.Storage), // i18n-ignore
+    Spot("Permissions", "Models and agent", "ask auto edit allow approve разрешения спрашивать авто", Ic.Shield, Route.PermissionsCfg), // i18n-ignore
+    Spot("Phone tools", "Settings", "phone sms camera contacts act телефон смс камера контакты", Ic.Phone, Route.PhoneTools), // i18n-ignore
+    Spot("Connectors", "Models and agent", "mcp servers tools integrations коннекторы инструменты", Ic.Puzzle, Route.Connectors), // i18n-ignore
+    Spot("OpenCode", "Server and storage", "server local ubuntu update version log restart storage space terminal сервер убунту обновление версия лог перезапуск место память терминал", Ic.Terminal, Route.OcSettings), // i18n-ignore
+    Spot("Memory", "Capabilities", "remember facts память запомнить факты", Ic.Sparkle, Route.Memory), // i18n-ignore
+    Spot("Storage", "Server and storage", "space size gigabytes clean clear cache free memory disk место размер гигабайт очистить кэш освободить диск хранилище", Ic.Drive, Route.Storage), // i18n-ignore
     Spot("Files", "OpenCode", "files explorer folders ubuntu browse файлы проводник папки", Ic.Folder, Route.Files("/root")), // i18n-ignore
     Spot("Terminal", "OpenCode", "terminal shell command bash console терминал консоль команда", Ic.Terminal, Route.Terminal), // i18n-ignore
-    Spot("Backup", "App", "export import restore save резервная копия экспорт импорт восстановить", Ic.Download, Route.Backup), // i18n-ignore
-    Spot("Appearance", "Appearance", "theme dark light font size text winter snow look тема тёмная светлая шрифт размер зима снег вид оформление", Ic.Palette, Route.Appearance), // i18n-ignore
+    Spot("Backup", "OpenCode", "export import restore save резервная копия экспорт импорт восстановить", Ic.Download, Route.Backup), // i18n-ignore
+    Spot("Appearance", "Look and language", "theme dark light font size text winter snow look тема тёмная светлая шрифт размер зима снег вид оформление", Ic.Palette, Route.Appearance), // i18n-ignore
     Spot("Side menu", "Appearance", "drawer sidebar recents pinned боковое меню панель недавние закреплённые", Ic.Menu, Route.SideMenu), // i18n-ignore
     Spot("The cloud", "Appearance", "mascot cloudy pet облачко маскот", Ic.Cloud, Route.MascotSettings), // i18n-ignore
     Spot("Layout", "Appearance", "tabs bottom bar вкладки нижняя панель", Ic.Sections, Route.Layout), // i18n-ignore
     Spot("Winter", "Appearance", "snow frost new year countdown зима снег иней новый год", Ic.Sparkle, Route.Winter), // i18n-ignore
     Spot("Team", "Capabilities", "sub-agents helpers brief replies команда помощники субагенты кратко", Ic.Users, Route.Team), // i18n-ignore
     Spot("Mega search", "Capabilities", "research web internet мега поиск исследование интернет", Ic.Globe, Route.MegaSettings), // i18n-ignore
-    Spot("Settings", "Settings", "language enter key notifications voice vibration язык ввод уведомления голос вибрация настройки", Ic.Settings, Route.Settings), // i18n-ignore
+    Spot("Language", "Look and language", "language translation язык перевод", Ic.Globe, Route.SettingsPart("look")), // i18n-ignore
+    Spot("Notifications", "Look and language", "notifications lock screen уведомления", Ic.Bell, Route.SettingsPart("look")), // i18n-ignore
+    Spot("Voice", "Look and language", "voice vibration enter key голос вибрация ввод", Ic.Waveform, Route.SettingsPart("look")), // i18n-ignore
+    Spot("App icon", "Look and language", "icon dark light theme значок иконка тёмная светлая тема", Ic.Image, Route.SettingsPart("look")), // i18n-ignore
+    Spot("Full reset", "Account", "erase log out reset сброс выйти удалить", Ic.Trash, Route.SettingsPart("account")), // i18n-ignore
     Spot("About", "Settings", "version licenses help версия лицензии помощь о приложении", Ic.Info, Route.About), // i18n-ignore
 )
 

@@ -24,7 +24,6 @@ import app.ocmobile.data.UsageTracker
 import app.ocmobile.runtime.RuntimeController
 import app.ocmobile.runtime.RuntimePaths
 import app.ocmobile.ui.components.FileCards
-import app.ocmobile.ui.components.NextStepsRow
 import app.ocmobile.ui.screens.PreviewScreen
 import app.ocmobile.ui.theme.Oc
 import androidx.compose.foundation.layout.padding
@@ -69,7 +68,7 @@ class SiteShotsTest {
     }
 
     private fun page(name: String, title: String, drawn: Boolean): File {
-        val f = File(Graph.paths.rootfs, "root/chats/$name").apply { parentFile!!.mkdirs(); writeText("<html><head><title>$title</title></head></html>") }
+        val f = File(Graph.paths.rootfs, "root/chats/$name").apply { parentFile!!.mkdirs(); writeText("<html><head><title>$title</title></head>" + (if (drawn) "<canvas></canvas><script>onkeydown=0;addEventListener('keydown',go);requestAnimationFrame(go)</script>" else "") + "</html>") }
         if (drawn) {
             // the snake, as the card would have photographed it
             val b = Bitmap.createBitmap(720, 1000, Bitmap.Config.ARGB_8888); val k = android.graphics.Canvas(b); val p = android.graphics.Paint()
@@ -91,7 +90,6 @@ class SiteShotsTest {
                     FileCards(listOf(snake), "s")
                     Spacer(Modifier.height(16.dp))
                     FileCards(listOf(plain), "s", ready = false)
-                    NextStepsRow(listOf("Добавь звуки", "Сделай скорость побольше с каждым уровнем", "Add a high score")) {}
                     Spacer(Modifier.height(12.dp))
                 }
             }

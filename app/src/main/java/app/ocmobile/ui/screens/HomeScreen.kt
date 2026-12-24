@@ -134,6 +134,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             app.ocmobile.data.ShareInbox.pending.value = null
         } }
     }
+    val last = app.ocmobile.ui.components.rememberLastWork().takeIf { Oc.look.id == "cloud" && !code }
     Box(Modifier.fillMaxSize().lookBackdrop(home = true)) {
     Column(Modifier.fillMaxSize().imePadding()) {
         Box(Modifier.graphicsLayer { alpha = 1f - prog.value }) {
@@ -170,7 +171,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                             Txt("Incognito chats stay out of your recents and are deleted when you leave them.", Modifier.padding(horizontal = 40.dp), size = 18.sp, color = c.textDim, align = TextAlign.Center)
                             }
                         } else {
-                            if (Oc.look.id.kimiLike) {
+                            if (last != null) app.ocmobile.ui.components.LastWork(last.first, last.second, code, state.text.isNotEmpty(), onOpen = { nav.openChat(last.first.id) }) { state.text = it }
+                            else if (Oc.look.id.kimiLike) {
                                 app.ocmobile.ui.components.KimiHero(code, typing = state.text.isNotEmpty()) { nav.push(app.ocmobile.ui.Route.Providers) }
                                 androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out))) {
                                     Column { Spacer(Modifier.height(22.dp)); app.ocmobile.ui.components.AskIdeas(code) { state.text = it } }
@@ -208,7 +210,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
                 placeholder = if (code) "Describe a task" else if (Oc.look.id.kimiLike) "Ask anything" else "Chat with OpenCode…",
-                onStop = {},
+                onStop = {}, perch = last != null,
                 onVoice = if (code || ghost) null else ({ voiceHome = true }),
                 onSend = {
                     val text = state.text.trim()

@@ -89,6 +89,7 @@ class Prefs(ctx: Context) {
     var listGroup by str("list_group", "")                // day | status | folder | none; "" follows drawerByDay
     var plusStyle by str("plus_style", "popover")         // popover | sheet
     var autostartAsked by bool("autostart_asked", false)  // the maker's own Autostart page was opened (Vendor)
+    var lastPage by str("last_page", "")                 // session, path and time of the last page made, for the home screen
     var nextSteps by bool("next_steps", true)             // the cloud offers what to do next after finished work
     var replyFiles by bool("reply_files", true)           // "Files, 3" under a reply that changed files
     var composerChips by bool("composer_chips", true)     // folder · branch above the input in a code chat

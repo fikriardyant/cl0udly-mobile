@@ -251,7 +251,9 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             }
             if (Graph.prefs.replyFiles) {
                 val files = remember(m.parts.size, info.time.completed) { changedFiles(m.parts) }
-                if (files.isNotEmpty()) ReplyFilesButton(files, Graph.chats.session(info.sessionID)?.directory)
+                // one page made: its card in the reply says it all, a button with the same file under it repeats it
+                val carded = files.size == 1 && files[0].endsWith(".html", true) && remember(files) { app.ocmobile.ui.components.OutFiles.host(files[0])?.isFile == true }
+                if (files.isNotEmpty() && !carded) ReplyFilesButton(files, Graph.chats.session(info.sessionID)?.directory)
             }
             if (last) Txt((if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode") + " can make mistakes. Check important changes.", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
         } }

@@ -81,10 +81,10 @@ object AppControl {
             switch("changed_files", "Changed files under a reply", "Layout", { p.replyFiles }) { p.replyFiles = it },
             switch("reply_speed", "Reply speed", "Layout", { p.speedShow }) { p.speedShow = it },
             switch("compact_menu", "Compact rows", "Side menu", { p.drawerCompact }) { p.drawerCompact = it },
-            choice("language", "Language", "Settings", listOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文") + I18n.custom.toList(), { p.language }) { p.language = it; I18n.lang = it }, // i18n-ignore
-            choice("enter_key", "Enter key", "Settings", listOf("physical" to "Send on physical keyboard", "always" to "Always send", "never" to "Always new line"), { p.enterKeyModeValue }) { p.enterKeyModeValue = it },
-            switch("lock_screen_progress", "Progress on lock screen", "Settings", { p.liveNotify }) { p.liveNotify = it },
-            switch("vibration", "Vibration", "Settings", { p.haptics }) { p.haptics = it },
+            choice("language", "Language", "Language", listOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文") + I18n.custom.toList(), { p.language }) { p.language = it; I18n.lang = it }, // i18n-ignore
+            choice("enter_key", "Enter key", "Voice", listOf("physical" to "Send on physical keyboard", "always" to "Always send", "never" to "Always new line"), { p.enterKeyModeValue }) { p.enterKeyModeValue = it },
+            switch("lock_screen_progress", "Progress on lock screen", "Notifications", { p.liveNotify }) { p.liveNotify = it },
+            switch("vibration", "Vibration", "Voice", { p.haptics }) { p.haptics = it },
             switch("memory", "Use memory", "Memory", { p.memoryEnabled }) { p.memoryEnabled = it; Memory.sync() },
             choice("memory_saving", "Saving", "Memory", listOf("ask" to "Ask", "auto" to "On its own", "off" to "When asked"), { p.memoryMode },
                 { if (it == "auto") "The agent will save facts about you without asking each time." else null }) { p.memorySave = it; Memory.sync() },
@@ -113,13 +113,16 @@ object AppControl {
     /** "Settings › Appearance": the way to it by hand, in the app's language. */
     fun path(place: String): String {
         val s = spots.firstOrNull { it.title == place }
-        return listOfNotNull("Settings", s?.where?.takeIf { w -> spots.any { it.title == w } }, place).distinct().joinToString(" › ") { I18n.t(it) }
+        return listOfNotNull("Settings", s?.where?.takeIf { w -> spots.any { it.title == w } || w in PLACES }, place).distinct().joinToString(" › ") { I18n.t(it) }
     }
 
     private fun norm(s: String) = Search.fold(s.trim().replace('_', ' ').replace('-', ' '))
 
     /** By its id or by its name, English or as on the screen: models mix them up. */
     fun setting(key: String): Setting? = norm(key).let { k -> settings.firstOrNull { norm(it.id) == k } ?: settings.firstOrNull { norm(it.title) == k || norm(I18n.t(it.title)) == k } }
+    /** What Settings opens on: named on the way to a setting inside. */
+    private val PLACES = setOf("Account", "Models and agent", "Look and language", "Server and storage") // i18n-ignore
+
     fun place(key: String): String? = norm(key).let { k -> spots.firstOrNull { norm(it.title) == k || norm(I18n.t(it.title)) == k }?.title }
 
     /** The value a model meant: "on", "true", "включить", the option's key or its name. */

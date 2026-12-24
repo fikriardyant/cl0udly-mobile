@@ -18,6 +18,8 @@ sealed interface Route {
     data object Recents : Route
     data object Projects : Route
     data object Settings : Route
+    /** One of the places Settings opens on: "account", "models", "look" or "server". */
+    data class SettingsPart(val key: String) : Route
     data object Usage : Route
     data object Profile : Route
     data object Providers : Route
@@ -139,6 +141,7 @@ object NavMemory {
                 // sign-in screens too: on some phones (Xiaomi) the app is killed while the browser is open
                 is Route.ConsoleLogin -> "ConsoleLogin:" + r.method // i18n-ignore
                 is Route.Connect -> "Connect:" + r.providerId // i18n-ignore
+                is Route.SettingsPart -> "SettingsPart:" + r.key // i18n-ignore
                 else -> r.toString().takeIf { it in objects }
             }
         }
@@ -154,6 +157,7 @@ object NavMemory {
                 k.startsWith("Chat:") -> Route.Chat(k.removePrefix("Chat:"))
                 k.startsWith("ConsoleLogin:") -> Route.ConsoleLogin(k.removePrefix("ConsoleLogin:"))
                 k.startsWith("Connect:") -> Route.Connect(k.removePrefix("Connect:"))
+                k.startsWith("SettingsPart:") -> Route.SettingsPart(k.removePrefix("SettingsPart:")) // i18n-ignore
                 else -> objects[k] ?: return null
             }
         }

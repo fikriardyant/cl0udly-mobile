@@ -5,7 +5,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -94,6 +94,11 @@ internal object PageShots {
     }
 }
 
+/** A game rather than a page: it draws on a canvas or keeps a loop, and listens to keys or fingers. */
+internal fun isGame(html: String): Boolean =
+    ("requestAnimationFrame" in html || "setInterval" in html) && ("keydown" in html || "touchstart" in html || "pointerdown" in html) &&
+        ("<canvas" in html || Regex("(?i)\\b(game over|score|highscore|игра окончена|счёт)\\b").containsMatchIn(html)) // i18n-ignore
+
 /** What the page calls itself, else the file's name without the extension. */
 internal fun pageTitle(head: String, file: String): String =
     Regex("<title[^>]*>([\\s\\S]*?)</title>", RegexOption.IGNORE_CASE).find(head)?.groupValues?.get(1)?.replace(Regex("\\s+"), " ")?.trim()
@@ -119,24 +124,33 @@ internal fun SiteCard(f: File, sessionId: String?, ready: Boolean) {
     var menu by remember { mutableStateOf(false) }
     val guest = remember(f.path) { "/" + f.relativeTo(Graph.paths.rootfs).path }
     val open = { NavMemory.nav?.push(Route.Preview(PhoneBridge.previewUrl(guest), sessionId)); Unit }
+    val game by produceState(false, f.path, stamp) { value = withContext(Dispatchers.IO) { runCatching { f.length() < 3_000_000 && isGame(f.readText()) }.getOrDefault(false) } }
+    // the last page made stands on the home screen, to go on from there
+    LaunchedEffect(f.path, stamp, ready) {
+        if (ready && sessionId != null && !Graph.chats.isIncognito(sessionId)) {
+            val was = Graph.prefs.lastPage.split('\t')
+            if (was.size < 3 || (was[2].toLongOrNull() ?: 0) < stamp) Graph.prefs.lastPage = "$sessionId\t${f.path}\t$stamp"
+        }
+    }
     Column(
-        Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.border, shape)
+        Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(shape).background(c.surface)
             .tap(scale = 0.98f, onLongClick = { menu = true }, onClick = open),
     ) {
-        if (shot != null || (ready && !weak)) Box(Modifier.fillMaxWidth().aspectRatio(1.5f).background(c.codeBg)) {
+        if (shot != null || (ready && !weak)) Box(Modifier.fillMaxWidth().aspectRatio(1.25f).background(c.codeBg)) {
             if (shot != null) Image(shot, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
             else LivePage(PhoneBridge.previewUrl(guest), f)
             // the card is one button: touches never reach the page inside it
             Box(Modifier.fillMaxSize().tap(scale = 1f, onLongClick = { menu = true }, onClick = open))
         }
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 14.dp, top = 13.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt(title, size = 17.sp, weight = FontWeight.SemiBold, maxLines = 1, raw = true)
-                Txt(f.name + ", " + OutFiles.human(f.length()), size = 13.sp, color = c.textDim, maxLines = 1, raw = true)
+                Txt(app.ocmobile.data.I18n.t(if (game) "Game" else "Page") + ", " + OutFiles.human(f.length()), size = 13.sp, color = c.textDim, maxLines = 1, raw = true)
             }
-            Spacer(Modifier.width(12.dp))
+            Box(Modifier.padding(start = 4.dp).size(40.dp).clip(Oc.pill).tap { menu = true }, contentAlignment = Alignment.Center) { Ico(Ic.More, tint = c.textDim, size = 20.dp, contentDescription = app.ocmobile.data.I18n.t("More")) }
+            Spacer(Modifier.width(4.dp))
             Box(Modifier.height(40.dp).clip(Oc.pill).background(c.text).tap(scale = 0.96f, onClick = open).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-                Txt("Open", size = 15.sp, color = c.bg, weight = FontWeight.Medium)
+                Txt(if (game) "Play" else "Open", size = 15.sp, color = c.bg, weight = FontWeight.Medium)
             }
         }
         if (menu) FloatMenu({ menu = false }, listOf(

@@ -77,7 +77,7 @@ fun ChoiceDialog(title: String, options: List<Triple<String, String, ImageVector
 }
 
 @Composable
-fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
+fun SettingsScreen(nav: Nav, onMenu: () -> Unit, section: String? = null) {
     val c = Oc.c
     val prefs = Graph.prefs
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -100,19 +100,34 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     }
 
     val almost = Oc.almost
+    // cl0udly opens on five plain places and keeps the rest one step inside; the other looks show it all on one page
+    val top = almost && section == null
+    fun here(k: String) = !almost || section == k
     // cl0udly: tiles filled like Claude's, no outline; other looks keep their outlined cards
     val card = if (almost) Modifier.clip(Oc.round(22.dp)).background(c.surface) else Modifier.clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp))
     Box(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
     Column(Modifier.fillMaxSize()) {
-        TopBar("Settings", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("SettingsScreen")).navigationBarsPadding().padding(bottom = if (almost) 96.dp else 32.dp)) {
+        TopBar(when (section) { "account" -> "Account"; "models" -> "Models and agent"; "look" -> "Look and language"; "server" -> "Server and storage"; else -> "Settings" },
+            left = { if (section == null) app.ocmobile.ui.components.MenuBtn(onMenu) else IconBtn(Ic.Back, { nav.pop() }) },
+            right = { if (section == null) IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("SettingsScreen" + section.orEmpty())).navigationBarsPadding().padding(bottom = if (top) 96.dp else 32.dp)) {
+            if (top) {
+                SettingsGroup(Modifier.riseIn(0)) {
+                    SettingsRow("Account", subtitle = when (prefs.signedIn) { "github" -> "Signed in with GitHub"; "google" -> "Signed in with Google"; "email" -> "Signed in with email"; "key" -> "Using an API key"; else -> "Not signed in" }, icon = Ic.User, chevron = true, onClick = { nav.push(Route.SettingsPart("account")) })
+                    SettingsRow("Models and agent", subtitle = modelLabel.ifBlank { null }, icon = Ic.Sparkle, chevron = true, onClick = { nav.push(Route.SettingsPart("models")) })
+                    SettingsRow("Look and language", subtitle = mapOf("dark" to "Dark", "light" to "Light")[prefs.colorMode] ?: "As on the phone", icon = Ic.Palette, chevron = true, onClick = { nav.push(Route.SettingsPart("look")) })
+                    SettingsRow("Phone access", subtitle = if (prefs.phoneTools) "Camera, Downloads, links" else "Off", icon = Ic.Phone, chevron = true, onClick = { nav.push(Route.PhoneTools) })
+                    SettingsRow("Server and storage", subtitle = serverText, icon = Ic.Server, chevron = true, onClick = { nav.push(Route.SettingsPart("server")) })
+                }
+                Spacer(Modifier.height(16.dp))
+            }
             // Account card (in Messenger, a profile like in Telegram)
             if (Oc.look.id == "messenger") Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(96.dp) { nav.push(Route.Profile) }
                 Spacer(Modifier.height(12.dp))
                 Txt(prefs.userName.ifBlank { "OpenCode" }, size = 22.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Txt(if (hasGo) "OpenCode Go" else plan ?: "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
-            } else Row(
+            } else if (here("account")) Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().riseIn(0).then(card)
                     .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -132,7 +147,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
                 if (!almost) { Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp) }
             }
-            if (own.isNotEmpty()) Unit
+            if (own.isNotEmpty() || !here("account")) Unit
             else if (prefs.signedIn.isBlank()) {
                 Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Sign in for more", size = 21.sp)
@@ -147,33 +162,37 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             }
 
-            // Like in Claude: three short groups, the rest on nested screens. Fonts, sizes, the side menu,
-            // winter and the mascot's habits live under Appearance.
-            app.ocmobile.ui.components.SectionLabel("Account")
-            SettingsGroup(Modifier.riseIn(2)) {
+            if (here("account")) {
+                if (almost) Spacer(Modifier.height(16.dp)) else app.ocmobile.ui.components.SectionLabel("Account")
+                SettingsGroup(Modifier.riseIn(2)) {
                 SettingsRow("Profile", icon = Ic.User, onClick = { nav.push(Route.Profile) })
                 SettingsRow("Usage", subtitle = "Limits and billing", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
                 SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
+                }
             }
-            app.ocmobile.ui.components.SectionLabel("App")
-            SettingsGroup(Modifier.riseIn(3)) {
+            if (here("models")) {
+                if (!almost) app.ocmobile.ui.components.SectionLabel("App")
+                SettingsGroup(Modifier.riseIn(1)) {
+                SettingsRow("Providers and keys", subtitle = own.joinToString(", ") { it.name.ifBlank { it.id } }.ifBlank { null }, icon = Ic.Sparkle, onClick = { nav.push(Route.Providers) })
                 SettingsRow("Capabilities", subtitle = listOfNotNull(app.ocmobile.data.I18n.t("Memory").takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
-                SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
+                if (!almost) SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
+                }
+            }
+            if (here("server")) {
+                if (!almost) Spacer(Modifier.height(16.dp))
+                SettingsGroup(Modifier.riseIn(1)) {
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
                 if (Graph.paths.localSupported && !Graph.devices.isRemote) SettingsRow("Storage", subtitle = "What takes space, and clearing it", icon = Ic.Drive, onClick = { nav.push(Route.Storage) })
-                // the Enter key opens in its own small window: three choices, the current one ticked
-                val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
-                var enterModeOpen by remember { mutableStateOf(false) }
-                val enterModeName = mapOf(EnterKeyMode.Physical to "Send on physical keyboard", EnterKeyMode.Always to "Always send", EnterKeyMode.Never to "Always new line")
-                SettingsRow("Enter key", icon = Ic.ArrowUp, trailing = { Txt(enterModeName.getValue(enterMode), size = 16.sp, color = c.textDim) }, chevron = true, onClick = { enterModeOpen = true })
-                if (enterModeOpen) app.ocmobile.ui.components.PickerFrame("Enter key", { enterModeOpen = false }, skipHalf = false) {
-                    listOf(EnterKeyMode.Physical, EnterKeyMode.Always, EnterKeyMode.Never).forEach { mode ->
-                        app.ocmobile.ui.components.PickRow(enterModeName.getValue(mode), { prefs.enterKeyModeValue = mode.prefValue(); enterModeOpen = false }, selected = mode == enterMode)
-                    }
-                    Txt("Shift+Enter adds a new line with a physical keyboard.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
+            }
+            if (here("look")) {
+                if (!almost) app.ocmobile.ui.components.SectionLabel("Appearance")
+                SettingsGroup(Modifier.riseIn(1)) {
+                ColorModeCards()
+                SettingsRow("Appearance", subtitle = "Interface, fonts, side menu, winter, the cloud", icon = Ic.Palette, onClick = { nav.push(Route.Appearance) })
+                SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == AppIcons.current(prefs.appIcon) }?.label, icon = Ic.Image, onClick = { iconSheet = true })
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
@@ -191,21 +210,32 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     }, selected = false, subtitle = "The agent translates the app in a chat")
                     Txt("Language of the app's own words. The agent answers in the language you write to it.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
+                }
+                Spacer(Modifier.height(16.dp))
+                SettingsGroup(Modifier.riseIn(2)) {
                 SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
                 SettingsRow("Vibration", subtitle = "Taps, sending, the mascot", icon = Ic.Phone, trailing = { var vib by remember { mutableStateOf(prefs.haptics) }; OcSwitch(vib) { vib = it; prefs.haptics = it } })
                 SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "ttsVoice" })
+                // the Enter key opens in its own small window: three choices, the current one ticked
+                val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
+                var enterModeOpen by remember { mutableStateOf(false) }
+                val enterModeName = mapOf(EnterKeyMode.Physical to "Send on physical keyboard", EnterKeyMode.Always to "Always send", EnterKeyMode.Never to "Always new line")
+                SettingsRow("Enter key", subtitle = enterModeName.getValue(enterMode), icon = Ic.ArrowUp, chevron = true, onClick = { enterModeOpen = true })
+                if (enterModeOpen) app.ocmobile.ui.components.PickerFrame("Enter key", { enterModeOpen = false }, skipHalf = false) {
+                    listOf(EnterKeyMode.Physical, EnterKeyMode.Always, EnterKeyMode.Never).forEach { mode ->
+                        app.ocmobile.ui.components.PickRow(enterModeName.getValue(mode), { prefs.enterKeyModeValue = mode.prefValue(); enterModeOpen = false }, selected = mode == enterMode)
+                    }
+                    Txt("Shift+Enter adds a new line with a physical keyboard.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+                }
+                }
             }
-            app.ocmobile.ui.components.SectionLabel("Appearance")
-            SettingsGroup(Modifier.riseIn(4)) {
-                ColorModeCards()
-                SettingsRow("Appearance", subtitle = "Interface, fonts, side menu, winter, the cloud", icon = Ic.Palette, onClick = { nav.push(Route.Appearance) })
-                SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == AppIcons.current(prefs.appIcon) }?.label, icon = Ic.Image, onClick = { iconSheet = true })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup(Modifier.riseIn(5)) {
+            if (section == null) {
+                Spacer(Modifier.height(16.dp))
+                SettingsGroup(Modifier.riseIn(5)) {
                 SettingsRow("Report a bug", subtitle = "Opens an issue on GitHub with the details filled in", icon = Ic.Warning, onClick = { dialog = "bug" })
+                }
             }
-            if (prefs.signedIn.isNotBlank()) {
+            if (prefs.signedIn.isNotBlank() && here("account")) {
                 Spacer(Modifier.height(16.dp))
                 SettingsGroup(Modifier.riseIn(6)) {
                     SettingsRow("Log out", icon = Ic.External, titleColor = c.danger, onClick = {
@@ -218,16 +248,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     })
                 }
             }
+            if (here("account")) {
             // as after a fresh install: settings, chats on this phone, memory, keys and the environment all go,
             // and the welcome comes again
             Spacer(Modifier.height(16.dp))
             SettingsGroup(Modifier.riseIn(7)) {
                 SettingsRow("Full reset", subtitle = "Erases everything and starts over, as after installing", icon = Ic.Trash, titleColor = c.danger, onClick = { dialog = "wipe" })
             }
+            }
         }
     }
 
-    if (almost) SettingsSearchBar(nav, Modifier.align(Alignment.BottomCenter))
+    if (top) SettingsSearchBar(nav, Modifier.align(Alignment.BottomCenter))
     }
 
     if (dialog == "wipe") OcDialog("Erase everything?", { dialog = null }, confirmText = "Erase", danger = true, onConfirm = {

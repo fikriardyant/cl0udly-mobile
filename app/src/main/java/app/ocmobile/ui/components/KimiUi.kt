@@ -710,7 +710,7 @@ private fun KimiToggleRow(title: String, on: Boolean, onChange: (Boolean) -> Uni
 @Composable
 fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
     val c = Oc.c
-    val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
+    val ideas = remember(code) { ideasFor(code) }
     Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ideas.forEach { t ->
             Box(Modifier.clip(RoundedCornerShape(18.dp)).background(c.text.copy(alpha = 0.06f).compositeOver(c.bg)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -719,6 +719,8 @@ fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
         }
     }
 }
+
+internal fun ideasFor(code: Boolean): List<String> = (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3)
 
 private val CHAT_IDEAS = listOf(
     "Plan my week from a messy list", "Explain something like I'm new to it", "Write a short message for me",
