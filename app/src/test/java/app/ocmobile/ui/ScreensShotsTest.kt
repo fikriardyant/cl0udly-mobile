@@ -63,6 +63,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
+import org.robolectric.RuntimeEnvironment
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -348,4 +353,50 @@ class ScreensShotsTest {
     @Test fun menuReplyLight() = menu("menu-reply-light", "light")
     @Test fun menuUser() = menu("menu-user", user = true)
     @Test fun menuMore() = menu("menu-more", more = true)
+
+    /** A word held down gets the bar; Reply hands over the text and leaves what was copied before alone. */
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    private fun select(name: String, mode: String) {
+        wire(mode)
+        androidx.compose.foundation.ComposeFoundationFlags.isNewContextMenuEnabled = false // as OcApp does
+        val cm = RuntimeEnvironment.getApplication().getSystemService("clipboard") as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("", "раньше"))
+        val bar = app.ocmobile.ui.components.ChatTextToolbar(); var got = ""
+        val text = "Главное — сохранить твой авторский почерк. Ты три года представляешь этот мир, и было бы обидно заменить его случайной генерацией."
+        compose.setContent { OcTheme { Box(Modifier.fillMaxSize().background(Oc.c.bg)) {
+            Box(Modifier.align(androidx.compose.ui.Alignment.Center).padding(20.dp)) { app.ocmobile.ui.components.SelectionArea(bar) { androidx.compose.foundation.text.selection.SelectionContainer { app.ocmobile.ui.components.Markdown(text) } } }
+            app.ocmobile.ui.components.SelectionBarHost(bar, onReply = { got = it }, onRead = {})
+        } } }
+        compose.onNodeWithText("Главное", substring = true).performTouchInput { longClick(center) }
+        compose.waitForIdle()
+        val words = listOf("Копировать", "Ответить", "Озвучить", "Всё")
+        val tops = words.map { compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
+        assertTrue("$tops", tops.all { it.top == tops[0].top && it.height == tops[0].height && it.height <= 72 * compose.density.density })
+        val roots = compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes()
+        File("build/shots").mkdirs()
+        roots.forEachIndexed { n, r ->
+            val v = (r.root as androidx.compose.ui.platform.ViewRootForTest).view
+            val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); compose.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
+            File("build/shots/$name-$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        compose.onNodeWithText("Ответить").performClick(); compose.waitForIdle()
+        assertTrue("got=$got", got.isNotBlank() && got in text)
+        assertEquals("раньше", cm.primaryClip!!.getItemAt(0).text.toString())
+        // Copy still goes to the clipboard
+        compose.onNodeWithText("Главное", substring = true).performTouchInput { longClick(center) }
+        compose.waitForIdle(); compose.onNodeWithText("Копировать").performClick(); compose.waitForIdle()
+        assertEquals(got, cm.primaryClip!!.getItemAt(0).text.toString().trim())
+    }
+    @Test @Config(shadows = [NoMagnifier::class]) fun selectDark() = select("select-dark", "dark")
+    @Test @Config(qualifiers = "ru-w320dp-h640dp-xhdpi", shadows = [NoMagnifier::class])
+    fun selectNarrow() = select("select-light", "light")
+}
+
+/** The loupe over a selection handle has no surface to draw on in tests. */
+@org.robolectric.annotation.Implements(android.widget.Magnifier::class)
+class NoMagnifier {
+    @org.robolectric.annotation.Implementation fun show(x: Float, y: Float) {}
+    @org.robolectric.annotation.Implementation fun show(x: Float, y: Float, a: Float, b: Float) {}
+    @org.robolectric.annotation.Implementation fun update() {}
+    @org.robolectric.annotation.Implementation fun dismiss() {}
 }

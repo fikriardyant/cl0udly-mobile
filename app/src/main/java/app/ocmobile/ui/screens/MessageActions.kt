@@ -107,12 +107,17 @@ fun MessageActionsSheet(
     FloatMenu(onDismiss, items, header, quick = quick)
 }
 
+/** The whole text to select from freely, with the same bar over the selection as in the chat. */
 @Composable
-fun SelectTextSheet(text: String, onDismiss: () -> Unit) {
+fun SelectTextSheet(text: String, onReply: (String) -> Unit, onRead: (String) -> Unit, onDismiss: () -> Unit) {
     val c = Oc.c
+    val bar = androidx.compose.runtime.remember { app.ocmobile.ui.components.ChatTextToolbar() }
     OcSheet(onDismiss, "Select text", skipHalf = false) {
         Box(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-            SelectionContainer { Text(text, color = c.text, fontSize = 17.sp, lineHeight = 26.sp, fontFamily = Oc.body) }
+            app.ocmobile.ui.components.SelectionArea(bar) {
+                SelectionContainer { Text(text, color = c.text, fontSize = 17.sp, lineHeight = 26.sp, fontFamily = Oc.body) }
+            }
+            app.ocmobile.ui.components.SelectionBarHost(bar, onReply = onReply, onRead = onRead)
         }
     }
 }

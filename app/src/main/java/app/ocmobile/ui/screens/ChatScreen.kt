@@ -295,6 +295,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
         }
     }
+    val quoteIt = { t: String -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text }
     val selBar = remember { app.ocmobile.ui.components.ChatTextToolbar() }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides uris) {
     // the messages run under the top bar and the input, which float over them half see-through:
@@ -377,6 +378,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 val dens = androidx.compose.ui.platform.LocalDensity.current
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalTextToolbar provides selBar,
+                    androidx.compose.ui.platform.LocalClipboard provides app.ocmobile.ui.components.rememberSelectionClipboard(selBar),
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dens.density, dens.fontScale * CHAT_TEXT),
                     app.ocmobile.ui.components.LocalChatText provides true,
                 ) {
@@ -740,8 +742,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
 
     app.ocmobile.ui.components.SelectionBarHost(
-        selBar,
-        onReply = { t -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text },
+        selBar, roof = 76.dp, floor = 96.dp,
+        onReply = quoteIt,
         onRead = { t -> Speaker.toggle(ctx, t) },
     )
     }
@@ -767,7 +769,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             onQuote = { t -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text },
         )
     }
-    selectText?.let { SelectTextSheet(it) { selectText = null } }
+    selectText?.let { SelectTextSheet(it, onReply = { t -> selectText = null; quoteIt(t) }, onRead = { t -> Speaker.toggle(ctx, t) }) { selectText = null } }
     rewindAsk?.let { (m, isEdit) ->
         val lines = remember(m.id) { app.ocmobile.data.Rewind.warning(app.ocmobile.data.Rewind.risk(chat.messages.toList(), m.id), isEdit) }
         app.ocmobile.ui.components.OcDialog(if (isEdit) "Edit an earlier message?" else "Undo from here?", { rewindAsk = null }, if (isEdit) "Edit" else "Undo", {
