@@ -83,14 +83,14 @@ fun ProjectsScreen(nav: Nav, onMenu: () -> Unit) {
         }
         Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)) { Pill("New project", { newProject = true }, icon = Ic.Plus) }
     }
-    if (newProject) NewProjectDialog { newProject = false }
+    if (newProject) NewProjectDialog(onDone = { newProject = false })
 }
 
 @Composable
-fun NewProjectDialog(onDone: () -> Unit) {
+fun NewProjectDialog(onDone: () -> Unit, onDismiss: () -> Unit = onDone) {
     var name by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    OcDialog("New project", onDone, "Create", {
+    OcDialog("New project", onDismiss, "Create", {
         if (!validName(name)) { error = "Use letters, digits, space, - _ ."; return@OcDialog }
         val dir = "$WORK_ROOT/${name.trim()}"
         File(Graph.paths.rootfs, dir.trimStart('/')).mkdirs()
@@ -121,7 +121,7 @@ fun NewChatFolderPicker(onDismiss: () -> Unit, onPick: (String?) -> Unit) {
             }
         }
     }
-    if (create) NewProjectDialog { create = false; onPick(Graph.prefs.currentDir.ifBlank { null }) }
+    if (create) NewProjectDialog({ create = false; onPick(Graph.prefs.currentDir.ifBlank { null }) }, onDismiss = { create = false })
 }
 
 /** Pick the working directory right from the home screen. */
@@ -137,5 +137,5 @@ fun ProjectPicker(onDismiss: () -> Unit) {
             item { ChoiceRow("New project…", false, { create = true }, icon = Ic.Plus) }
         }
     }
-    if (create) NewProjectDialog { create = false; onDismiss() }
+    if (create) NewProjectDialog(onDone = { create = false; onDismiss() })
 }
